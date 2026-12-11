@@ -219,6 +219,27 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .samm{position:absolute;inset:0;z-index:50;background:#0008}.sam{height:auto!important;max-height:none!important}.sam h2{font-size:24px}
 .promo{display:flex;flex-direction:column;align-items:center;gap:6px}.promo small{background:#ffcf5a;color:#2a2238;border-radius:99px;padding:2px 12px;font-size:13px}
 .promo h2{font-size:30px;color:#ffe27a}.pj{font-size:18px}.pj s{color:#a89cc4}.pj b{color:#7ff5d6}.promo .nx,.nxj{font-size:13px;color:#c9bfe6}.nxj b{color:#ffe27a}
+/* ── 6c: 요일 던전 · 업적 · 칭호 ── */
+.dunb{top:268px!important;left:82px!important;right:auto!important}
+.achb{top:268px!important;left:158px!important;right:auto!important}
+.dunb u,.achb u{position:absolute;top:2px;right:10px;width:14px;height:14px;border-radius:50%;background:#ff5a4d;border:2px solid #1f1a2e}
+.dunm h2,.achm h2{font-size:26px}
+.dnh{display:flex;align-items:center;gap:8px;width:100%;background:#2f2845;border-radius:12px;padding:6px 10px;font-size:15px;flex:none}.dnh b{color:#7ff5d6;font-size:18px}.dnh small{margin-left:auto;font-size:12px;color:#c9bfe6}
+.dnh .btn{min-height:34px;padding:0 10px;font-size:14px;border-radius:10px;border-width:3px}.dnh .btn .ic{width:20px;height:20px}
+.dns{display:flex;flex-direction:column;gap:8px;width:100%;overflow:auto;min-height:0;flex:1}
+.dn{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:#2f2845;border:3px solid var(--c)}
+.dnt{display:flex;align-items:center;gap:8px}.dni{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--c) 35%,#1f1a2e);border:3px solid #1f1a2e;flex:none}.dni .ic{width:38px!important;height:38px!important}
+.dnt b{display:block;font-size:18px}.dnt small{font-size:13px;color:#c9bfe6}
+.dnl{display:flex;align-items:center;gap:6px}.dnl .btn{min-height:32px;width:38px;padding:0;font-size:14px;border-radius:10px;border-width:3px}.dnl>b{font-size:17px;min-width:54px;text-align:center}
+.dnl em{margin-left:auto;font-style:normal;font-size:13px;color:#ff9184;display:flex;align-items:center;gap:2px}.dnl em.ok{color:#7ff5d6}.dnl em .ic{width:18px;height:18px}
+.dnr{display:flex;align-items:center;gap:4px;font-size:16px;flex-wrap:wrap}.dnr .ic{width:22px;height:22px}
+.dn .two .btn{min-height:40px;font-size:16px}
+.ql.ach{grid-template-columns:1fr auto 64px}.av2{display:block;font-size:11px;color:#c9bfe6;margin-top:3px}
+.tls{display:flex;flex-wrap:wrap;gap:6px;width:100%;overflow:auto;align-content:start;flex:1;min-height:0}
+.tlc{display:flex;align-items:center;gap:3px;padding:6px 10px;border-radius:99px;background:#463d60;border:3px solid #1f1a2e;color:#fff;font:inherit;font-size:14px}
+.tlc.no{opacity:.45}.tlc.no .ic{width:16px;height:16px}.tlc.on{background:#ffcf5a;color:#2a2238}
+.achT{background:#ffcf5a!important;color:#2a2238!important;font-size:11px!important;padding:1px 6px!important;border-radius:99px;margin-left:4px;white-space:nowrap;font-style:normal}
+.tlk{font-size:14px}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
@@ -390,6 +411,24 @@ const TUT_GEM=50;
 // 직급: [이 레벨부터, 직급]. 승진하면 보석 = JOB_GEM × 직급 순서
 const JOBS=deepFreeze([[1,'사원'],[4,'주임'],[8,'대리'],[14,'과장'],[22,'차장'],[32,'부장'],[45,'이사'],[60,'상무'],[80,'전무'],[100,'부사장'],[130,'사장'],[170,'회장']]);
 const JOB_GEM=30;
+// 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 입장 2회 + 광고 1회
+const DUN=deepFreeze({waves:5,free:2,ad:1,
+  list:[{k:'gold',n:'월요병 던전',d:1,ic:'gold',t:'골드를 잔뜩'},{k:'gear',n:'화요 회의실',d:2,ic:'chest',t:'장비 상자'},{k:'key',n:'수요 야근',d:3,ic:'key',t:'유물 열쇠'},{k:'xp',n:'목요 회식',d:4,ic:'cup',t:'경험치 듬뿍'},{k:'gem',n:'불금 던전',d:5,ic:'gem',t:'보석'}]});
+// 업적: [목표들], 단계마다 보석, title=마지막 단계에서 받는 칭호(있으면)
+const ACH=deepFreeze([
+  {id:'kill',n:'몬스터 처치',goal:[100,1000,10000,100000],gem:[10,30,80,200],title:['', '', '야근 전사','사무실 해결사']},
+  {id:'run',n:'전투 출근',goal:[10,100,500,2000],gem:[10,30,80,200],title:['','개근상','프로 출근러','출근의 신']},
+  {id:'win',n:'전투 승리',goal:[10,100,500],gem:[10,40,120],title:['','','상승 기류']},
+  {id:'stage',n:'층 정복',goal:[5,10,30,60],gem:[20,50,120,300],title:['','10층 정복','고층 직원','꼭대기 층']},
+  {id:'job',n:'승진',goal:[3,6,9,11],gem:[30,80,150,500],title:['','중간관리자','별을 단 사람','회장님']},
+  {id:'merge',n:'장비 합성',goal:[10,100,500],gem:[10,40,120],title:['','','합성 장인']},
+  {id:'up',n:'강화·단련',goal:[50,500,3000],gem:[10,40,120],title:['','','자기계발왕']},
+  {id:'pvp',n:'PvP 도전',goal:[10,100,500],gem:[10,40,120],title:['','','사내 결투왕']},
+  {id:'boss',n:'보스전 도전',goal:[5,30,100],gem:[10,40,120],title:['','','보스 사냥꾼']},
+  {id:'dun',n:'요일 던전',goal:[10,50,200],gem:[10,40,120],title:['','요일 던전 단골','던전 마스터']},
+  {id:'att',n:'출석',goal:[7,28,100],gem:[20,60,200],title:['','한 달 개근','성실의 아이콘']},
+  {id:'col',n:'도감 등록',goal:[10,30,65],gem:[20,60,200],title:['','','도감 마스터']},
+]);
 
 // ───────── 2. 그림: 스프라이트를 런타임 아틀라스로 굽는다 (게임용 / UI용 분리) ─────────
 const INK='#1f1a2e';
@@ -1003,6 +1042,7 @@ class Battle{
   start(o){ // {base,chapter,mode:'run'|'arena',rival}
     Object.assign(this,{o,ds:0,stop:0,lastStop:-9,zoom:0,slash:0,shake:0,evt:0,busy:0,allyUsed:false,wave:0,rage:0,ult:20,cds:{},queue:[],gold:0,kills:0,picks:0,state:'walk',timer:0,time:0,rivalGrade:0});
     [this.enemies,this.bosses,this.bullets,this.parts,this.nums,this.coins].forEach(p=>p.clear());this.dealt=0;this.left=RAID.sec;this.xp=0;this.keys=0;this.ally=null;this.fmercs=[];this.rl=o.rl||Meta.noRelic;this.revived=false;this.cdr=o.cdr||1;this.hero=(o.hero||[]).map(h=>({...h,cd:HERO[h.i].cd*.35}));this.mercs=(o.mercs||[]).map((m,n)=>Merc.make(m.i,m.lv,n));this.knight.init({...o.base,atk:o.base.atk*this.mercs.reduce((a,m)=>a*m.atkMul(),1)});this.knight.y=this.G;this.bi=o.chapter%5;this.nextWave()}
+  W(){return this.o?.waves||CFG.waves}
   alive(){const a=[...this.enemies.live,...this.bosses.live].filter(e=>e.alive);return a.sort((p,q)=>p.x-q.x)}
   rand(){const a=this.alive().filter(e=>e.x<420);return a[Math.random()*a.length|0]}
   later(t,fn){this.queue.push({t,fn})}
@@ -1012,8 +1052,8 @@ class Battle{
     if(mode==='raid'){this.bosses.get().init(this.o.kind,KINDS[this.o.kind],1e250,this.o.base.hp*(this.o.siege?.002:.004),this.o.siege?410:430,this.G,this.o.siege?1.45:1.7);return}
     if(mode==='arena'){this.rivalGrade=rival.grade;const F=this.o.foe;this.fmercs=(F.m||[]).map((m,n)=>new FoeMerc(m,n,rival.atk0||rival.atk));this.bosses.get().init('rival',F.cls?{...KINDS.rival,range:170,shot:['','#ffe27a','#c9a8ff','#7ff5d6'][F.cls]}:KINDS.rival,rival.hp,rival.atk,430,this.G,CFG.knight.scale);return}
     const ez=c<5?[.7,.8,.86,.92,.96][c]:1,b=BIOMES[c%5],hp=ez*E.hp*E.hpChap**c*(1+E.hpWave*(w-1)),atk=ez*E.atk*E.atkChap**c*(1+E.atkWave*(w-1));
-    if(w===CFG.waves)this.bosses.get().init(b.boss,KINDS[b.boss],hp*26,atk*3,450,this.G,b.boss==='warlord'?1:1.05);
-    const C=CFG.count,mini=w===5,n=w===CFG.waves||mini?C.base:Math.min(C.max,Math.round(C.base+C.perWave*(w-1)));
+    if(w===this.W())this.bosses.get().init(b.boss,KINDS[b.boss],hp*26,atk*3,450,this.G,b.boss==='warlord'?1:1.05);
+    const C=CFG.count,mini=w===5,n=w===this.W()||mini?C.base:Math.min(C.max,Math.round(C.base+C.perWave*(w-1)));
     if(mini){const k=b.mobs[c%3?1:0];this.bosses.get().init(k,KINDS[k],hp*11,atk*2.2,440,this.G,.95)}
     for(let i=0;i<n;i++){const k=b.mobs[(Math.random()*b.mobs.length)|0],K=KINDS[k];this.enemies.get().init(k,K,hp*K.hp,atk*K.atk,430+i*C.gap+Math.random()*18,this.G)}
   }
@@ -1027,8 +1067,8 @@ class Battle{
   aoe(x,r,m,o={}){this.ring(x,this.G-20,o.col||'#ff9d3c',r);for(const e of this.alive())if(Math.abs(e.x-x)<r+e.reach){this.hit(e,m,o);if(o.burn){e.burn=this.knight.st.atk*o.burn;e.burnT=3}}}
   thorns(e){if(this.knight.st.thorn)this.hit(e,this.knight.st.thorn)}
   onKill(e){
-    this.kills++;this.xp+=(2+this.o.chapter)*(e.boss?6:1);const R=CFG.rage;this.rage+=e.boss?(this.wave===CFG.waves?R.boss:R.mini):R.kill;Snd.play('die');this.puff(e.x,e.cy,'#fff',e.boss?22:9);if(e.boss){this.shake=12;this.zoom=1.6;this.freeze(.3,true)}
-    if(this.o.mode==='run'){if(e.boss&&(this.wave===CFG.waves?!this.alive().some(q=>q.boss):Math.random()<RELIC.drop)){this.keys++;this.num(e.x,e.y-60,'열쇠 +1','#ffd84a',24,true);Snd.play('up')}
+    this.kills++;this.xp+=(2+this.o.chapter)*(e.boss?6:1);const R=CFG.rage;this.rage+=e.boss?(this.wave===this.W()?R.boss:R.mini):R.kill;Snd.play('die');this.puff(e.x,e.cy,'#fff',e.boss?22:9);if(e.boss){this.shake=12;this.zoom=1.6;this.freeze(.3,true)}
+    if(this.o.mode==='run'){if(e.boss&&(this.wave===this.W()?!this.alive().some(q=>q.boss):Math.random()<RELIC.drop)){this.keys++;this.num(e.x,e.y-60,'열쇠 +1','#ffd84a',24,true);Snd.play('up')}
       const g=Math.ceil(this.rl.gold*3*CFG.goldChap**this.o.chapter*(e.boss?6:1)),n=e.boss?8:2;this.gold+=g;for(let i=0;i<n;i++)Object.assign(this.coins.get(),{x:e.x,y:e.cy,vx:(Math.random()-.3)*120,vy:-160-Math.random()*140,t:0,layer:LAYER.ITEM})}
     if(this.knight.syn('fire')){const x=e.x;this.later(.1,()=>this.aoe(x,70,.8,{col:'#a7e063'}))}
     this.bus('hud')
@@ -1088,9 +1128,9 @@ class Battle{
     if(!k.alive&&this.state!=='over'&&this.rl.revive>0&&!this.revived&&this.o.mode!=='raid'){this.revived=true;k.heal(k.maxHp*Math.min(1,this.rl.revive));k.shield=2;this.zoom=1.6;this.num(k.x+20,k.y-80,'부활!','#ff9d3c',28,true);this.ring(k.x,k.y-20,'#ff9d3c',120);this.shake=12}
     if(!k.alive&&this.state!=='over'){this.state='over';this.bus('lose')}
     else if(this.state==='fight'){
-      if(this.o.mode==='run'&&this.rage>=this.needRage()&&!(this.wave>=CFG.waves&&!this.alive().length)){this.rage-=this.needRage();this.picks++;this.bus('pick')}
+      if(this.o.mode==='run'&&this.rage>=this.needRage()&&!(this.wave>=this.W()&&!this.alive().length)){this.rage-=this.needRage();this.picks++;this.bus('pick')}
       else if(!this.alive().length&&!this.queue.length){
-        if(this.o.mode==='arena'||this.wave>=CFG.waves){this.state='over';this.bus('win')}
+        if(this.o.mode==='arena'||this.wave>=this.W()){this.state='over';this.bus('win')}
         else if(CFG.eventWaves.includes(this.wave)&&this.evt!==this.wave){this.evt=this.wave;this.bus('event')}
         else{this.evt=0;this.nextWave()}}
     }
@@ -1395,7 +1435,7 @@ const App={
   begin(o){o.mercs=Meta.mercOut();o.hero=Meta.heroOut();o.cdr=Meta.cdr();o.rl=Meta.relic();Save.d.seen=true;Save.put();this.mode='battle';this.ground();this.b.scroll=0;this.b.start(o);this.paused=false;this.opts=o;this.hud();this.pickN=o.mode==='run'?0:3;if(this.pickN)this.pick()},
   hud(){
     const b=this.b,run=b.o.mode==='run';
-    $('#stat').innerHTML=`<div class="top bt"><button class="rb" data-a="pause" aria-label="일시정지">${ic('pause')}</button><button class="rb sp2" data-a="speed" aria-label="배속">x${Save.d.speed}</button>${run?`<div class="wv">${Array.from({length:10},(_,i)=>`<i class="${i+1<b.wave?'on':i+1===b.wave?'cur':''}">${i===9?ic('boss'):''}</i>`).join('')}</div>`:b.o.mode==='raid'?`<div class="raidh"><div class="tm"><i id="rt"></i><span id="rs"></span></div><b id="rd">0</b></div>`:`<div class="wv vs">${ic('pvp')}<b>${esc(b.o.foe.n)}</b></div>`}<span class="pill">${ic('gold')}<b id="hgold">0</b></span></div>
+    $('#stat').innerHTML=`<div class="top bt"><button class="rb" data-a="pause" aria-label="일시정지">${ic('pause')}</button><button class="rb sp2" data-a="speed" aria-label="배속">x${Save.d.speed}</button>${run?`<div class="wv">${Array.from({length:b.W()},(_,i)=>`<i class="${i+1<b.wave?'on':i+1===b.wave?'cur':''}">${i===b.W()-1?ic('boss'):''}</i>`).join('')}</div>`:b.o.mode==='raid'?`<div class="raidh"><div class="tm"><i id="rt"></i><span id="rs"></span></div><b id="rd">0</b></div>`:`<div class="wv vs">${ic('pvp')}<b>${esc(b.o.foe.n)}</b></div>`}<span class="pill">${ic('gold')}<b id="hgold">0</b></span></div>
      <div class="panel"><div class="rage" ${run?"":"hidden"}><i id="rg"></i>${ic('cdm')}</div><div class="sk" id="sk"></div><div class="bot"><button class="ult" id="ult" data-a="ult" aria-label="필살기"><i id="uf"></i>${ic('combo','xl')}</button><div class="hs">${HERO.map((h,i)=>{const on=b.hero.find(x=>x.i===i);return`<span class="si hk ${on?'':'emp'}" style="--c:${h.c}">${on?`${ic(h.id)}<i class="cdm" data-h="${i}"></i>`:''}</span>`}).join('')}</div></div></div>`;
     this.skillRow();this._g=-1;this.hudFast();
   },
@@ -1759,7 +1799,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1212-office</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1212</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -2114,6 +2154,78 @@ const Job={
 // 화면에 직급 표시: 상단 레벨 막대 · 프로필
 {const D=App.draw;App.draw=function(){D.call(this);const e=$('.top .xp em');if(e)e.textContent=`Lv ${Save.d.plv} · ${Job.name()}`}}
 {const P=App.act.prof;App.act.prof=function(...a){const r=P.apply(this,a);const b=$('#dyn .res .lvr b');if(b){b.textContent=`Lv ${Save.d.plv} · ${Job.name()}`;const n=Job.next();if(n)b.closest('.lvr').insertAdjacentHTML('afterend',`<p class="nxj">다음 승진 <b>${n[1]}</b> · Lv ${n[0]}</p>`)}return r}}
+
+// ───────── 6c. 요일 던전 · 업적 · 칭호 ─────────
+UI_ICONS.door=c=>{ob(c,rr(-20,-26,40,52,4),'#8a5a3a','#6d442a');ob(c,rr(-14,-20,28,40,3),'#b5794a','#8f5a32',2.6);ob(c,el(8,2,3.4),'#ffcf5a',null,2);ob(c,rr(-24,-32,48,10,3),'#ffcf5a','#d9a23a',2.6);st(c,pa('M-8 -27H8'),INK,2.4)};
+UI_ICONS.medalA=c=>{ob(c,pa('M-12 -26L-4 -6H4L12 -26H4L0 -16L-4 -26Z'),'#ef5350','#bf3440',2.6);ob(c,el(0,8,16),'#ffcf5a','#d9a23a');ob(c,pa('M0 -2L3 5H10L4 9L6 16L0 12L-6 16L-4 9L-10 5H-3Z'),'#fff',null,0)};
+
+// ── 평생 기록: 미션에 쓰는 이벤트를 그대로 받아 쌓는다 ──
+{const A=Q.add;Q.add=function(id,n=1){A.call(this,id,n);const d=Save.d;if(!d||!n)return;d.st??={};d.st[id]=(d.st[id]||0)+n}}
+{const L=Save.load;Save.load=function(){L.call(this);const d=this.d;d.st??={};d.ach??={};d.titles??=[];d.title??='';d.dun??={day:'',used:0,ad:0,best:{}}}}
+
+// ── 요일 던전 ──
+const Dun={
+  st(){const d=Save.d,s=d.dun;if(s.day!==d.day){s.day=d.day;s.used=0;s.ad=0}return s},
+  list(){const w=new Date().getDay();return w===0||w===6?DUN.list:DUN.list.filter(x=>x.d===w)},
+  left(){const s=this.st();return DUN.free+s.ad-s.used},
+  top(k){return Math.min(Save.d.max+1,(this.st().best[k]||0)+1)},
+  lv(k){App.dunLv??={};const t=this.top(k);return Math.max(1,Math.min(t,App.dunLv[k]??t))},
+  reward(k,lv,give){const c=lv-1,R=Meta.relic(),o={};
+    if(k==='gold')o.gold=Math.round(420*R.gold*CFG.goldChap**c*4);
+    if(k==='key')o.key=2+Math.floor(c/3);
+    if(k==='gem')o.gem=15+3*c;
+    if(k==='xp')o.xp=Math.round(R.xp*(20+8*c)*5);
+    if(k==='gear')o.gear=3;
+    if(!give)return o;const d=Save.d,it=[];
+    for(const q of['gold','key','gem'])if(o[q])d[q]+=o[q];
+    if(o.gear)for(let i=0;i<o.gear;i++)it.push(Meta.roll(.1+Math.min(.3,.02*c)));
+    if(o.xp)Meta.gainXp(o.xp);
+    return{o,it}},
+  text(o){return Object.entries(o).map(([k,v])=>k==='gear'?`${ic('chest')}<b>장비 ${v}개</b>`:k==='xp'?`<b>경험치 ${fmt(v)}</b>`:`${ic(k)}<b>${fmt(v)}</b>`).join('')},
+  show(){const s=this.st(),left=this.left(),w=new Date().getDay(),days='일월화수목금토';
+    $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res dunm"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>요일 던전</h2><p class="qt">오늘은 ${days[w]}요일 · ${w===0||w===6?'주말 특근: 모든 던전 열림':'요일마다 다른 던전이 열려요'}</p>
+      <div class="dnh"><span>남은 입장 <b>${left}</b>/${DUN.free+s.ad}</span>${left<=0&&s.ad<DUN.ad?`<button class="btn" data-a="dunad">${ic('ad')}<span>+1</span></button>`:''}<small>자정에 초기화</small></div>
+      <div class="dns">${this.list().map(x=>{const lv=this.lv(x.k),t=this.top(x.k),best=s.best[x.k]||0,c=lv-1;return`<div class="dn" style="--c:${['#ffcf5a','#c9a8ff','#ffd84a','#7ff5d6','#59c8ff'][DUN.list.indexOf(x)]}">
+        <div class="dnt"><span class="dni">${ic(x.ic,'xl')}</span><span><b>${x.n}</b><small>${x.t} · 최고 Lv ${best||'-'}</small></span></div>
+        <div class="dnl"><button class="btn gray" data-a="dlv:${x.k}:-1" ${lv>1?'':'disabled'}>◀</button><b>Lv ${lv}</b><button class="btn gray" data-a="dlv:${x.k}:1" ${lv<t?'':'disabled'}>▶</button><em class="${Meta.power()>=Meta.rec(c)?'ok':''}">${ic('fight')}권장 ${fmt(Meta.rec(c))}</em></div>
+        <p class="dnr">${this.text(this.reward(x.k,lv))}</p>
+        <div class="two"><button class="btn gray" data-a="dsw:${x.k}" ${left>0&&lv<=best?'':'disabled'}>소탕</button><button class="btn" data-a="dgo:${x.k}" ${left>0?'':'disabled'}>입장</button></div></div>`}).join('')}</div>
+      <p class="test">소탕: 깬 적 있는 단계는 전투 없이 바로 보상을 받아요</p></div></div>`},
+  go(k){if(this.left()<=0)return;const lv=this.lv(k);this.st().used++;Save.put();App.close();App.begin({base:Meta.base(),chapter:lv-1,mode:'run',dun:k,lv,waves:DUN.waves})},
+  sweep(k){const s=this.st(),lv=this.lv(k);if(this.left()<=0||lv>(s.best[k]||0))return;s.used++;const r=this.reward(k,lv,true);Q.add('dun');Save.put();Snd.play('win');
+    this.show();$('.dunm')?.insertAdjacentHTML('beforeend',`<div class="qpop">${this.text(r.o)}</div>`)},
+};
+{const R=App.result;App.result=function(win){const o=this.b.o;if(!o.dun)return R.call(this,win);const s=Dun.st(),x=DUN.list.find(q=>q.k===o.dun);let h='';
+  Q.add('kill',this.b.kills);Q.add('dun');Save.d.key+=this.b.keys;
+  if(win){s.best[o.dun]=Math.max(s.best[o.dun]||0,o.lv);const r=Dun.reward(o.dun,o.lv,true);h=`<div class="rw">${Dun.text(r.o)}</div>${r.it.length?`<div class="drops">${r.it.map((q,i)=>`<span class="slot" style="--c:${CFG.grades[q.g].c};animation-delay:${.2+i*.15}s">${ic(slotIc(q.i))}</span>`).join('')}</div>`:''}`}
+  else h='<p>아쉬워요. 단계를 낮추거나 더 강해져서 다시 도전해요</p>';
+  Save.put();Snd.play(win?'win':'lose');
+  this.modal(`<div class="res ${win?'win':''}">${ic(win?'cup':'boss','hero')}<h2>${x.n} Lv ${o.lv}</h2><p>${win?'클리어!':'실패'}</p>${h}<button class="btn wide" data-a="quit" aria-label="홈으로">${ic('home')}</button></div>`,'dark')}}
+{const Qt=App.act.quit;App.act.quit=function(...a){const dn=this.opts?.dun;const r=Qt.apply(this,a);if(dn&&!$('#dyn').innerHTML)Dun.show();return r}}
+
+// ── 업적 · 칭호 ──
+const Ach={
+  val(id){const d=Save.d;return id==='stage'?d.max:id==='job'?(d.job||0):id==='col'?Col.count():(d.st[id]||0)},
+  tier(id){return Save.d.ach[id]||0},
+  can(a){const t=this.tier(a.id);return t<a.goal.length&&this.val(a.id)>=a.goal[t]},
+  dot(){return ACH.some(a=>this.can(a))},
+  all(){return ACH.flatMap(a=>a.title.filter(Boolean))},
+  show(tab=this.tab||'a'){this.tab=tab;const d=Save.d;
+    const body=tab==='a'?`<div class="qls">${ACH.map(a=>{const t=this.tier(a.id),done=t>=a.goal.length,g=a.goal[Math.min(t,a.goal.length-1)],v=this.val(a.id),ok=this.can(a),ti=a.title[Math.min(t,a.goal.length-1)];
+        return`<div class="ql ach ${done?'got':ok?'ok':''}"><span class="qn"><b>${a.n} <small>${'★'.repeat(t)}${'☆'.repeat(a.goal.length-t)}</small></b><span class="qb"><i style="transform:scaleX(${Math.min(1,v/g)})"></i></span><small class="av2">${fmt(Math.min(v,g))}/${fmt(g)}${ti&&!done?` · 칭호 「${ti}」`:''}</small></span><span class="qr">${done?'':`${ic('gem')}<b>${a.gem[t]}</b>`}</span><button class="btn ${ok?'':'gray'}" data-a="aget:${a.id}" ${ok?'':'disabled'}>${done?'완료':'받기'}</button></div>`}).join('')}</div>`
+      :`<p class="qt">칭호를 누르면 이름 옆에 달려요</p><div class="tls">${this.all().map(t=>{const own=d.titles.includes(t),on=d.title===t;return`<button class="tlc ${own?'':'no'} ${on?'on':''}" data-a="atit:${esc(t)}" ${own?'':'disabled'}>${own?'':ic('lock')}${esc(t)}${on?' ✓':''}</button>`}).join('')}</div>${d.title?'<button class="btn gray wide" data-a="atit:">칭호 떼기</button>':''}`;
+    $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res qst achm"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>업적</h2><div class="two tabs2"><button class="btn ${tab==='a'?'blue':'gray'}" data-a="ach:a">업적${tab!=='a'&&this.dot()?'<u></u>':''}</button><button class="btn ${tab==='t'?'blue':'gray'}" data-a="ach:t">칭호 <small>${d.titles.length}/${this.all().length}</small></button></div>${body}</div></div>`},
+  get(id){const a=ACH.find(q=>q.id===id);if(!a||!this.can(a))return;const d=Save.d,t=this.tier(id);d.gem+=a.gem[t];const ti=a.title[t];if(ti&&!d.titles.includes(ti))d.titles.push(ti);d.ach[id]=t+1;Save.put();Snd.play('claim');Vib.go('claim');
+    this.show();$('.achm')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('gem')}<b>+${a.gem[t]}</b>${ti?` · 칭호 「${esc(ti)}」`:''}</div>`)},
+  wear(t){const d=Save.d;if(t&&!d.titles.includes(t))return;d.title=t;Save.put();this.show('t');Mail.last=null;Mail.hello()},
+};
+// 화면: 홈 2줄째 왼쪽에 던전·업적 버튼, 이름 옆에 칭호
+{const F=App.page.fight;App.page.fight=function(){return F.call(this)+`<button class="rankb dunb" data-a="dun" aria-label="요일 던전">${ic('door','xl')}<b>던전</b>${Dun.left()>0?'<u></u>':''}</button><button class="rankb achb" data-a="ach" aria-label="업적">${ic('medalA','xl')}<b>업적</b>${Ach.dot()?'<u></u>':''}</button>`}}
+{const D=App.draw;App.draw=function(){D.call(this);const t=Save.d.title,n=$('.top .nr');if(t&&n&&!Guild.title()){n.querySelector('.mds2')?.remove();n.insertAdjacentHTML('beforeend',`<em class="tt achT">${esc(t)}</em>`)}}}
+{const P=App.act.prof;App.act.prof=function(...a){const r=P.apply(this,a);const x=$('#dyn .res .nxj')||$('#dyn .res .lvr');if(x)x.insertAdjacentHTML('afterend',`<button class="lnk tlk" data-a="ach:t">${Save.d.title?`칭호 「${esc(Save.d.title)}」 바꾸기`:'칭호 달기'}</button>`);return r}}
+Object.assign(App.act,{dun(){Dun.show()},dlv(k,dv){App.dunLv??={};App.dunLv[k]=Math.max(1,Math.min(Dun.top(k),Dun.lv(k)+(+dv)));Dun.show()},dgo(k){Dun.go(k)},dsw(k){Dun.sweep(k)},
+  dunad(){const s=Dun.st();if(s.ad>=DUN.ad)return;Ads.show(()=>{s.ad++;Save.put();Dun.show()})},
+  ach(t){Ach.show(t||undefined)},aget(id){Ach.get(id)},atit(t){Ach.wear(t||'')}});
 
 window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS};
 }</script></body></html>

@@ -409,7 +409,8 @@ const COL=deepFreeze({bonus:.003,
 });
 const TUT_GEM=50;
 // 직급: [이 레벨부터, 직급]. 승진하면 보석 = JOB_GEM × 직급 순서
-const JOBS=deepFreeze([[1,'사원'],[4,'주임'],[8,'대리'],[14,'과장'],[22,'차장'],[32,'부장'],[45,'이사'],[60,'상무'],[80,'전무'],[100,'부사장'],[130,'사장'],[170,'회장']]);
+// 대리까지는 1시간 안팎, 그 뒤로는 점점 길어져 회장은 약 260시간(100장 무렵)의 끝판왕 목표 — 밸런스 모델(1판=1분) 기준
+const JOBS=deepFreeze([[1,'파견직'],[3,'계약직'],[5,'인턴'],[8,'사원'],[12,'주임'],[16,'계장'],[20,'대리'],[45,'과장'],[75,'차장'],[105,'부장'],[145,'이사'],[180,'상무'],[230,'전무'],[285,'부사장'],[345,'사장'],[400,'부회장'],[460,'회장']]);
 const JOB_GEM=30;
 // 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 입장 2회 + 광고 1회
 const DUN=deepFreeze({waves:5,free:2,ad:1,
@@ -420,7 +421,7 @@ const ACH=deepFreeze([
   {id:'run',n:'전투 출근',goal:[10,100,500,2000],gem:[10,30,80,200],title:['','개근상','프로 출근러','출근의 신']},
   {id:'win',n:'전투 승리',goal:[10,100,500],gem:[10,40,120],title:['','','상승 기류']},
   {id:'stage',n:'층 정복',goal:[5,10,30,60],gem:[20,50,120,300],title:['','10층 정복','고층 직원','꼭대기 층']},
-  {id:'job',n:'승진',goal:[3,6,9,11],gem:[30,80,150,500],title:['','중간관리자','별을 단 사람','회장님']},
+  {id:'job',n:'승진',goal:[3,7,10,16],gem:[30,80,150,500],title:['','중간관리자','별을 단 사람','회장님']},
   {id:'merge',n:'장비 합성',goal:[10,100,500],gem:[10,40,120],title:['','','합성 장인']},
   {id:'up',n:'강화·단련',goal:[50,500,3000],gem:[10,40,120],title:['','','자기계발왕']},
   {id:'pvp',n:'PvP 도전',goal:[10,100,500],gem:[10,40,120],title:['','','사내 결투왕']},
@@ -1799,7 +1800,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1212</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1212b</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -2147,7 +2148,7 @@ const Job={
   next(lv=Save.d.plv){const i=this.of(lv);return JOBS[i+1]||null},
 };
 // 예전 기록: 지금 레벨의 직급으로 조용히 맞춘다
-{const L=Save.load;Save.load=function(){L.call(this);if(this.d.job==null)this.d.job=Job.of(this.d.plv)}}
+{const L=Save.load;Save.load=function(){L.call(this);if(this.d.job==null||this.d.jobv!==2){this.d.job=Job.of(this.d.plv);this.d.jobv=2}}}
 // 레벨이 올라 직급이 바뀌면 승진 축하 + 보석
 {const G=Meta.gainXp;Meta.gainXp=function(v){const d=Save.d,up=G.call(this,v),j=Job.of(d.plv);if(j>(d.job??0)){let gem=0;for(let k=(d.job??0)+1;k<=j;k++)gem+=JOB_GEM*k;const from=JOBS[d.job??0][1],to=JOBS[j][1];d.job=j;d.gem+=gem;
   Save.notes.push(`<div class="promo"><small>인사 발령</small><h2>${to} 승진!</h2><p class="pj"><s>${from}</s> → <b>${to}</b></p><div class="rw">${ic('gem')}<b>+${gem}</b></div>${Job.next()?`<p class="nx">다음 승진: ${Job.next()[1]} (Lv ${Job.next()[0]})</p>`:'<p class="nx">최고 직급에 올랐어요!</p>'}</div>`);Save.put()}return up}}

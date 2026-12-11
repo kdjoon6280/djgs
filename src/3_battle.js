@@ -132,7 +132,7 @@ class Enemy extends Combatant{
     const p=this.atkP,lun=p>=0&&!this.k.shot&&!this.k.still?(p<.28?-Math.sin(p/.28*Math.PI)*9:Math.sin((p-.28)/.72*Math.PI)*26):0,s=this.s;let x=this.x-lun,y=this.y;
     const mv=this.frz>0||this.k.still?0:this.t*7,hop=this.k.fly?Math.sin(this.t*4)*5:Math.abs(Math.sin(mv))*(this.boss?2:4),sq=1+Math.sin(mv*2)*.05+(p>=0&&p<.4&&!this.k.still?-.12:0);
     const lowLod=b.lod&&!this.boss; // LOD: 프레임이 떨어지면 잡몹 그림자·흔들림 생략
-    if(this.kind==='rival'||this.kind==='warlord'){drawKnight(c,x+this.flash*5,this.G,s,{combo:this.combo,t:this.t,walk:1,atk:p,hurt:this.flash,...(this.kind==='rival'&&b.o.foe.cls?heroLook(b.o.foe.cls,b.rivalGrade):{grade:this.kind==='rival'?b.rivalGrade:4,body:this.kind,hand:this.kind==='rival'?'handR':'handW'}),face:-1,freeze:this.frz>0});return}
+    if(this.kind==='rival'||this.kind==='warlord'){drawKnight(c,x+this.flash*5,this.G,s,{combo:this.combo,t:this.t,walk:1,atk:p,hurt:this.flash,...(this.kind==='rival'&&b.o.foe.cls?heroLook(b.o.foe.cls,b.rivalGrade):{grade:this.kind==='rival'?b.rivalGrade:'X',body:this.kind,hand:this.kind==='rival'?'handR':'handW'}),face:-1,freeze:this.frz>0});return}
     if(!lowLod)Atlas.draw(c,'shadow',x,this.G+6,s*.9,s*.9,0,0,this.fade);
     Atlas.draw(c,this.kind,x,y-(lowLod?0:hop),s*(2-sq),s*sq*(this.alive?1:this.boss?Math.max(.1,this.fade):1),this.alive?this.k.still?Math.sin(this.flash*20)*.012:this.flash*.2-(p>=0&&p<.28?-.12:p>=.28&&p<.6?.14:0):this.rot,this.frz>0?.35:this.flash*.85,Math.max(0,this.fade));
     if(this.frz>0){c.save();c.globalAlpha=.5;c.fillStyle='#8fe6ff';c.fill(rr(x-26*s,y-this.k.h*s-4,52*s,this.k.h*s+6,10));c.restore()}
@@ -159,6 +159,7 @@ class Battle{
   start(o){ // {base,chapter,mode:'run'|'arena',rival}
     Object.assign(this,{o,ds:0,stop:0,lastStop:-9,zoom:0,slash:0,shake:0,evt:0,busy:0,allyUsed:false,wave:0,rage:0,ult:20,cds:{},queue:[],gold:0,kills:0,picks:0,state:'walk',timer:0,time:0,rivalGrade:0});
     [this.enemies,this.bosses,this.bullets,this.parts,this.nums,this.coins].forEach(p=>p.clear());this.dealt=0;this.left=RAID.sec;this.xp=0;this.keys=0;this.ally=null;this.fmercs=[];this.rl=o.rl||Meta.noRelic;this.revived=false;this.cdr=o.cdr||1;this.hero=(o.hero||[]).map(h=>({...h,cd:HERO[h.i].cd*.35}));this.mercs=(o.mercs||[]).map((m,n)=>Merc.make(m.i,m.lv,n));this.knight.init({...o.base,atk:o.base.atk*this.mercs.reduce((a,m)=>a*m.atkMul(),1)});this.knight.y=this.G;this.bi=o.chapter%5;this.nextWave()}
+  W(){return this.o?.waves||CFG.waves}
   alive(){const a=[...this.enemies.live,...this.bosses.live].filter(e=>e.alive);return a.sort((p,q)=>p.x-q.x)}
   rand(){const a=this.alive().filter(e=>e.x<420);return a[Math.random()*a.length|0]}
   later(t,fn){this.queue.push({t,fn})}
@@ -168,8 +169,8 @@ class Battle{
     if(mode==='raid'){this.bosses.get().init(this.o.kind,KINDS[this.o.kind],1e250,this.o.base.hp*(this.o.siege?.002:.004),this.o.siege?410:430,this.G,this.o.siege?1.45:1.7);return}
     if(mode==='arena'){this.rivalGrade=rival.grade;const F=this.o.foe;this.fmercs=(F.m||[]).map((m,n)=>new FoeMerc(m,n,rival.atk0||rival.atk));this.bosses.get().init('rival',F.cls?{...KINDS.rival,range:170,shot:['','#ffe27a','#c9a8ff','#7ff5d6'][F.cls]}:KINDS.rival,rival.hp,rival.atk,430,this.G,CFG.knight.scale);return}
     const ez=c<5?[.7,.8,.86,.92,.96][c]:1,b=BIOMES[c%5],hp=ez*E.hp*E.hpChap**c*(1+E.hpWave*(w-1)),atk=ez*E.atk*E.atkChap**c*(1+E.atkWave*(w-1));
-    if(w===CFG.waves)this.bosses.get().init(b.boss,KINDS[b.boss],hp*26,atk*3,450,this.G,b.boss==='warlord'?1:1.05);
-    const C=CFG.count,mini=w===5,n=w===CFG.waves||mini?C.base:Math.min(C.max,Math.round(C.base+C.perWave*(w-1)));
+    if(w===this.W())this.bosses.get().init(b.boss,KINDS[b.boss],hp*26,atk*3,450,this.G,b.boss==='warlord'?1:1.05);
+    const C=CFG.count,mini=w===5,n=w===this.W()||mini?C.base:Math.min(C.max,Math.round(C.base+C.perWave*(w-1)));
     if(mini){const k=b.mobs[c%3?1:0];this.bosses.get().init(k,KINDS[k],hp*11,atk*2.2,440,this.G,.95)}
     for(let i=0;i<n;i++){const k=b.mobs[(Math.random()*b.mobs.length)|0],K=KINDS[k];this.enemies.get().init(k,K,hp*K.hp,atk*K.atk,430+i*C.gap+Math.random()*18,this.G)}
   }
@@ -183,8 +184,8 @@ class Battle{
   aoe(x,r,m,o={}){this.ring(x,this.G-20,o.col||'#ff9d3c',r);for(const e of this.alive())if(Math.abs(e.x-x)<r+e.reach){this.hit(e,m,o);if(o.burn){e.burn=this.knight.st.atk*o.burn;e.burnT=3}}}
   thorns(e){if(this.knight.st.thorn)this.hit(e,this.knight.st.thorn)}
   onKill(e){
-    this.kills++;this.xp+=(2+this.o.chapter)*(e.boss?6:1);const R=CFG.rage;this.rage+=e.boss?(this.wave===CFG.waves?R.boss:R.mini):R.kill;Snd.play('die');this.puff(e.x,e.cy,'#fff',e.boss?22:9);if(e.boss){this.shake=12;this.zoom=1.6;this.freeze(.3,true)}
-    if(this.o.mode==='run'){if(e.boss&&(this.wave===CFG.waves?!this.alive().some(q=>q.boss):Math.random()<RELIC.drop)){this.keys++;this.num(e.x,e.y-60,'열쇠 +1','#ffd84a',24,true);Snd.play('up')}
+    this.kills++;this.xp+=(2+this.o.chapter)*(e.boss?6:1);const R=CFG.rage;this.rage+=e.boss?(this.wave===this.W()?R.boss:R.mini):R.kill;Snd.play('die');this.puff(e.x,e.cy,'#fff',e.boss?22:9);if(e.boss){this.shake=12;this.zoom=1.6;this.freeze(.3,true)}
+    if(this.o.mode==='run'){if(e.boss&&(this.wave===this.W()?!this.alive().some(q=>q.boss):Math.random()<RELIC.drop)){this.keys++;this.num(e.x,e.y-60,'열쇠 +1','#ffd84a',24,true);Snd.play('up')}
       const g=Math.ceil(this.rl.gold*3*CFG.goldChap**this.o.chapter*(e.boss?6:1)),n=e.boss?8:2;this.gold+=g;for(let i=0;i<n;i++)Object.assign(this.coins.get(),{x:e.x,y:e.cy,vx:(Math.random()-.3)*120,vy:-160-Math.random()*140,t:0,layer:LAYER.ITEM})}
     if(this.knight.syn('fire')){const x=e.x;this.later(.1,()=>this.aoe(x,70,.8,{col:'#a7e063'}))}
     this.bus('hud')
@@ -244,9 +245,9 @@ class Battle{
     if(!k.alive&&this.state!=='over'&&this.rl.revive>0&&!this.revived&&this.o.mode!=='raid'){this.revived=true;k.heal(k.maxHp*Math.min(1,this.rl.revive));k.shield=2;this.zoom=1.6;this.num(k.x+20,k.y-80,'부활!','#ff9d3c',28,true);this.ring(k.x,k.y-20,'#ff9d3c',120);this.shake=12}
     if(!k.alive&&this.state!=='over'){this.state='over';this.bus('lose')}
     else if(this.state==='fight'){
-      if(this.o.mode==='run'&&this.rage>=this.needRage()&&!(this.wave>=CFG.waves&&!this.alive().length)){this.rage-=this.needRage();this.picks++;this.bus('pick')}
+      if(this.o.mode==='run'&&this.rage>=this.needRage()&&!(this.wave>=this.W()&&!this.alive().length)){this.rage-=this.needRage();this.picks++;this.bus('pick')}
       else if(!this.alive().length&&!this.queue.length){
-        if(this.o.mode==='arena'||this.wave>=CFG.waves){this.state='over';this.bus('win')}
+        if(this.o.mode==='arena'||this.wave>=this.W()){this.state='over';this.bus('win')}
         else if(CFG.eventWaves.includes(this.wave)&&this.evt!==this.wave){this.evt=this.wave;this.bus('event')}
         else{this.evt=0;this.nextWave()}}
     }

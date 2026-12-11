@@ -107,11 +107,12 @@ const KINDS=deepFreeze({
   rival:{hp:1,atk:1,spd:90,itv:1.1,h:72},
 });
 const BIOMES=deepFreeze([
-  {n:'속삭임 숲',sky:['#7fd4f2','#e9f7c8'],hill:['#9fd8a0','#6fbf7d'],ground:'#7cc04f',soil:'#b98a56',soil2:'#a67845',edge:'#5c9e3c',prop:'tree',mobs:['slime','shroom','bat'],boss:'stump'},
-  {n:'붉은 사막',sky:['#ffb46b','#ffe9b0'],hill:['#f0b46e','#dd9450'],ground:'#f2cd7e',soil:'#e0ac5c',soil2:'#cb9447',edge:'#d09a48',prop:'mesa',mobs:['beetle','cactus','skull'],boss:'golem'},
-  {n:'독안개 늪',sky:['#3f6d73','#a9cf9a'],hill:['#5b8f80','#3f7268'],ground:'#67884a',soil:'#5a5a3f',soil2:'#4b4b36',edge:'#4b6a37',prop:'dead',mobs:['slimeP','skull','ghost'],boss:'toad'},
-  {n:'얼어붙은 봉우리',sky:['#6fa8e8','#e4f3ff'],hill:['#b8d6f2','#8db6e0'],ground:'#f4faff',soil:'#b7cfe6',soil2:'#a0bcd8',edge:'#cfe2f4',prop:'pine',mobs:['snowman','batI','ghost'],boss:'golemI'},
-  {n:'불타는 왕성',sky:['#4a1f3d','#f0643c'],hill:['#7a2f44','#541f36'],ground:'#5a3a46',soil:'#47303c',soil2:'#392632',edge:'#e8632f',prop:'spire',mobs:['slimeF','imp','skull'],boss:'warlord'},
+  // 회사 층: sky=벽 위아래, hill=[창 유리(서버실은 케이블), 바깥 건물], ground=바닥 윗줄, soil=바닥, soil2=타일 줄, edge=걸레받이·창틀
+  {n:'로비',sky:['#f6eddc','#e9d9bd'],hill:['#bfe3f7','#8fb3cc'],ground:'#d8c7a8',soil:'#c9b79a',soil2:'#b8a585',edge:'#8a6a4a',prop:'lobby',mobs:['slime','shroom','bat'],boss:'stump'},
+  {n:'회의실',sky:['#e8f0f6','#cfdbe6'],hill:['#c9e8fa','#7f9bb5'],ground:'#8a9ab4',soil:'#6f7f9a',soil2:'#62728c',edge:'#4a566b',prop:'meeting',mobs:['beetle','cactus','skull'],boss:'golem'},
+  {n:'서버실',sky:['#2b3445','#1d2433'],hill:['#2ee6c4','#263044'],ground:'#4f5a70',soil:'#3b4456',soil2:'#2f3746',edge:'#2ee6c4',prop:'server',mobs:['slimeP','skull','ghost'],boss:'toad'},
+  {n:'야근 사무실',sky:['#2e2a4a','#463d60'],hill:['#1d2a4a','#141b33'],ground:'#6c6288',soil:'#5a5072',soil2:'#4c4363',edge:'#2b2238',prop:'night',mobs:['snowman','batI','ghost'],boss:'golemI'},
+  {n:'임원층',sky:['#5b2c35','#7a3a3f'],hill:['#f6c17a','#8a3f3a'],ground:'#94684a',soil:'#7a5236',soil2:'#664330',edge:'#d8a24a',prop:'exec',mobs:['slimeF','imp','skull'],boss:'warlord'},
 ]);
 // 스킬 정의: kind=active(cd) | passive. v(n)은 카드에 보이는 핵심 수치
 const SKILLS=deepFreeze({
@@ -157,8 +158,30 @@ const QUEST=deepFreeze({
 });
 // 도감: 칸 하나 등록마다 공격·체력 +bonus
 const COL=deepFreeze({bonus:.003,
-  mobs:[['slime','슬라임'],['shroom','버섯'],['bat','박쥐'],['beetle','딱정벌레'],['cactus','선인장'],['skull','해골'],['slimeP','독 슬라임'],['ghost','유령'],['snowman','눈사람'],['batI','얼음 박쥐'],['slimeF','불꽃 슬라임'],['imp','임프']],
-  bosses:[['stump','고목 정령'],['golem','사막 골렘'],['toad','늪 두꺼비'],['golemI','얼음 골렘'],['warlord','불꽃 군주']],
+  mobs:[['slime','서류 더미'],['shroom','화분'],['bat','포스트잇'],['beetle','스테이플러'],['cactus','프로젝터'],['skull','좀비 사원'],['slimeP','버그'],['ghost','404 유령'],['snowman','정수기'],['batI','파란 포스트잇'],['slimeF','불타는 서류'],['imp','성난 커피']],
+  bosses:[['stump','폭주 복합기'],['golem','서류장 골렘'],['toad','과열 서버'],['golemI','커피머신 골렘'],['warlord','전무님']],
   gem:{mob:5,boss:20,gear:[3,5,10,20,40,80],relic:[10,25,50]},
 });
 const TUT_GEM=50;
+// 직급: [이 레벨부터, 직급]. 승진하면 보석 = JOB_GEM × 직급 순서
+// 대리까지는 1시간 안팎, 그 뒤로는 점점 길어져 회장은 약 260시간(100장 무렵)의 끝판왕 목표 — 밸런스 모델(1판=1분) 기준
+const JOBS=deepFreeze([[1,'파견직'],[3,'계약직'],[5,'인턴'],[8,'사원'],[12,'주임'],[16,'계장'],[20,'대리'],[45,'과장'],[75,'차장'],[105,'부장'],[145,'이사'],[180,'상무'],[230,'전무'],[285,'부사장'],[345,'사장'],[400,'부회장'],[460,'회장']]);
+const JOB_GEM=30;
+// 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 입장 2회 + 광고 1회
+const DUN=deepFreeze({waves:5,free:2,ad:1,
+  list:[{k:'gold',n:'월요병 던전',d:1,ic:'gold',t:'골드를 잔뜩'},{k:'gear',n:'화요 회의실',d:2,ic:'chest',t:'장비 상자'},{k:'key',n:'수요 야근',d:3,ic:'key',t:'유물 열쇠'},{k:'xp',n:'목요 회식',d:4,ic:'cup',t:'경험치 듬뿍'},{k:'gem',n:'불금 던전',d:5,ic:'gem',t:'보석'}]});
+// 업적: [목표들], 단계마다 보석, title=마지막 단계에서 받는 칭호(있으면)
+const ACH=deepFreeze([
+  {id:'kill',n:'몬스터 처치',goal:[100,1000,10000,100000],gem:[10,30,80,200],title:['', '', '야근 전사','사무실 해결사']},
+  {id:'run',n:'전투 출근',goal:[10,100,500,2000],gem:[10,30,80,200],title:['','개근상','프로 출근러','출근의 신']},
+  {id:'win',n:'전투 승리',goal:[10,100,500],gem:[10,40,120],title:['','','상승 기류']},
+  {id:'stage',n:'층 정복',goal:[5,10,30,60],gem:[20,50,120,300],title:['','10층 정복','고층 직원','꼭대기 층']},
+  {id:'job',n:'승진',goal:[3,7,10,16],gem:[30,80,150,500],title:['','중간관리자','별을 단 사람','회장님']},
+  {id:'merge',n:'장비 합성',goal:[10,100,500],gem:[10,40,120],title:['','','합성 장인']},
+  {id:'up',n:'강화·단련',goal:[50,500,3000],gem:[10,40,120],title:['','','자기계발왕']},
+  {id:'pvp',n:'PvP 도전',goal:[10,100,500],gem:[10,40,120],title:['','','사내 결투왕']},
+  {id:'boss',n:'보스전 도전',goal:[5,30,100],gem:[10,40,120],title:['','','보스 사냥꾼']},
+  {id:'dun',n:'요일 던전',goal:[10,50,200],gem:[10,40,120],title:['','요일 던전 단골','던전 마스터']},
+  {id:'att',n:'출석',goal:[7,28,100],gem:[20,60,200],title:['','한 달 개근','성실의 아이콘']},
+  {id:'col',n:'도감 등록',goal:[10,30,65],gem:[20,60,200],title:['','','도감 마스터']},
+]);

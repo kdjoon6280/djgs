@@ -132,7 +132,7 @@ class Enemy extends Combatant{
     const p=this.atkP,lun=p>=0&&!this.k.shot&&!this.k.still?(p<.28?-Math.sin(p/.28*Math.PI)*9:Math.sin((p-.28)/.72*Math.PI)*26):0,s=this.s;let x=this.x-lun,y=this.y;
     const mv=this.frz>0||this.k.still?0:this.t*7,hop=this.k.fly?Math.sin(this.t*4)*5:Math.abs(Math.sin(mv))*(this.boss?2:4),sq=1+Math.sin(mv*2)*.05+(p>=0&&p<.4&&!this.k.still?-.12:0);
     const lowLod=b.lod&&!this.boss; // LOD: 프레임이 떨어지면 잡몹 그림자·흔들림 생략
-    if(this.kind==='rival'||this.kind==='warlord'){drawKnight(c,x+this.flash*5,this.G,s,{combo:this.combo,t:this.t,walk:1,atk:p,hurt:this.flash,...(this.kind==='rival'&&b.o.foe.cls?heroLook(b.o.foe.cls,b.rivalGrade):{grade:this.kind==='rival'?b.rivalGrade:4,body:this.kind,hand:this.kind==='rival'?'handR':'handW'}),face:-1,freeze:this.frz>0});return}
+    if(this.kind==='rival'||this.kind==='warlord'){drawKnight(c,x+this.flash*5,this.G,s,{combo:this.combo,t:this.t,walk:1,atk:p,hurt:this.flash,...(this.kind==='rival'&&b.o.foe.cls?heroLook(b.o.foe.cls,b.rivalGrade):{grade:this.kind==='rival'?b.rivalGrade:'X',body:this.kind,hand:this.kind==='rival'?'handR':'handW'}),face:-1,freeze:this.frz>0});return}
     if(!lowLod)Atlas.draw(c,'shadow',x,this.G+6,s*.9,s*.9,0,0,this.fade);
     Atlas.draw(c,this.kind,x,y-(lowLod?0:hop),s*(2-sq),s*sq*(this.alive?1:this.boss?Math.max(.1,this.fade):1),this.alive?this.k.still?Math.sin(this.flash*20)*.012:this.flash*.2-(p>=0&&p<.28?-.12:p>=.28&&p<.6?.14:0):this.rot,this.frz>0?.35:this.flash*.85,Math.max(0,this.fade));
     if(this.frz>0){c.save();c.globalAlpha=.5;c.fillStyle='#8fe6ff';c.fill(rr(x-26*s,y-this.k.h*s-4,52*s,this.k.h*s+6,10));c.restore()}

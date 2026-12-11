@@ -107,11 +107,12 @@ const KINDS=deepFreeze({
   rival:{hp:1,atk:1,spd:90,itv:1.1,h:72},
 });
 const BIOMES=deepFreeze([
-  {n:'속삭임 숲',sky:['#7fd4f2','#e9f7c8'],hill:['#9fd8a0','#6fbf7d'],ground:'#7cc04f',soil:'#b98a56',soil2:'#a67845',edge:'#5c9e3c',prop:'tree',mobs:['slime','shroom','bat'],boss:'stump'},
-  {n:'붉은 사막',sky:['#ffb46b','#ffe9b0'],hill:['#f0b46e','#dd9450'],ground:'#f2cd7e',soil:'#e0ac5c',soil2:'#cb9447',edge:'#d09a48',prop:'mesa',mobs:['beetle','cactus','skull'],boss:'golem'},
-  {n:'독안개 늪',sky:['#3f6d73','#a9cf9a'],hill:['#5b8f80','#3f7268'],ground:'#67884a',soil:'#5a5a3f',soil2:'#4b4b36',edge:'#4b6a37',prop:'dead',mobs:['slimeP','skull','ghost'],boss:'toad'},
-  {n:'얼어붙은 봉우리',sky:['#6fa8e8','#e4f3ff'],hill:['#b8d6f2','#8db6e0'],ground:'#f4faff',soil:'#b7cfe6',soil2:'#a0bcd8',edge:'#cfe2f4',prop:'pine',mobs:['snowman','batI','ghost'],boss:'golemI'},
-  {n:'불타는 왕성',sky:['#4a1f3d','#f0643c'],hill:['#7a2f44','#541f36'],ground:'#5a3a46',soil:'#47303c',soil2:'#392632',edge:'#e8632f',prop:'spire',mobs:['slimeF','imp','skull'],boss:'warlord'},
+  // 회사 층: sky=벽 위아래, hill=[창 유리(서버실은 케이블), 바깥 건물], ground=바닥 윗줄, soil=바닥, soil2=타일 줄, edge=걸레받이·창틀
+  {n:'로비',sky:['#f6eddc','#e9d9bd'],hill:['#bfe3f7','#8fb3cc'],ground:'#d8c7a8',soil:'#c9b79a',soil2:'#b8a585',edge:'#8a6a4a',prop:'lobby',mobs:['slime','shroom','bat'],boss:'stump'},
+  {n:'회의실',sky:['#e8f0f6','#cfdbe6'],hill:['#c9e8fa','#7f9bb5'],ground:'#8a9ab4',soil:'#6f7f9a',soil2:'#62728c',edge:'#4a566b',prop:'meeting',mobs:['beetle','cactus','skull'],boss:'golem'},
+  {n:'서버실',sky:['#2b3445','#1d2433'],hill:['#2ee6c4','#263044'],ground:'#4f5a70',soil:'#3b4456',soil2:'#2f3746',edge:'#2ee6c4',prop:'server',mobs:['slimeP','skull','ghost'],boss:'toad'},
+  {n:'야근 사무실',sky:['#2e2a4a','#463d60'],hill:['#1d2a4a','#141b33'],ground:'#6c6288',soil:'#5a5072',soil2:'#4c4363',edge:'#2b2238',prop:'night',mobs:['snowman','batI','ghost'],boss:'golemI'},
+  {n:'임원층',sky:['#5b2c35','#7a3a3f'],hill:['#f6c17a','#8a3f3a'],ground:'#94684a',soil:'#7a5236',soil2:'#664330',edge:'#d8a24a',prop:'exec',mobs:['slimeF','imp','skull'],boss:'warlord'},
 ]);
 // 스킬 정의: kind=active(cd) | passive. v(n)은 카드에 보이는 핵심 수치
 const SKILLS=deepFreeze({
@@ -157,8 +158,11 @@ const QUEST=deepFreeze({
 });
 // 도감: 칸 하나 등록마다 공격·체력 +bonus
 const COL=deepFreeze({bonus:.003,
-  mobs:[['slime','슬라임'],['shroom','버섯'],['bat','박쥐'],['beetle','딱정벌레'],['cactus','선인장'],['skull','해골'],['slimeP','독 슬라임'],['ghost','유령'],['snowman','눈사람'],['batI','얼음 박쥐'],['slimeF','불꽃 슬라임'],['imp','임프']],
-  bosses:[['stump','고목 정령'],['golem','사막 골렘'],['toad','늪 두꺼비'],['golemI','얼음 골렘'],['warlord','불꽃 군주']],
+  mobs:[['slime','서류 더미'],['shroom','화분'],['bat','포스트잇'],['beetle','스테이플러'],['cactus','프로젝터'],['skull','좀비 사원'],['slimeP','버그'],['ghost','404 유령'],['snowman','정수기'],['batI','파란 포스트잇'],['slimeF','불타는 서류'],['imp','성난 커피']],
+  bosses:[['stump','폭주 복합기'],['golem','서류장 골렘'],['toad','과열 서버'],['golemI','커피머신 골렘'],['warlord','전무님']],
   gem:{mob:5,boss:20,gear:[3,5,10,20,40,80],relic:[10,25,50]},
 });
 const TUT_GEM=50;
+// 직급: [이 레벨부터, 직급]. 승진하면 보석 = JOB_GEM × 직급 순서
+const JOBS=deepFreeze([[1,'사원'],[4,'주임'],[8,'대리'],[14,'과장'],[22,'차장'],[32,'부장'],[45,'이사'],[60,'상무'],[80,'전무'],[100,'부사장'],[130,'사장'],[170,'회장']]);
+const JOB_GEM=30;

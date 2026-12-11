@@ -158,7 +158,7 @@ const Pwa={ev:null,
     if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})},
   async install(){if(this.solo()){this.help('이미 앱으로 실행 중이에요');return}if(this.ev){this.ev.prompt();const r=await this.ev.userChoice.catch(()=>null);this.ev=null;if(r?.outcome==='accepted')this.help('설치했어요! 홈 화면에서 열어 보세요');return}
     const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),sam=/SamsungBrowser/.test(ua),inapp=window.top!==window||/KAKAOTALK|NAVER|Instagram|FBAN/.test(ua);
-    this.help(inapp?'지금 화면은 다른 앱 안이라 설치가 안 돼요.<br>주소를 크롬이나 사파리에서 열어 주세요':ios?'사파리 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>':sam?'아래 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>':'오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>')},
+    this.help(inapp?'지금 화면은 다른 앱 안이라 설치가 안 돼요.<br>주소를 크롬이나 사파리에서 열어 주세요':ios?'사파리 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>':sam?'삼성 인터넷으로 설치하면 다크 모드 때문에 색이 바뀌어요.<br><b>크롬으로 열어서</b> 설치하는 걸 추천해요<br><br><a class="btn wide" href="'+chromeUrl()+'">크롬으로 열기</a>':'오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>')},
   help(t){$('#dyn').innerHTML=`<div class="modal dark" data-a="set"><div class="res">${ic('inst','hero')}<h2>앱처럼 설치</h2><p>${t}</p><button class="btn wide" data-a="set">확인</button></div></div>`}};
 
 // ── 설정 창 ──
@@ -186,5 +186,7 @@ Pwa.init();Tut.init();
 // 삼성 인터넷 다크 모드 안내: 사이트에서 끌 수 없어서, 처음 한 번 해결 방법을 알려 준다
 {const L=Gate.login;Gate.login=function(){L.call(this);let seen;try{seen=localStorage.getItem('djgsSam')}catch{}
   if(seen||!/SamsungBrowser/.test(navigator.userAgent)||!matchMedia('(prefers-color-scheme: dark)').matches)return;
-  $('.gate').insertAdjacentHTML('beforeend',`<div class="modal dark samm"><div class="res sam"><h2>색이 이상하게 보이나요?</h2><p>삼성 인터넷의 <b>다크 모드</b>가 게임 색을 바꾸고 있어요. 아래 중 하나를 해 주세요</p><ol><li>삼성 인터넷 <b>메뉴(≡) → 설정 → Labs → 웹사이트 다크 테마 사용</b> 켜기</li><li>또는 메뉴(≡)에서 <b>다크 모드 끄기</b></li><li>또는 <b>크롬</b>으로 열기</li></ol><button class="btn wide" data-a="samok">확인</button></div></div>`)}}
+  $('.gate').insertAdjacentHTML('beforeend',`<div class="modal dark samm"><div class="res sam"><h2>색이 이상하게 보이나요?</h2><p>삼성 인터넷의 <b>다크 모드</b>가 게임 색을 바꾸고 있어요. 아래 중 하나를 해 주세요</p><ol><li>삼성 인터넷 <b>메뉴(≡) → 설정 → Labs → 웹사이트 다크 테마 사용</b> 켜기</li><li>또는 메뉴(≡)에서 <b>다크 모드 끄기</b></li><li>또는 <b>크롬</b>으로 열기 (앱 설치도 크롬으로!)</li></ol><a class="btn wide blue" href="${chromeUrl()}">크롬으로 열기</a><button class="btn wide" data-a="samok">확인</button></div></div>`)}}
 App.act.samok=function(){try{localStorage.setItem('djgsSam','1')}catch{}$('.samm')?.remove()};
+// 안드로이드에서 지금 주소를 크롬으로 여는 링크
+const chromeUrl=()=>/Android/.test(navigator.userAgent)?`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')};end`:location.href;

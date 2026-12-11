@@ -10,7 +10,7 @@ const Mail={
   async start(){if(this.begun&&this.state!=='none')return;this.begun=true;
     try{const be=await Net.backend();if(!be){this.state='none';this.ping();return}const db=be.db;
       this.db=db;this.uid=be.uid;this.state='on';const er=()=>{this.state='none';this.ping()};
-      db.collection('mail').onSnapshot(s=>{this.boxes=s.docs.filter(x=>x.id!==this.uid).flatMap(x=>(x.data()?.items||[]).map(m=>this.clean(m,0,x.id,false))).filter(m=>m&&m.to===this.uid);this.ping()},er);
+      this.fb=!!be.fb;this.listen(db,er);
       db.doc('ops/main').onSnapshot(s=>{this.ops=s.exists?(s.data().items||[]).map(m=>this.clean(m,0,'op',true)).filter(m=>m&&(m.to==='*'||m.to===this.uid)):[];this.ping()},()=>{});
       db.collection('players').onSnapshot(s=>{this.players=Object.fromEntries(s.docs.filter(x=>x.id!==this.uid).map(x=>[x.id,Fr.profile(x.data())]));this.pready=true;this.ping()},()=>{this.pready=true});
       db.collection('data/users/'+this.uid).onSnapshot(s=>{s.docs.forEach(x=>this.got.add(x.id));this.ping()},()=>{});
@@ -18,6 +18,9 @@ const Mail={
       Guild.start(db);
       this.hello();
     }catch{this.state='none';this.ping()}},
+  // 받은 우편 듣기 · 보내기 (Claude 저장소: 보낸 사람 문서에 모아 둔다. Firebase는 5b에서 받는 사람 우편함으로 바꾼다)
+  listen(db,er){db.collection('mail').onSnapshot(s=>{this.boxes=s.docs.filter(x=>x.id!==this.uid).flatMap(x=>(x.data()?.items||[]).map(m=>this.clean(m,0,x.id,false))).filter(m=>m&&m.to===this.uid);this.ping()},er)},
+  async post(path,item){const s=await this.db.doc(path).get(),old=s.exists?(s.data().items||[]):[];await this.db.doc(path).set({items:[...old.slice(-(MAILCFG.keep-1)),item]})},
   // 내 이름을 유저 목록에 올린다(바뀐 때만)
   async hello(){if(!this.db||Gate.slot==='dev'||Save.d.char<0)return;const b=Meta.base(),v={name:Save.d.name,lv:Save.d.plv,stage:Save.d.max+1,ch:Save.d.char,atk:Math.round(b.atk),hp:Math.round(b.hp),pw:Meta.power(),gr:b.grade,m:Meta.mercOut().map(x=>[x.i,x.lv]),...Rank.pub()},j=JSON.stringify(v);if(j===this.last||(this.last&&Date.now()-(this.lastAt||0)<3e4))return;this.last=j;this.lastAt=Date.now();try{await this.db.doc('players/'+this.uid).set(v)}catch{this.last=null}},
   taken(m){return this.got.has(m.key)||Save.d.mgot.includes(m.key)},
@@ -52,8 +55,8 @@ const Mail={
     $('#dyn').insertAdjacentHTML('beforeend',`<div class="modal dark" id="mck"><div class="res"><h2>이대로 보낼까요?</h2><p class="ck"><b>${esc(this.toName(f.to))}</b>님에게</p><div class="rw">${ic(f.k,'xl')}<b>${nm} ${n.toLocaleString()}</b></div><p class="ckd">세금 ${tax.toLocaleString()} · 상대가 받는 양 <b>${(n-tax).toLocaleString()}</b><br>내 ${nm} ${Math.floor(d[f.k]).toLocaleString()} → <b>${op?'그대로 (운영자 우편)':(Math.floor(d[f.k])-n).toLocaleString()}</b></p><p class="rl">보내면 되돌릴 수 없어요</p><div class="two"><button class="btn gray" data-a="mckx">취소</button><button class="btn" data-a="msendok">보내기</button></div></div></div>`)},
   async send(){if(this.busy)return;$('#mck')?.remove();const e0=this.check();if(e0)return this.render(e0);const f=this.form,d=Save.d,op=this.op(),n=this.amt();
     this.busy=true;const path=op?'ops/main':'mail/'+this.uid,due=d.due[f.k],taxp=d.taxp[f.k];let tax=0;if(n&&!op){tax=Tax.take(f.k,n);d[f.k]-=n}
-    try{const s=await this.db.doc(path).get(),old=s.exists?(s.data().items||[]):[],item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:f.to,name:d.name,text:f.t.trim().slice(0,MAILCFG.text),k:n?f.k:'none',n:n-tax,at:Date.now()};
-      await this.db.doc(path).set({items:[...old.slice(-(MAILCFG.keep-1)),item]});if(!op)d.msent++;Save.put();this.busy=false;this.form={to:f.to,k:'none',n:'',t:'',ok:0};Snd.play('win');App.draw();this.render();const nm={gold:'골드',gem:'보석',key:'열쇠'}[item.k];
+    try{const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:f.to,name:d.name,text:f.t.trim().slice(0,MAILCFG.text),k:n?f.k:'none',n:n-tax,at:Date.now()};
+      await this.post(path,item);if(!op)d.msent++;Save.put();this.busy=false;this.form={to:f.to,k:'none',n:'',t:'',ok:0};Snd.play('win');App.draw();this.render();const nm={gold:'골드',gem:'보석',key:'열쇠'}[item.k];
       $('#dyn').insertAdjacentHTML('beforeend',`<div class="modal dark" id="mok"><div class="res">${ic('mail','hero')}<h2>발송 완료!</h2><p class="ck"><b>${esc(this.toName(item.to))}</b>님에게 우편을 보냈어요</p>${n?`<div class="rw">${ic(item.k,'xl')}<b>${nm} ${item.n.toLocaleString()}</b></div><p class="ckd">세금 ${tax.toLocaleString()}은 랭커 배당으로 갔어요<br>남은 내 ${nm}: <b>${Math.floor(d[item.k]).toLocaleString()}</b></p>`:''}${item.text?`<p class="ckd">“${esc(item.text)}”</p>`:''}<button class="btn wide" data-a="mokx">확인</button></div></div>`)}
     catch{if(n&&!op){d[f.k]+=n;d.due[f.k]=due;d.taxp[f.k]=taxp}this.busy=false;this.render('보내지 못했어요. 쓰기 권한이나 연결을 확인해 주세요')}},
   // 받은 우편 삭제: 꾹 누르면 선택 모드
@@ -87,7 +90,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211j</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211k</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},

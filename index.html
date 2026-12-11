@@ -1516,7 +1516,7 @@ const Guild={
     else h=`<input id="gq" class="fq" placeholder="유저 검색" maxlength="8" value="${esc(this.q)}" autocomplete="off"><ol class="fl" id="gl">${this.invList()}</ol>`;
     this.wrap(`<h2>${esc(G.name)} <small>${ms.length}/${GUILD.max}</small></h2>${this.tabs(tabs)}${h}`,msg,good);const c=$('#sgc');if(c){const x=c.getContext('2d');x.scale(2.6,2.6);Atlas.draw(x,'shadow',75,146,2.4);Atlas.draw(x,'company',75,142,.95)}},
   rankView(){const R=this.table(),gid=this.mine(),me=R.find(x=>x.gid&&x.gid===gid),row=x=>`<li class="${x===me?'me':''}"><span class="rk">${x.r<4?ic('medal'+x.r):x.r}</span><b>${esc(x.n)}${x.r<4?` <em class="tt sh${x.r}">${GUILD.title[x.r]}</em>`:''}</b><em>${x.v.toLocaleString()}점</em><span class="rg"><span>${x.c}명</span></span></li>`,H=this.holders();
-    $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>주간 랭킹</h2><div class="two tabs2">${[['stage','스테이지'],['boss','보스전'],['pvp','PvP'],['guild','길드전']].map(([k,n])=>`<button class="btn ${k==='guild'?'blue':'gray'}" data-a="rank:${k}">${n}</button>`).join('')}</div><p class="rl tl"><span>마감까지 ${dhms(Rank.left())}</span><span>현 주인 ${H[0]?esc(H[0].n):'없음'}</span></p><ol>${R.slice(0,10).map(row).join('')}</ol>${me&&me.r>10?`<ol class="mine">${row(me)}</ol>`:''}<p class="rl">1~3위는 일주일 동안 주주가 되어 매일 자정 골드·보석·열쇠 세금을 받아요</p><p class="test">빈자리는 가상 길드예요</p></div></div>`},
+    $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>주간 랭킹</h2><div class="two tabs2">${[['stage','스테이지'],['boss','보스전'],['pvp','PvP'],['guild','길드전']].map(([k,n])=>`<button class="btn ${k==='guild'?'blue':'gray'}" data-a="rank:${k}">${n}</button>`).join('')}</div><p class="rl tl"><span>마감까지 ${dhms(Rank.left())}</span><span>현 주인 ${H[0]?esc(H[0].n):'없음'}</span></p><ol>${R.slice(0,10).map(row).join('')}</ol>${me&&me.r>10?`<ol class="mine">${row(me)}</ol>`:''}<p class="rl">1~3위는 일주일 동안 주주가 되어 매일 자정 골드·보석·열쇠 세금을 받아요</p><p class="test">${Rank.live()?'실제 길드 순위예요':'빈자리는 가상 길드예요'}</p></div></div>`},
   ask(t,p,yes,label){this.wrap(`<h2>${t}</h2><div class="empty"><p>${p}</p></div><div class="two"><button class="btn gray" data-a="guild:${this.tab}">취소</button><button class="btn red" data-a="${yes}">${label}</button></div>`)},
   async run(fn,ok){if(this.busy)return;this.busy=true;const r=await fn();this.busy=false;Snd.play(r?'up':'lose');this.render(r?ok:'처리하지 못했어요. 쓰기 권한이나 연결을 확인해 주세요',r)},
   fee(){const d=Save.d;return{gold:Math.floor(d.gold*GUILD.leave.gold),gem:Math.floor(d.gem*GUILD.leave.gem)}},
@@ -1554,7 +1554,7 @@ const Mail={
   async start(){if(this.begun&&this.state!=='none')return;this.begun=true;
     try{const be=await Net.backend();if(!be){this.state='none';this.ping();return}const db=be.db;
       this.db=db;this.uid=be.uid;this.state='on';const er=()=>{this.state='none';this.ping()};
-      db.collection('mail').onSnapshot(s=>{this.boxes=s.docs.filter(x=>x.id!==this.uid).flatMap(x=>(x.data()?.items||[]).map(m=>this.clean(m,0,x.id,false))).filter(m=>m&&m.to===this.uid);this.ping()},er);
+      this.fb=!!be.fb;this.listen(db,er);
       db.doc('ops/main').onSnapshot(s=>{this.ops=s.exists?(s.data().items||[]).map(m=>this.clean(m,0,'op',true)).filter(m=>m&&(m.to==='*'||m.to===this.uid)):[];this.ping()},()=>{});
       db.collection('players').onSnapshot(s=>{this.players=Object.fromEntries(s.docs.filter(x=>x.id!==this.uid).map(x=>[x.id,Fr.profile(x.data())]));this.pready=true;this.ping()},()=>{this.pready=true});
       db.collection('data/users/'+this.uid).onSnapshot(s=>{s.docs.forEach(x=>this.got.add(x.id));this.ping()},()=>{});
@@ -1562,6 +1562,9 @@ const Mail={
       Guild.start(db);
       this.hello();
     }catch{this.state='none';this.ping()}},
+  // 받은 우편 듣기 · 보내기 (Claude 저장소: 보낸 사람 문서에 모아 둔다. Firebase는 5b에서 받는 사람 우편함으로 바꾼다)
+  listen(db,er){db.collection('mail').onSnapshot(s=>{this.boxes=s.docs.filter(x=>x.id!==this.uid).flatMap(x=>(x.data()?.items||[]).map(m=>this.clean(m,0,x.id,false))).filter(m=>m&&m.to===this.uid);this.ping()},er)},
+  async post(path,item){const s=await this.db.doc(path).get(),old=s.exists?(s.data().items||[]):[];await this.db.doc(path).set({items:[...old.slice(-(MAILCFG.keep-1)),item]})},
   // 내 이름을 유저 목록에 올린다(바뀐 때만)
   async hello(){if(!this.db||Gate.slot==='dev'||Save.d.char<0)return;const b=Meta.base(),v={name:Save.d.name,lv:Save.d.plv,stage:Save.d.max+1,ch:Save.d.char,atk:Math.round(b.atk),hp:Math.round(b.hp),pw:Meta.power(),gr:b.grade,m:Meta.mercOut().map(x=>[x.i,x.lv]),...Rank.pub()},j=JSON.stringify(v);if(j===this.last||(this.last&&Date.now()-(this.lastAt||0)<3e4))return;this.last=j;this.lastAt=Date.now();try{await this.db.doc('players/'+this.uid).set(v)}catch{this.last=null}},
   taken(m){return this.got.has(m.key)||Save.d.mgot.includes(m.key)},
@@ -1596,8 +1599,8 @@ const Mail={
     $('#dyn').insertAdjacentHTML('beforeend',`<div class="modal dark" id="mck"><div class="res"><h2>이대로 보낼까요?</h2><p class="ck"><b>${esc(this.toName(f.to))}</b>님에게</p><div class="rw">${ic(f.k,'xl')}<b>${nm} ${n.toLocaleString()}</b></div><p class="ckd">세금 ${tax.toLocaleString()} · 상대가 받는 양 <b>${(n-tax).toLocaleString()}</b><br>내 ${nm} ${Math.floor(d[f.k]).toLocaleString()} → <b>${op?'그대로 (운영자 우편)':(Math.floor(d[f.k])-n).toLocaleString()}</b></p><p class="rl">보내면 되돌릴 수 없어요</p><div class="two"><button class="btn gray" data-a="mckx">취소</button><button class="btn" data-a="msendok">보내기</button></div></div></div>`)},
   async send(){if(this.busy)return;$('#mck')?.remove();const e0=this.check();if(e0)return this.render(e0);const f=this.form,d=Save.d,op=this.op(),n=this.amt();
     this.busy=true;const path=op?'ops/main':'mail/'+this.uid,due=d.due[f.k],taxp=d.taxp[f.k];let tax=0;if(n&&!op){tax=Tax.take(f.k,n);d[f.k]-=n}
-    try{const s=await this.db.doc(path).get(),old=s.exists?(s.data().items||[]):[],item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:f.to,name:d.name,text:f.t.trim().slice(0,MAILCFG.text),k:n?f.k:'none',n:n-tax,at:Date.now()};
-      await this.db.doc(path).set({items:[...old.slice(-(MAILCFG.keep-1)),item]});if(!op)d.msent++;Save.put();this.busy=false;this.form={to:f.to,k:'none',n:'',t:'',ok:0};Snd.play('win');App.draw();this.render();const nm={gold:'골드',gem:'보석',key:'열쇠'}[item.k];
+    try{const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:f.to,name:d.name,text:f.t.trim().slice(0,MAILCFG.text),k:n?f.k:'none',n:n-tax,at:Date.now()};
+      await this.post(path,item);if(!op)d.msent++;Save.put();this.busy=false;this.form={to:f.to,k:'none',n:'',t:'',ok:0};Snd.play('win');App.draw();this.render();const nm={gold:'골드',gem:'보석',key:'열쇠'}[item.k];
       $('#dyn').insertAdjacentHTML('beforeend',`<div class="modal dark" id="mok"><div class="res">${ic('mail','hero')}<h2>발송 완료!</h2><p class="ck"><b>${esc(this.toName(item.to))}</b>님에게 우편을 보냈어요</p>${n?`<div class="rw">${ic(item.k,'xl')}<b>${nm} ${item.n.toLocaleString()}</b></div><p class="ckd">세금 ${tax.toLocaleString()}은 랭커 배당으로 갔어요<br>남은 내 ${nm}: <b>${Math.floor(d[item.k]).toLocaleString()}</b></p>`:''}${item.text?`<p class="ckd">“${esc(item.text)}”</p>`:''}<button class="btn wide" data-a="mokx">확인</button></div></div>`)}
     catch{if(n&&!op){d[f.k]+=n;d.due[f.k]=due;d.taxp[f.k]=taxp}this.busy=false;this.render('보내지 못했어요. 쓰기 권한이나 연결을 확인해 주세요')}},
   // 받은 우편 삭제: 꾹 누르면 선택 모드
@@ -1631,7 +1634,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211j</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211k</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -1692,7 +1695,7 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
   err(e){const c=e?.code||String(e||'');return c==='sdk'?'서버에 연결하지 못했어요. 인터넷을 확인해 주세요':/popup-closed|cancelled-popup/.test(c)?'로그인 창을 닫았어요':/popup-blocked/.test(c)?'팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요':/unauthorized-domain/.test(c)?'이 주소는 아직 로그인 허용 목록에 없어요 (Firebase 승인 도메인)':/operation-not-allowed/.test(c)?'Firebase에서 Google 로그인이 꺼져 있어요':/network/.test(c)?'인터넷 연결을 확인해 주세요':/disallowed|web-storage/.test(c)?'이 브라우저에서는 구글 로그인이 막혀 있어요. 크롬에서 열어 주세요':'로그인하지 못했어요 ('+c.replace('auth/','')+')'},
   // 공유 저장소: Claude → Claude db, 밖 → 로그인한 경우에만 Firestore
   async backend(){if(window.claude?.use){const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=db&&u&&await u.id();return id?{db,uid:String(id)}:null}
-    if(this.on()&&this.user&&(Gate.slot==='g'||Gate.slot==='dev'))return{db:this.db,uid:this.user.uid};return null},
+    if(this.on()&&this.user&&(Gate.slot==='g'||Gate.slot==='dev'))return{db:this.db,uid:this.user.uid,fb:true};return null},
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
   push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
@@ -1710,7 +1713,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)Net.push(tr
 {const K=Gate.key;Gate.key=function(){return this.slot==='g'?this.GUEST+'@g:'+this.id:K.call(this)}}
 {const L=Gate.login;Gate.login=function(){L.call(this);if(!Net.on())return;const b=$('[data-a=gid]');if(!b)return;
   const nm=Net.user?(Net.user.displayName||Net.user.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
-  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);$('.gbtn').insertAdjacentHTML('beforeend','<button class="lnk gsw" data-a="gid">이 기기 아이디로 로그인</button>');
+  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
   if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
 {const C=Gate.choose;Gate.choose=function(){C.call(this);if(this.slot!=='g')return;const s=$('.gcard small'),who=$('.gcard h2');const t='구글 · 서버에 저장';if(s)s.innerHTML=s.innerHTML.replace(/[^·]*· 이 기기에 저장/,t);if(who&&who.textContent.includes('이 기기에 저장'))who.textContent=t}}
 {const F=Gate.fresh;Gate.fresh=function(){F.call(this);if(this.slot==='g'){Save.d.name=(Net.user?.displayName||'직원').replace(/\s+/g,'').slice(0,8)||'직원';Save.put()}}}
@@ -1734,6 +1737,10 @@ const ADMIN_EMAIL='kdjoon6280@gmail.com';
     Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>개발자 모드</h2><p class="gmsg er" id="gm">운영자 계정이 아니에요</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdevsw">다른 계정</button></div></div>`)}
   catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>개발자 모드</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdev">다시</button></div></div>`)}}}
 App.act.gdevsw=async function(){await Net.out();App.act.gdev()};
+// 우편(Firebase): 받는 사람마다 우편함 mail/<받는 사람>/in/<우편> — 본인만 읽을 수 있다
+{const LS=Mail.listen,PO=Mail.post;
+  Mail.listen=function(db,er){if(!this.fb)return LS.call(this,db,er);db.collection('mail/'+this.uid+'/in').onSnapshot(s=>{this.boxes=s.docs.map(x=>{const d=x.data()||{};return this.clean({...d,id:d.id||x.id},0,String(d.from||'u'),false)}).filter(m=>m&&m.to===this.uid);this.ping()},er)};
+  Mail.post=function(path,item){if(!this.fb||path==='ops/main')return PO.call(this,path,item);return this.db.doc('mail/'+item.to+'/in/'+item.id).set({...item,from:this.uid})}}
 
 // ───────── 5c. 진짜 랭킹 · 세금 풀 · 이상한 기록 걸러내기 ─────────
 // 서버에 연결되면(Claude 저장소 또는 Firebase) players 문서의 주간 기록으로 순위를 매긴다.
@@ -1774,6 +1781,8 @@ const ODD=deepFreeze({gem:5e6,key:1e6,max:RANKCHK.stage});
 {const L=Save.load;Save.load=function(){L.call(this);const d=this.d;for(const k of['gold','gem','key','pts','plv','max','xp']){if(!Number.isFinite(+d[k])||+d[k]<0)d[k]=k==='plv'?1:k==='pts'?1000:0}
   d.odd=d.gem>ODD.gem||d.key>ODD.key||d.max>ODD.max||undefined}}
 {const P=Rank.pub;Rank.pub=function(){return Save.d.odd?{}:P.call(this)}}
+// 길드 순위: 서버에 연결되면 가상 길드를 빼고 실제 길드끼리 (주주 칭호도 실제 길드에게만)
+{const T=Guild.table;Guild.table=function(...a){const R=T.apply(this,a);if(!Rank.live())return R;return R.filter(x=>!x.bot).map((x,i)=>({...x,r:i+1}))}}
 
 // ───────── 6. 방치 보상 · 미션 · 도감 · 튜토리얼 · 진동/배경음 · 백업 · 앱 설치 ─────────
 // 기존 객체는 고치지 않고 감싸서(데코레이터) 기능을 덧붙인다 → 개방-폐쇄 원칙

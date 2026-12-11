@@ -18,7 +18,13 @@ service cloud.firestore {
     }
 
     match /players/{uid} { allow read: if signed(); allow write: if me(uid) && player(request.resource.data); }
-    match /mail/{uid}    { allow read: if signed(); allow write: if me(uid) && request.resource.data.items is list && request.resource.data.items.size() <= 30; }
+    // 우편: 받는 사람마다 우편함. 본인만 읽고 지울 수 있고, 다른 사람은 '보내기(새로 만들기)'만 된다
+    function gift(d) { return (d.k == 'none' && d.n == 0) || (d.k == 'gold' && num(d.n, 1000000000000000)) || (d.k == 'gem' && num(d.n, 5000)) || (d.k == 'key' && num(d.n, 200)); }
+    match /mail/{uid}/in/{mid} {
+      allow read, delete: if me(uid);
+      allow create: if signed() && request.resource.data.from == request.auth.uid && request.resource.data.to == uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 100 && gift(request.resource.data);
+    }
     match /friends/{uid} { allow read: if signed(); allow write: if me(uid); }
     match /guilds/{uid}  { allow read: if signed(); allow write: if me(uid); }
     match /gm/{uid}      { allow read: if signed(); allow write: if me(uid); }

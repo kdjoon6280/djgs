@@ -37,3 +37,5 @@ const ODD=deepFreeze({gem:5e6,key:1e6,max:RANKCHK.stage});
 {const L=Save.load;Save.load=function(){L.call(this);const d=this.d;for(const k of['gold','gem','key','pts','plv','max','xp']){if(!Number.isFinite(+d[k])||+d[k]<0)d[k]=k==='plv'?1:k==='pts'?1000:0}
   d.odd=d.gem>ODD.gem||d.key>ODD.key||d.max>ODD.max||undefined}}
 {const P=Rank.pub;Rank.pub=function(){return Save.d.odd?{}:P.call(this)}}
+// 길드 순위: 서버에 연결되면 가상 길드를 빼고 실제 길드끼리 (주주 칭호도 실제 길드에게만)
+{const T=Guild.table;Guild.table=function(...a){const R=T.apply(this,a);if(!Rank.live())return R;return R.filter(x=>!x.bot).map((x,i)=>({...x,r:i+1}))}}

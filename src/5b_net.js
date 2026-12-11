@@ -18,7 +18,7 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
   err(e){const c=e?.code||String(e||'');return c==='sdk'?'서버에 연결하지 못했어요. 인터넷을 확인해 주세요':/popup-closed|cancelled-popup/.test(c)?'로그인 창을 닫았어요':/popup-blocked/.test(c)?'팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요':/unauthorized-domain/.test(c)?'이 주소는 아직 로그인 허용 목록에 없어요 (Firebase 승인 도메인)':/operation-not-allowed/.test(c)?'Firebase에서 Google 로그인이 꺼져 있어요':/network/.test(c)?'인터넷 연결을 확인해 주세요':/disallowed|web-storage/.test(c)?'이 브라우저에서는 구글 로그인이 막혀 있어요. 크롬에서 열어 주세요':'로그인하지 못했어요 ('+c.replace('auth/','')+')'},
   // 공유 저장소: Claude → Claude db, 밖 → 로그인한 경우에만 Firestore
   async backend(){if(window.claude?.use){const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=db&&u&&await u.id();return id?{db,uid:String(id)}:null}
-    if(this.on()&&this.user&&(Gate.slot==='g'||Gate.slot==='dev'))return{db:this.db,uid:this.user.uid};return null},
+    if(this.on()&&this.user&&(Gate.slot==='g'||Gate.slot==='dev'))return{db:this.db,uid:this.user.uid,fb:true};return null},
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
   push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
@@ -36,7 +36,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)Net.push(tr
 {const K=Gate.key;Gate.key=function(){return this.slot==='g'?this.GUEST+'@g:'+this.id:K.call(this)}}
 {const L=Gate.login;Gate.login=function(){L.call(this);if(!Net.on())return;const b=$('[data-a=gid]');if(!b)return;
   const nm=Net.user?(Net.user.displayName||Net.user.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
-  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);$('.gbtn').insertAdjacentHTML('beforeend','<button class="lnk gsw" data-a="gid">이 기기 아이디로 로그인</button>');
+  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
   if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
 {const C=Gate.choose;Gate.choose=function(){C.call(this);if(this.slot!=='g')return;const s=$('.gcard small'),who=$('.gcard h2');const t='구글 · 서버에 저장';if(s)s.innerHTML=s.innerHTML.replace(/[^·]*· 이 기기에 저장/,t);if(who&&who.textContent.includes('이 기기에 저장'))who.textContent=t}}
 {const F=Gate.fresh;Gate.fresh=function(){F.call(this);if(this.slot==='g'){Save.d.name=(Net.user?.displayName||'직원').replace(/\s+/g,'').slice(0,8)||'직원';Save.put()}}}
@@ -60,3 +60,7 @@ const ADMIN_EMAIL='kdjoon6280@gmail.com';
     Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>개발자 모드</h2><p class="gmsg er" id="gm">운영자 계정이 아니에요</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdevsw">다른 계정</button></div></div>`)}
   catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>개발자 모드</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdev">다시</button></div></div>`)}}}
 App.act.gdevsw=async function(){await Net.out();App.act.gdev()};
+// 우편(Firebase): 받는 사람마다 우편함 mail/<받는 사람>/in/<우편> — 본인만 읽을 수 있다
+{const LS=Mail.listen,PO=Mail.post;
+  Mail.listen=function(db,er){if(!this.fb)return LS.call(this,db,er);db.collection('mail/'+this.uid+'/in').onSnapshot(s=>{this.boxes=s.docs.map(x=>{const d=x.data()||{};return this.clean({...d,id:d.id||x.id},0,String(d.from||'u'),false)}).filter(m=>m&&m.to===this.uid);this.ping()},er)};
+  Mail.post=function(path,item){if(!this.fb||path==='ops/main')return PO.call(this,path,item);return this.db.doc('mail/'+item.to+'/in/'+item.id).set({...item,from:this.uid})}}

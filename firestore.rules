@@ -1,0 +1,29 @@
+rules_version = '2';
+// 대기업총무팀 Firestore 보안 규칙
+// - 로그인한 사람만 읽을 수 있고, 각자 자기 문서만 쓸 수 있다.
+// - 운영자 우편(ops)은 아래 이메일 계정만 쓸 수 있다.
+// - 랭킹·우편·저장 문서는 크기와 값의 범위를 검사한다 (말이 안 되는 값은 서버가 거절).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+    function admin() { return signed() && request.auth.token.email == "kdjoon6280@gmail.com"; }
+    function num(v, mx) { return v is number && v >= 0 && v <= mx; }
+    function rk(r, st) { return r == null || (r.w is string && r.w.size() <= 12 && num(r.s, st * 10 + 10) && num(r.p, 200000) && num(r.pn, 10000) && r.b is number); }
+    function player(d) {
+      return d.name is string && d.name.size() <= 8
+        && num(d.lv, 9999) && num(d.stage, 3000) && num(d.ch, 9)
+        && (!('rk' in d) || rk(d.rk, d.stage))
+        && (!('rk0' in d) || rk(d.rk0, d.stage));
+    }
+
+    match /players/{uid} { allow read: if signed(); allow write: if me(uid) && player(request.resource.data); }
+    match /mail/{uid}    { allow read: if signed(); allow write: if me(uid) && request.resource.data.items is list && request.resource.data.items.size() <= 30; }
+    match /friends/{uid} { allow read: if signed(); allow write: if me(uid); }
+    match /guilds/{uid}  { allow read: if signed(); allow write: if me(uid); }
+    match /gm/{uid}      { allow read: if signed(); allow write: if me(uid); }
+    match /ops/{doc}     { allow read: if signed(); allow write: if admin(); }
+    match /data/users/{uid}/{key} { allow read, write: if me(uid); }
+    match /saves/{uid}   { allow read: if me(uid); allow write: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
+  }
+}

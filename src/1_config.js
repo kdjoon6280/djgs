@@ -1,0 +1,164 @@
+// ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
+const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
+const CFG=deepFreeze({
+  knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
+  enemy:{hp:11,atk:5.4,hpChap:2.3,atkChap:2.22,hpWave:.3,atkWave:.13},
+  rage:{need:100,grow:14,kill:10,mini:40,boss:30},
+  ult:{perSec:3.2,perHit:1.1,mult:4},
+  waves:10, eventWaves:[3,7],
+  grades:[{n:'일반',c:'#c9cfdb'},{n:'고급',c:'#5fd07a'},{n:'희귀',c:'#4fa8ff'},{n:'영웅',c:'#c07bff'},{n:'전설',c:'#ffb52e'},{n:'신화',c:'#ff4d6d'}],
+  gradeMul:[1.2,1.7,2.6,4.2,7,11.5], count:{base:6,perWave:.7,max:12,gap:40}, goldChap:1.48, hitStop:.05,
+  slots:[{id:'sword',n:'검',atk:1.04},{id:'helm',n:'투구',hp:1.04},{id:'armor',n:'갑옷',hp:1.04},{id:'glove',n:'장갑',atk:1.04},{id:'boot',n:'장화',hp:1.02,dodge:.015},{id:'ring',n:'반지',atk:1.02,crit:.02}],
+  chestGem:15, chestOdds:[.7,.23,.06,.01],
+});
+// 충돌 레이어와 매트릭스: 켜 둔 쌍만 검사한다
+// 상점 상품. 실제 출시 때는 스토어 상품 ID를 id에 맞춘다
+// 용병: ratio는 내 공격력 대비 피해 비율
+const MERCS=deepFreeze([
+  {id:'atk',n:'돌격 용병',k:'공격형',body:'mercA',wpn:'sword',scarf:'#ffcf5a',c:'#ff6b5e',ic:'atk',cost:800,lvReq:3,stReq:1,ratio:.26,up:.014,itv:.85},
+  {id:'buff',n:'응원 용병',k:'버프형',body:'mercB',wpn:'staff',scarf:'#8ed04a',c:'#7ddc6a',ic:'vigor',cost:40000,lvReq:12,stReq:7,ratio:.1,up:.006,itv:6,heal:.03,healUp:.001},
+  {id:'range',n:'궁수 용병',k:'원거리형',body:'mercR',wpn:'bow',scarf:'#59c8ff',c:'#59c8ff',ic:'bow',cost:6000,lvReq:7,stReq:4,ratio:.22,up:.012,itv:.8},
+]);
+// 기사 스킬: 레벨을 채우고 골드로 해금, 전투에서 자동 시전
+// 직원(플레이 캐릭터): atk가 공격 방식, mul은 세 캐릭터 균형용 배율
+const CLASSES=deepFreeze([
+  {n:'김과장',job:'검사',t:'앞장서서 넓게 벤다',tag:'근접 · 튼튼함',c:'#ff6b5e',body:'knight',wpn:'sword',hand:'hand',scarf:'#ff5a4d',atk:'sword',range:60,itv:1,hp:1.12,mul:1},
+  {n:'김대리',job:'궁수',t:'멀리서 빠르게 쏜다',tag:'원거리 · 연사',c:'#4fd8b4',body:'daeri',wpn:'bow',hand:'handS',scarf:'#ff8a7a',atk:'bow',range:215,itv:.8,hp:.84,mul:.59},
+  {n:'조주임',job:'마법사',t:'폭발 마법으로 쓸어버린다',tag:'광역 · 폭발',c:'#a98bf0',body:'jujim',wpn:'staff',hand:'handS',scarf:'#ffcf5a',atk:'magic',range:195,itv:1.2,hp:.92,mul:1.14},
+  {n:'박사원',job:'기술자',t:'드론이 레이저를 쏜다',tag:'드론 · 포탑 설치',c:'#ffb52e',body:'park',wpn:'wrench',hand:'handS',scarf:'#4f9be8',atk:'drone',range:200,itv:.95,hp:.95,mul:.84,drone:true},
+]);
+const CLASS_GEM=Object.freeze([0,1500,3000,5000]); // 두 번째, 세 번째 캐릭터 가격
+const WEAPON=deepFreeze([{n:'검',ic:'sword'},{n:'활',ic:'bow'},{n:'지팡이',ic:'staffi'},{n:'렌치',ic:'wrench'}]);
+const HEROSETS=deepFreeze([[
+  {id:'quake',n:'지진 강타',t:'앞쪽 적 모두',c:'#e0a75e',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'whirl',n:'칼날 폭풍',t:'주위를 8번 벤다',c:'#59c8ff',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'breath',n:'용의 숨결',t:'불길로 태운다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'judge',n:'심판의 낙뢰',t:'모든 적 2번',c:'#ffd84a',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'rain',n:'유성우',t:'운석 10개',c:'#ff5a4d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'volley',n:'연발 사격',t:'화살 10발 난사',c:'#4fd8b4',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'bigarrow',n:'관통 대궁',t:'한 줄을 꿰뚫는다',c:'#59c8ff',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'bomb',n:'폭발 화살',t:'세 번 터진다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'arain',n:'화살비',t:'모든 적 2번',c:'#ffd84a',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'storm',n:'천궁 난무',t:'추적 화살 24발',c:'#ff5a7d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'frost',n:'서리 파동',t:'앞쪽 적을 얼린다',c:'#8fe6ff',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'chain',n:'연쇄 번개',t:'번개가 8번 튄다',c:'#ffd84a',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'inferno',n:'화염 폭발',t:'크게 터지고 불탄다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'hole',n:'블랙홀',t:'적을 모아 부순다',c:'#c07bff',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'comet',n:'대운석',t:'거대 운석 5개',c:'#ff5a4d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'turret',n:'포탑 설치',t:'포탑이 10번 쏜다',c:'#ffb52e',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'mine',n:'지뢰 투하',t:'지뢰 3개 폭발',c:'#ff7a3c',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'emp',n:'전자기 충격',t:'모두 멈추게 한다',c:'#7ff5d6',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'swarm',n:'드론 편대',t:'레이저 20발',c:'#59c8ff',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'mech',n:'거대 로봇',t:'로봇이 4번 내려친다',c:'#ff5a7d',lvReq:20,cost:400000,cd:25,m:9},
+]]);
+let HERO=HEROSETS[0];const setHero=i=>{HERO=HEROSETS[i]||HEROSETS[0]};
+const GROW=deepFreeze({xp:l=>Math.round(50*l**1.45),perLv:1.02,heroUp:.09,cdMax:40,merc:.8*.5*1.3});
+// 유물: 같은 유물을 2, 4, 8, 16…개 모아야 다음 레벨. k=효과 종류, v=레벨당 수치
+const RELICS=deepFreeze([
+  {id:'r_stone',n:'낡은 숫돌',g:0,k:'atk',v:.05,t:'공격력'},{id:'r_fruit',n:'생명 열매',g:0,k:'hp',v:.06,t:'체력'},{id:'r_coin',n:'행운 동전',g:0,k:'gold',v:.08,t:'골드 획득'},{id:'r_book',n:'훈련 교본',g:0,k:'xp',v:.08,t:'경험치'},{id:'r_wing',n:'바람 깃털',g:0,k:'spd',v:.03,t:'공격 속도'},
+  {id:'r_eye',n:'매의 눈',g:1,k:'crit',v:.02,t:'치명타 확률'},{id:'r_horn',n:'사냥 뿔피리',g:1,k:'merc',v:.12,t:'용병 피해'},{id:'r_glass',n:'마법 모래시계',g:1,k:'hero',v:.12,t:'스킬 피해'},{id:'r_iron',n:'강철 심장',g:1,k:'def',v:.02,t:'받는 피해 감소'},
+  {id:'r_fist',n:'거인의 주먹',g:2,k:'boss',v:.15,t:'보스 피해'},{id:'r_phx',n:'불사조 깃',g:2,k:'revive',v:.15,t:'한 번 부활 · 체력'},{id:'r_crown',n:'폭군의 왕관',g:2,k:'atk',v:.15,t:'공격력'},
+]);
+const RELIC=deepFreeze({g:[{n:'희귀',c:'#4fa8ff',p:.75},{n:'영웅',c:'#c07bff',p:.21},{n:'전설',c:'#ffb52e',p:.04}],max:50,need:l=>l<=5?2**l:32*(l-4),gem1:30,gem10:270,cash:{id:'key_10',won:4900,key:20},drop:.25});
+// 프로필 그림: 보석으로 구매(기본 투구와 내 사진은 무료)
+const AVATARS=deepFreeze([{k:'helm',n:'내 캐릭터',gem:0},{k:'av_cat',n:'고양이',gem:50},{k:'av_rabbit',n:'토끼',gem:50},{k:'av_chick',n:'병아리',gem:80},{k:'av_bear',n:'곰',gem:80},{k:'av_frog',n:'개구리',gem:120},{k:'av_panda',n:'판다',gem:150},{k:'av_fox',n:'여우',gem:200},{k:'av_dragon',n:'아기용',gem:400}]);
+// 룰렛: p는 확률(%), n은 배수 또는 개수
+const SPIN=deepFreeze({min:30,ad:5,s:[{k:'gold',n:1,p:26},{k:'none',n:0,p:16},{k:'gem',n:10,p:13},{k:'gold',n:2,p:19},{k:'key',n:1,p:11},{k:'gold',n:3,p:8},{k:'gem',n:30,p:5},{k:'key',n:3,p:2}]});
+// 세금: 룰렛 보상에서 떼어 자정에 랭커에게 나눈다
+const TAX=deepFreeze({rate:.1,share:[30,20,14,10,8,6,4,3,3,2],kind:{stage:'gold',boss:'gem',pvp:'key'},name:{stage:'스테이지',boss:'보스전',pvp:'PvP'},pool:{gold:1500,gem:300,key:30}});
+const PVP=deepFreeze({foes:10,gem:10,revenge:1.5,revGem:15,log:10,defHour:4});
+// 광고 보상 하루 한도: 광고 제거를 사도 똑같이 적용된다
+const ADMAX=deepFreeze({duel:5,raid:3,ally:3});
+const GUILD=deepFreeze({max:10,lv:10,gold:50000,gem:200,leave:{gold:.2,gem:.1},novote:.05,voteH:24,extra:[50,100,150],allBonus:1.1,
+  title:['','최대주주','2대주주','3대주주'],pay:[0,.12,.07,.04],
+  bots:[['한강물산',13000],['여의도연합',9500],['칼퇴기사단',6800],['점심은제육',4600],['복사기수호대',3000],['야근특공대',1800]]});
+const FRIEND=deepFreeze({max:10,rewards:5,gold:20,gem:1});
+const MAILCFG=deepFreeze({text:100,keep:30,inbox:40,day:10,cap:{gold:1e15,gem:5000,key:200}});
+const RAID=deepFreeze({sec:30,day:3,ref:95,gem:5});
+const RANK=deepFreeze({bots:30,gem:[200,150,120,80,80,50,50,50,50,50]});
+// 패키지: gold는 '지금 챕터 한 판 승리 골드'의 몇 판어치인지
+const PACKS=deepFreeze([
+  {id:'starter',n:'신입 사원 패키지',t:'+ 보석 1,000 · 열쇠 30',won:9900,gem:1000,key:30,gold:100,once:true,ic:'chest',tag:'1회 한정'},
+  {id:'pass',n:'출근 패스 30일',t:'바로 보석 300 · 30일 동안 매일 보석 100 + 골드',won:4900,gem:300,days:30,dGem:100,dGold:15,ic:'mail',tag:'가성비 최고'},
+  {id:'speed3',n:'3배속 이용권',t:'전투를 3배 빠르게 (영구)',won:7900,speed:3,once:true,ic:'fast'},
+  {id:'gold_s',n:'골드 주머니',t:'지금 챕터 50판어치 골드 · 하루 1번',won:2900,gold:50,ic:'gold',lim:'d'},
+  {id:'gold_l',n:'골드 금고',t:'지금 챕터 200판어치 골드 · 주 1번',won:9900,gold:200,ic:'gold',tag:'+15%',lim:'w'},
+]);
+// 출석: 28일 한 바퀴, 주차마다 보상이 커진다. 놓친 날이 있어도 이어서 받는다
+const ATT=deepFreeze({week:[{k:'gold',n:3},{k:'gem',n:20},{k:'key',n:1},{k:'gold',n:5},{k:'gem',n:30},{k:'key',n:2},{k:'big',n:1}],mul:[1,1.5,2,3],big:{gem:50,key:3,gold:10}});
+const SHOP=deepFreeze({noAds:{id:'no_ads',won:5900},gems:[{id:'gem_1',won:1200,gem:80},{id:'gem_2',won:5900,gem:450,plus:14},{id:'gem_3',won:12000,gem:1000,plus:25},{id:'gem_4',won:30000,gem:2800,plus:40},{id:'gem_5',won:59000,gem:6500,plus:65}],adSec:5,duelMax:5});
+const LAYER=Object.freeze({PLAYER:0,ENEMY:1,BULLET:2,ITEM:3,GROUND:4});
+const MATRIX=(()=>{const m=Array.from({length:5},()=>Array(5).fill(false));
+  [['BULLET','ENEMY'],['BULLET','PLAYER'],['PLAYER','ENEMY'],['ITEM','PLAYER'],['ITEM','GROUND']].forEach(([a,b])=>{m[LAYER[a]][LAYER[b]]=m[LAYER[b]][LAYER[a]]=true});
+  return m})();
+const canHit=(a,b)=>MATRIX[a][b];
+
+// 적: move=walk|fly, range는 사거리, shot은 탄 색
+const KINDS=deepFreeze({
+  slime:{hp:1,atk:1,spd:70,itv:1.5,h:40},  slimeP:{spr:'slimeP',hp:1.1,atk:1,spd:70,itv:1.5,h:40}, slimeF:{hp:1.1,atk:1.15,spd:80,itv:1.4,h:40},
+  shroom:{hp:1.2,atk:.8,spd:50,itv:2,h:52,range:200,shot:'#f7e08a'}, bat:{hp:.7,atk:.85,spd:120,itv:1.2,h:36,fly:58}, batI:{hp:.8,atk:.9,spd:120,itv:1.2,h:36,fly:58},
+  cactus:{hp:1.4,atk:.9,spd:45,itv:2,h:58,range:190,shot:'#6fbf5a'}, beetle:{hp:1.3,atk:1,spd:75,itv:1.6,h:38}, skull:{hp:1.1,atk:1.15,spd:65,itv:1.5,h:56},
+  ghost:{hp:.9,atk:.9,spd:60,itv:1.9,h:50,fly:22,range:210,shot:'#a9c8ff'}, snowman:{hp:1.4,atk:.9,spd:45,itv:2,h:60,range:200,shot:'#ffffff'}, imp:{hp:1.1,atk:1.1,spd:90,itv:1.3,h:48},
+  stump:{hp:1,atk:1,spd:45,itv:2,h:70}, golem:{hp:1,atk:1,spd:40,itv:2.1,h:70}, toad:{hp:1,atk:1,spd:55,itv:1.9,h:56}, golemI:{hp:1,atk:1,spd:40,itv:2.1,h:70}, warlord:{hp:1,atk:1,spd:50,itv:1.7,h:74},
+  company:{hp:1,atk:1,spd:0,itv:2.2,h:118,still:true},
+  rival:{hp:1,atk:1,spd:90,itv:1.1,h:72},
+});
+const BIOMES=deepFreeze([
+  {n:'속삭임 숲',sky:['#7fd4f2','#e9f7c8'],hill:['#9fd8a0','#6fbf7d'],ground:'#7cc04f',soil:'#b98a56',soil2:'#a67845',edge:'#5c9e3c',prop:'tree',mobs:['slime','shroom','bat'],boss:'stump'},
+  {n:'붉은 사막',sky:['#ffb46b','#ffe9b0'],hill:['#f0b46e','#dd9450'],ground:'#f2cd7e',soil:'#e0ac5c',soil2:'#cb9447',edge:'#d09a48',prop:'mesa',mobs:['beetle','cactus','skull'],boss:'golem'},
+  {n:'독안개 늪',sky:['#3f6d73','#a9cf9a'],hill:['#5b8f80','#3f7268'],ground:'#67884a',soil:'#5a5a3f',soil2:'#4b4b36',edge:'#4b6a37',prop:'dead',mobs:['slimeP','skull','ghost'],boss:'toad'},
+  {n:'얼어붙은 봉우리',sky:['#6fa8e8','#e4f3ff'],hill:['#b8d6f2','#8db6e0'],ground:'#f4faff',soil:'#b7cfe6',soil2:'#a0bcd8',edge:'#cfe2f4',prop:'pine',mobs:['snowman','batI','ghost'],boss:'golemI'},
+  {n:'불타는 왕성',sky:['#4a1f3d','#f0643c'],hill:['#7a2f44','#541f36'],ground:'#5a3a46',soil:'#47303c',soil2:'#392632',edge:'#e8632f',prop:'spire',mobs:['slimeF','imp','skull'],boss:'warlord'},
+]);
+// 스킬 정의: kind=active(cd) | passive. v(n)은 카드에 보이는 핵심 수치
+const SKILLS=deepFreeze({
+  wave:{n:'검기',c:'#59c8ff',cd:2.4,t:'앞으로 뻗는 관통 참격'},
+  bolt:{n:'번개',c:'#ffd84a',cd:2.7,t:'무작위 적에게 낙뢰'},
+  fire:{n:'화염구',c:'#ff7a3c',cd:3,t:'폭발하고 불태운다'},
+  knife:{n:'단검',c:'#b9c4d6',cd:1.8,t:'적을 쫓는 단검'},
+  axe:{n:'부메랑 도끼',c:'#e08b4e',cd:2.9,t:'갔다가 돌아오며 벤다'},
+  ice:{n:'얼음창',c:'#8fe6ff',cd:3.4,t:'꿰뚫고 얼린다'},
+  meteor:{n:'운석',c:'#ff5a4d',cd:6.5,t:'모든 적에게 떨어진다'},
+  poison:{n:'독안개',c:'#8ed04a',cd:4.2,t:'모든 적을 중독'},
+  atk:{n:'맹공',c:'#ff6b5e',p:1,t:'공격력 +20%'},
+  spd:{n:'신속',c:'#4fd8b4',p:1,t:'공격 속도 +15%'},
+  crit:{n:'급소',c:'#ffd84a',p:1,t:'치명타 +10%'},
+  cdm:{n:'강타',c:'#ff9d3c',p:1,t:'치명타 피해 +45%'},
+  vamp:{n:'흡혈',c:'#e0476f',p:1,t:'준 피해의 2% 회복'},
+  guard:{n:'철벽',c:'#8aa0c8',p:1,t:'받는 피해 -10%'},
+  thorn:{n:'가시',c:'#79b352',p:1,t:'맞으면 되돌려준다'},
+  regen:{n:'재생',c:'#7ddc6a',p:1,t:'매초 체력 회복'},
+  combo:{n:'연격',c:'#c07bff',p:1,t:'두 번 벨 확률 +18%'},
+  vigor:{n:'활력',c:'#ff7f9c',p:1,t:'최대 체력 +20%'},
+});
+const SYN=deepFreeze([
+  {a:'fire',b:'poison',n:'연쇄 폭발',t:'쓰러진 적이 폭발'},
+  {a:'bolt',b:'ice',n:'초전도',t:'언 적에게 낙뢰 2배'},
+  {a:'knife',b:'crit',n:'칼날비',t:'단검 수 2배'},
+  {a:'wave',b:'spd',n:'쌍검기',t:'검기가 두 번'},
+  {a:'thorn',b:'guard',n:'거울 갑옷',t:'반사 피해 3배'},
+  {a:'vamp',b:'combo',n:'피의 광란',t:'흡혈 2배'},
+  {a:'meteor',b:'atk',n:'대재앙',t:'운석 피해 +80%'},
+  {a:'axe',b:'cdm',n:'처형자',t:'도끼는 항상 치명타'},
+]);
+const SKILL_MAX=5;
+// ───────── 방치 · 미션 · 도감 · 튜토리얼 설정 ─────────
+// 방치 보상: 자리 비운 시간(분) → 시간당 골드(한 판 골드 배수), 2시간마다 장비 1개
+const IDLE=deepFreeze({min:5,cap:8,capPass:12,goldH:1.5,rollH:2,ad:3});
+// 미션: r의 gold는 '한 판 골드' 배수
+const QUEST=deepFreeze({
+  d:[{id:'run',n:'전투 출근',goal:3,r:{gold:1}},{id:'kill',n:'몬스터 처치',goal:100,r:{gold:1}},{id:'merge',n:'장비 합성',goal:3,r:{gem:10}},{id:'up',n:'강화·단련',goal:10,r:{gold:1.5}},{id:'pvp',n:'PvP 도전',goal:2,r:{key:1}},{id:'spin',n:'룰렛 돌리기',goal:1,r:{gem:10}}],
+  dAll:{gem:30},
+  w:[{id:'run',n:'전투 출근',goal:20,r:{gem:50}},{id:'kill',n:'몬스터 처치',goal:1500,r:{key:3}},{id:'win',n:'전투 승리',goal:10,r:{gem:40}},{id:'boss',n:'보스전 도전',goal:3,r:{gem:50}},{id:'att',n:'출석 체크',goal:5,r:{gem:60}},{id:'guild',n:'길드전 참여',goal:2,r:{key:2}}],
+  wAll:{gem:100,key:5},
+});
+// 도감: 칸 하나 등록마다 공격·체력 +bonus
+const COL=deepFreeze({bonus:.003,
+  mobs:[['slime','슬라임'],['shroom','버섯'],['bat','박쥐'],['beetle','딱정벌레'],['cactus','선인장'],['skull','해골'],['slimeP','독 슬라임'],['ghost','유령'],['snowman','눈사람'],['batI','얼음 박쥐'],['slimeF','불꽃 슬라임'],['imp','임프']],
+  bosses:[['stump','고목 정령'],['golem','사막 골렘'],['toad','늪 두꺼비'],['golemI','얼음 골렘'],['warlord','불꽃 군주']],
+  gem:{mob:5,boss:20,gear:[3,5,10,20,40,80],relic:[10,25,50]},
+});
+const TUT_GEM=50;

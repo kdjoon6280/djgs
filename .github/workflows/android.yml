@@ -20,7 +20,8 @@ jobs:
       - name: 서명 지문 기록
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk djgs.apk
-          FP=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //')
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort | tail -1)
+          FP=$($AS verify --print-certs djgs.apk | grep -i 'SHA-256 digest' | head -1 | sed 's/.*: //' | sed 's/../&:/g;s/:$//' | tr a-f A-F)
           echo "SHA256 지문: $FP" | tee fingerprint.txt
           echo "### APK 서명 지문" >> $GITHUB_STEP_SUMMARY; echo "$FP" >> $GITHUB_STEP_SUMMARY
       - name: 다운로드 페이지에 올리기

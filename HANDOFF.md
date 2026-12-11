@@ -199,3 +199,4 @@
 - 지금은 빌드할 때마다 새 디버그 키로 서명된다 → 새 APK는 기존 앱을 지우고 설치해야 하고, 서명 지문(릴리스 노트)도 바뀐다. 게임 내용은 웹에서 불러오므로 APK를 다시 만들 일은 아이콘·이름을 바꿀 때뿐.
 - 주소창까지 숨기려면 https://kdjoon6280.github.io/.well-known/assetlinks.json 에 패키지명(io.github.kdjoon6280.djgs)과 서명 지문을 올려야 한다(사용자 사이트 저장소 kdjoon6280.github.io 필요).
 - 플레이스토어 출시 때는 고정 업로드 키 + Play 앱 서명 지문으로 바꾼다.
+- (적용됨) assetlinks: 저장소 kdjoon6280.github.io 의 `.well-known/assetlinks.json`, 지금 지문은 apk-3 빌드 것(4A:E2:…:28:16). 앱을 다시 빌드하면 그 빌드의 지문(릴리스 노트)을 이 파일 배열에 추가할 것.

@@ -199,3 +199,5 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .pf{width:150px!important}
 .top .pill{font-size:13px;padding:3px 6px 3px 2px;height:32px}
 .top .pill .ic{width:20px;height:20px}
+.sam p{font-size:16px;text-align:center;line-height:1.45}.sam ol{font-size:15px;line-height:1.5;padding-left:20px;text-align:left}.sam li{margin:4px 0}.sam b{color:#ffcf5a}
+.samm{position:absolute;inset:0;z-index:50;background:#0008}.sam{height:auto!important;max-height:none!important}.sam h2{font-size:24px}

@@ -183,3 +183,8 @@ Object.assign(App.act,{
 Pwa.init();Tut.init();
 // 저사양 폰: 전투 중 프레임이 계속 떨어지면 화면 해상도를 낮춘다 (한 번 낮추면 이 접속 동안 유지)
 {let bad=0;setInterval(()=>{if(App.mode!=='battle'||App.paused||App.lowRes){bad=0;return}bad=App.ms>30?bad+1:0;if(bad>=3){App.lowRes=true;App.size()}},1000)}
+// 삼성 인터넷 다크 모드 안내: 사이트에서 끌 수 없어서, 처음 한 번 해결 방법을 알려 준다
+{const L=Gate.login;Gate.login=function(){L.call(this);let seen;try{seen=localStorage.getItem('djgsSam')}catch{}
+  if(seen||!/SamsungBrowser/.test(navigator.userAgent)||!matchMedia('(prefers-color-scheme: dark)').matches)return;
+  $('.gate').insertAdjacentHTML('beforeend',`<div class="modal dark samm"><div class="res sam"><h2>색이 이상하게 보이나요?</h2><p>삼성 인터넷의 <b>다크 모드</b>가 게임 색을 바꾸고 있어요. 아래 중 하나를 해 주세요</p><ol><li>삼성 인터넷 <b>메뉴(≡) → 설정 → Labs → 웹사이트 다크 테마 사용</b> 켜기</li><li>또는 메뉴(≡)에서 <b>다크 모드 끄기</b></li><li>또는 <b>크롬</b>으로 열기</li></ol><button class="btn wide" data-a="samok">확인</button></div></div>`)}}
+App.act.samok=function(){try{localStorage.setItem('djgsSam','1')}catch{}$('.samm')?.remove()};

@@ -215,6 +215,8 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .pf{width:150px!important}
 .top .pill{font-size:13px;padding:3px 6px 3px 2px;height:32px}
 .top .pill .ic{width:20px;height:20px}
+.sam p{font-size:16px;text-align:center;line-height:1.45}.sam ol{font-size:15px;line-height:1.5;padding-left:20px;text-align:left}.sam li{margin:4px 0}.sam b{color:#ffcf5a}
+.samm{position:absolute;inset:0;z-index:50;background:#0008}.sam{height:auto!important;max-height:none!important}.sam h2{font-size:24px}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
@@ -1629,7 +1631,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211i</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1211j</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -1958,6 +1960,11 @@ Object.assign(App.act,{
 Pwa.init();Tut.init();
 // 저사양 폰: 전투 중 프레임이 계속 떨어지면 화면 해상도를 낮춘다 (한 번 낮추면 이 접속 동안 유지)
 {let bad=0;setInterval(()=>{if(App.mode!=='battle'||App.paused||App.lowRes){bad=0;return}bad=App.ms>30?bad+1:0;if(bad>=3){App.lowRes=true;App.size()}},1000)}
+// 삼성 인터넷 다크 모드 안내: 사이트에서 끌 수 없어서, 처음 한 번 해결 방법을 알려 준다
+{const L=Gate.login;Gate.login=function(){L.call(this);let seen;try{seen=localStorage.getItem('djgsSam')}catch{}
+  if(seen||!/SamsungBrowser/.test(navigator.userAgent)||!matchMedia('(prefers-color-scheme: dark)').matches)return;
+  $('.gate').insertAdjacentHTML('beforeend',`<div class="modal dark samm"><div class="res sam"><h2>색이 이상하게 보이나요?</h2><p>삼성 인터넷의 <b>다크 모드</b>가 게임 색을 바꾸고 있어요. 아래 중 하나를 해 주세요</p><ol><li>삼성 인터넷 <b>메뉴(≡) → 설정 → Labs → 웹사이트 다크 테마 사용</b> 켜기</li><li>또는 메뉴(≡)에서 <b>다크 모드 끄기</b></li><li>또는 <b>크롬</b>으로 열기</li></ol><button class="btn wide" data-a="samok">확인</button></div></div>`)}}
+App.act.samok=function(){try{localStorage.setItem('djgsSam','1')}catch{}$('.samm')?.remove()};
 
 window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS};
 }</script></body></html>

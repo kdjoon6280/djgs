@@ -17,7 +17,7 @@ service cloud.firestore {
         && (!('rk0' in d) || rk(d.rk0, d.stage));
     }
 
-    match /players/{uid} { allow read: if signed(); allow write: if me(uid) && player(request.resource.data); }
+    match /players/{uid} { allow read: if signed(); allow create, update: if me(uid) && player(request.resource.data); allow delete: if me(uid); }
     // 우편: 받는 사람마다 우편함. 본인만 읽고 지울 수 있고, 다른 사람은 '보내기(새로 만들기)'만 된다
     function gift(d) { return (d.k == 'none' && d.n == 0) || (d.k == 'gold' && num(d.n, 1000000000000000)) || (d.k == 'gem' && num(d.n, 5000)) || (d.k == 'key' && num(d.n, 200)); }
     match /mail/{uid}/in/{mid} {
@@ -66,6 +66,6 @@ service cloud.firestore {
       allow delete: if signed() && ((resource.data.s == request.auth.uid && resource.data.b == null)
         || (resource.data.cs == true && resource.data.cw == true && (resource.data.s == request.auth.uid || resource.data.b == request.auth.uid)));
     }
-    match /saves/{uid}   { allow read: if me(uid); allow write: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
+    match /saves/{uid}   { allow read, delete: if me(uid); allow create, update: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
   }
 }

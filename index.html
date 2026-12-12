@@ -297,6 +297,8 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .mkt .qpop{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:5}
 .mkt .tabs2 .btn{min-height:38px;font-size:15px;flex:1}.mkt .two>.btn{flex:1}.mks .two .btn{flex:1;min-height:40px}
 .mkr .btn.sm{min-height:36px;min-width:72px;padding:0 10px;font-size:15px;flex:none}.mkp .btn.sm{min-height:36px;min-width:60px;font-size:14px}
+.setx{display:flex;justify-content:space-between;width:100%;margin-top:6px}.setx .lnk{font-size:13px;opacity:.75}.setx .delk{color:#ff8a8a}
+.dell{text-align:left;font-size:14px;margin:4px 0 6px 18px;line-height:1.5}.delm .warn{color:#ff8a8a;font-size:14px}.delc{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}.delc p{font-size:13px}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
@@ -1887,7 +1889,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213b</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -2085,6 +2087,42 @@ Object.assign(App.act,{
   async lnkc(){await Net.out();try{await Net.anon()}catch{}$("#dyn").innerHTML="";Mail.begun=false;Mail.state='none';Mail.start()},
   lnkok(){Link.done()},
 });
+
+// ───────── 5f. 실제 결제(구글 플레이 결제) 준비 ─────────
+// 지금은 테스트 버전이라 꺼져 있다(PLAY.live=false) → 기존 '테스트 결제' 창이 그대로 뜬다.
+// 출시 직전: ① Play Console에 아래 상품 ID로 '인앱 상품'을 만들고(전부 '소비성'으로) ② PLAY.live=true 로 바꿔 빌드하면 된다.
+// 구조: 결제 → 상품 지급 → consume(소비 = 구글에 '지급 완료' 알림, 3일 안에 안 하면 자동 환불).
+//       지급 전에 앱이 꺼지면, 다음 실행 때 '결제는 됐는데 아직 소비 안 된 것'을 찾아 지급하고 소비한다.
+const PLAY=deepFreeze({live:false,method:'https://play.google.com/billing'});
+const Pay={svc:null,
+  // 상품 ID → 상점 버튼 동작 (지급 로직은 원래 상점 코드를 그대로 쓴다)
+  acts(){const m={};PACKS.forEach((p,i)=>m[p.id]=['buypk',i]);SHOP.gems.forEach((g,i)=>m[g.id]=['buygem',i]);m[SHOP.noAds.id]=['buyads'];m[RELIC.cash.id]=['cashkey'];return m},
+  ids(){return Object.keys(this.acts())},
+  on(){return PLAY.live&&'getDigitalGoodsService' in window},
+  async service(){if(!this.on())return null;try{return this.svc??=await window.getDigitalGoodsService(PLAY.method)}catch{return null}},
+  done(){return Save.d.ptok??=[]},
+  // 결제 창 → 결제 토큰
+  async buy(sku){const req=new PaymentRequest([{supportedMethods:PLAY.method,data:{sku}}],{total:{label:'합계',amount:{currency:'KRW',value:'0'}}});
+    const res=await req.show();const t=res.details?.purchaseToken;await res.complete(t?'success':'fail');if(!t)throw{code:'no-token'};return t},
+  // 지급 후 소비. 같은 토큰은 두 번 지급하지 않는다
+  async give(sku,token,grant){const d=this.done();if(!d.includes(token)){grant();d.push(token);d.length=Math.min(d.length,200);Save.put();Net.push?.(true)}
+    try{await (await this.service())?.consume(token)}catch{}},
+  // 앱을 켤 때: 결제됐지만 처리 안 된 것 마저 처리
+  async recover(){const s=await this.service();if(!s||!Save.d)return;let ps=[];try{ps=await s.listPurchases()}catch{return}
+    const A=this.acts();for(const p of ps){const a=A[p.itemId];if(!a)continue;await this.give(p.itemId,p.purchaseToken,()=>{Store.pre=p.itemId;try{App.act[a[0]].call(App,...a.slice(1))}finally{Store.pre=null}})}},
+  // 가격을 Play Console 값으로 표시 (나라·세금에 따라 다를 수 있어서)
+  async prices(){const s=await this.service();if(!s)return;try{const ds=await s.getDetails(this.ids());this.price=Object.fromEntries(ds.map(x=>[x.itemId,new Intl.NumberFormat('ko-KR',{style:'currency',currency:x.price.currency}).format(x.price.value)]))}catch{}},
+};
+{const P=Store.pay;Store.pay=function(p,done){
+  if(this.pre&&this.pre===p.id){done();return}// 복구 지급
+  if(!PLAY.live)return P.call(this,p,done);// 테스트 버전: 기존 테스트 결제 창
+  if(!Pay.on()){$('#dyn').innerHTML=`<div class="modal dark" data-a="shut"><div class="res"><h2>앱에서 구매해 주세요</h2><p>구매는 플레이스토어에서 받은 앱에서만 할 수 있어요</p><button class="btn gray wide" data-a="shut">닫기</button></div></div>`;return}
+  $('#dyn').innerHTML=`<div class="modal dark"><div class="res"><h2>결제 창을 여는 중…</h2></div></div>`;
+  Pay.buy(p.id).then(t=>Pay.give(p.id,t,()=>{$('#dyn').innerHTML='';done()})).catch(e=>{const c=e?.name||e?.code||'';$('#dyn').innerHTML=c==='AbortError'?'':`<div class="modal dark" data-a="shut"><div class="res"><h2>결제하지 못했어요</h2><p class="er">${c==='NotSupportedError'?'이 기기에서는 결제를 쓸 수 없어요':'잠시 후 다시 시도해 주세요'}</p><button class="btn gray wide" data-a="shut">닫기</button></div></div>`})}}
+// 상점: 실제 결제일 때는 '테스트 상점' 문구를 빼고, Play 가격을 보여 준다
+{const S=App.page.shop;App.page.shop=function(...a){let h=S.apply(this,a);if(!PLAY.live)return h;h=h.replace('<p class="test">테스트 상점 · 실제 결제 없음</p>','');
+  if(Pay.price)for(const[id,v]of Object.entries(Pay.price)){const w=[...PACKS,...SHOP.gems,SHOP.noAds,RELIC.cash].find(x=>x.id===id)?.won;if(w)h=h.split(w.toLocaleString()+'원').join(v)}return h}}
+{const E=Gate.enter;Gate.enter=function(){const r=E.call(this);if(PLAY.live)setTimeout(()=>{Pay.recover();Pay.prices()},1500);return r}}
 
 // ───────── 6. 방치 보상 · 미션 · 도감 · 튜토리얼 · 진동/배경음 · 백업 · 앱 설치 ─────────
 // 기존 객체는 고치지 않고 감싸서(데코레이터) 기능을 덧붙인다 → 개방-폐쇄 원칙
@@ -2687,6 +2725,38 @@ Object.assign(App.act,{
   return h.replace('<section class="sheet shop">',`<section class="sheet shop"><button class="mktb${u?'':' lockd'}" data-a="${u?'market':'locked:market'}">${ic('mkt','xl')}<span><b>거래소</b><small>${u?'고급 장비를 다른 직원과 보석으로 사고팔기':`${UNLOCK.market.st}층에서 열려요`}</small></span>${u?'':`<i class="lkk">${ic('lock')}</i>`}</button>`)}}
 // 접속해 있으면 가끔 조용히 정산 (팔린 물건 보석 받기·밀린 입찰 환불)
 setInterval(()=>{if(!Save.d||document.hidden||!Unl.ok('market')||$('#dyn .mkt'))return;const has=Object.keys(Mkt.d().bids).length||Mkt.mine.length||!Mkt.ready;if(has)Mkt.pull().catch(()=>{})},90000);
+
+// ───────── 6i. 계정·기록 삭제 + 개인정보처리방침 (플레이스토어 필수) ─────────
+// 설정 → '계정 삭제': 서버에 있는 내 기록(저장·랭킹·친구·길드·우편·거래소 매물)과 로그인 계정을 지우고, 이 기기 기록도 지운다.
+// 웹에서도 같은 일을 할 수 있다: delete.html (앱을 지운 사람도 삭제할 수 있어야 해서)
+const Del={
+  // 서버 기록 지우기: 자기 문서만 지울 수 있게 규칙이 되어 있다. 입찰이 걸린 매물은 남는다(상대 보석이 걸려 있어서)
+  async wipe(db,uid){const del=r=>r.delete().catch(()=>{});
+    for(const c of['saves','players','friends','guilds','gm'])await del(db.doc(c+'/'+uid));
+    for(const c of['mail/'+uid+'/in','data/users/'+uid]){try{const s=await db.collection(c).get();await Promise.all(s.docs.map(x=>del(x.ref||db.doc(c+'/'+x.id))))}catch{}}
+    try{const s=await db.collection('market').where('s','==',uid).get();await Promise.all(s.docs.filter(x=>!x.data().b).map(x=>del(db.doc('market/'+x.id))))}catch{}},
+  local(){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k===Gate.key()||(Net.user&&k.endsWith(':'+Net.user.uid))))ks.push(k)}
+    ks.forEach(k=>localStorage.removeItem(k));try{if(Gate.slot==='g'||Net.isAnon())localStorage.removeItem('djgsG')}catch{}},
+  async run(){const box=$('#dyn .res');box.innerHTML=`<h2>지우는 중…</h2><p>창을 닫지 말고 잠시만 기다려 주세요</p>`;
+    try{let u=null;if(Net.on()&&(Gate.slot==='g'||Gate.slot==='guest')){await Net.load().catch(()=>{});u=Net.user}
+      if(u){// 구글 계정은 보안상 다시 로그인해야 지울 수 있다 → 먼저 확인받고 시작
+        if(!u.isAnonymous){const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});const r=await u.reauthenticateWithPopup(pv);if(r.user.uid!==u.uid)throw{code:'다른 계정'}}
+        await this.wipe(Net.db,u.uid);clearTimeout(Net.timer);Net.lastJ='\u0000';Net.push=()=>{};await u.delete().catch(async e=>{if(!/requires-recent-login/.test(e?.code||''))throw e})}
+      Save.put=()=>{};Net.push=()=>{};this.local();box.innerHTML=`<h2>삭제했어요</h2><p>그동안 함께 출근해 주셔서 고마워요</p><button class="btn wide" data-a="delbye">처음 화면으로</button>`}
+    catch(e){box.innerHTML=`<h2>삭제하지 못했어요</h2><p class="er">${e?.code==='다른 계정'?'지금 계정과 다른 구글 계정을 골랐어요':Net.err(e)}</p><p>웹에서도 지울 수 있어요: <b>kdjoon6280.github.io/djgs/delete.html</b></p><button class="btn gray wide" data-a="shut">닫기</button>`}},
+};
+Object.assign(App.act,{
+  delacc(){const g=Gate.slot==='g',on=Net.on()&&(g||Gate.slot==='guest');
+    $('#dyn').innerHTML=`<div class="modal dark"><div class="res delm"><h2>계정 삭제</h2><p>${g?'구글 계정에 연결된':Gate.slot==='guest'?'게스트':'이 계정의'} 기록을 <b>모두</b> 지워요</p>
+      <ul class="dell"><li>레벨·장비·보석 등 저장 기록</li>${on?'<li>랭킹·친구·길드·우편·거래소 매물</li><li>로그인 계정(서버)</li>':''}<li>이 기기에 남은 기록</li></ul>
+      <p class="warn">되돌릴 수 없어요. 산 보석·상품도 사라져요</p><div class="two"><button class="btn gray" data-a="shut">취소</button><button class="btn red" data-a="delacc2">삭제</button></div></div></div>`},
+  delacc2(){$('#dyn .delm').insertAdjacentHTML('beforeend',`<div class="delc"><p>정말 지울까요? 확인하려면 아래 버튼을 한 번 더 눌러 주세요</p><button class="btn red wide" data-a="delgo">네, 모두 삭제</button></div>`);$('[data-a=delacc2]').disabled=true},
+  delgo(){Del.run()},
+  delbye(){location.reload()},
+  privacy(){window.open('privacy.html','_blank')},
+});
+// 설정 창 맨 아래에 '개인정보처리방침 · 계정 삭제'
+{const S=App.act.set;App.act.set=function(...a){const r=S.apply(this,a);$('#dyn .setm')?.insertAdjacentHTML('beforeend',`<div class="setx"><button class="lnk" data-a="privacy">개인정보처리방침</button><button class="lnk delk" data-a="delacc">계정 삭제</button></div>`);return r}}
 
 window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null};
 }</script></body></html>

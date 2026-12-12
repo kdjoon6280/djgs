@@ -12,5 +12,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 구글 플레이 결제: 크롬이 이 서비스에 붙어 Digital Goods API를 처리한다 -->
+        <service android:name=".ExtraFeaturesService" android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <activity android:name="com.google.androidbrowserhelper.playbilling.provider.PaymentActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="keyboardHidden|keyboard|orientation|screenLayout|screenSize"
+            android:exported="true">
+            <intent-filter><action android:name="org.chromium.intent.action.PAY" /></intent-filter>
+            <meta-data android:name="org.chromium.default_payment_method_name" android:value="https://play.google.com/billing" />
+        </activity>
+        <service android:name="com.google.androidbrowserhelper.playbilling.provider.PaymentService" android:exported="true">
+            <intent-filter><action android:name="org.chromium.intent.action.IS_READY_TO_PAY" /></intent-filter>
+        </service>
     </application>
 </manifest>

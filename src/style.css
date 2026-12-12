@@ -281,3 +281,5 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .mkt .qpop{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:5}
 .mkt .tabs2 .btn{min-height:38px;font-size:15px;flex:1}.mkt .two>.btn{flex:1}.mks .two .btn{flex:1;min-height:40px}
 .mkr .btn.sm{min-height:36px;min-width:72px;padding:0 10px;font-size:15px;flex:none}.mkp .btn.sm{min-height:36px;min-width:60px;font-size:14px}
+.setx{display:flex;justify-content:space-between;width:100%;margin-top:6px}.setx .lnk{font-size:13px;opacity:.75}.setx .delk{color:#ff8a8a}
+.dell{text-align:left;font-size:14px;margin:4px 0 6px 18px;line-height:1.5}.delm .warn{color:#ff8a8a;font-size:14px}.delc{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}.delc p{font-size:13px}

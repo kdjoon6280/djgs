@@ -215,3 +215,21 @@
   최소가 30/100/300(상자로 만드는 비용의 약 1/6), 최대 20배, 판매 세금 10%. 장비·보석 이동은 각 기기, 규칙(firestore.rules)이 '한 명만 구매·더 높은 입찰만·마감 전만·본인 정산만' 보장
   정산: 거래소를 열 때·90초마다 → 팔린 물건 보석 받기, 밀린 입찰 환불, 낙찰 장비 받기, 안 팔린 물건 반환
 - 밸런스 모델(/home/claude/model.py, 8번째 인자 1=펫 2=컬렉션 4=던전): 100층 도달 기준 기존 약 65시간 → 전부 켜면 약 51~54시간(약 20% 빨라짐)
+
+## v1213b 출시 준비 (결제는 아직 '테스트' 그대로)
+- 계정 삭제: 게임 설정 → 맨 아래 '계정 삭제'(2번 확인, 구글은 다시 로그인 확인) · 웹 delete.html (앱을 지운 사람용, Play 'data deletion URL'로 등록)
+  서버에서 saves·players·friends·guilds·gm·우편·data·입찰 없는 거래소 매물 + 로그인 계정 삭제, 이 기기 기록 삭제 (src/6i_del.js). 규칙: players·saves 본인 삭제 허용
+- 개인정보처리방침: privacy.html (Play 'Privacy policy URL'로 등록). 연락처 kdjoon6280@gmail.com
+- 실제 결제 준비(src/5f_pay.js): PLAY.live=false(지금은 테스트 결제 창). 켜면 구글 플레이 결제(Digital Goods API) → 지급 → consume.
+  지급 전 꺼지면 다음 실행 때 복구 지급, 같은 결제 두 번 지급 안 함(Save.d.ptok). 상점 가격은 Play Console 가격으로 표시
+  앱: billing 라이브러리 + ExtraFeaturesService + PaymentActivity/PaymentService (android/), targetSdk 36(2026-08-31부터 필수)
+- 테스트 APK 빌드는 이제 '직접 실행'만(빌드마다 서명 키가 달라져 깔린 앱이 업데이트 안 되는 문제 방지). publish 체크 시에만 다운로드 페이지에 올림
+
+### 출시 직전에 할 일 (순서대로)
+1. Play Console 개발자 등록(25달러) → 앱 만들기(패키지 io.github.kdjoon6280.djgs)
+2. 업로드 키 만들기(본인 PC에서 keytool) → 깃허브 Secrets 4개 등록(UPLOAD_KEYSTORE_B64/…PASS/UPLOAD_KEY_ALIAS/UPLOAD_KEY_PASS) → '플레이스토어용 번들(AAB)' 실행
+3. Play Console '앱 서명' 화면의 SHA-256 지문을 kdjoon6280.github.io/.well-known/assetlinks.json 에 추가(기존 지문은 남김) — 안 하면 앱 위에 주소창이 보임
+4. 인앱 상품 등록(전부 소비성): starter, pass, speed3, gold_s, gold_l, gem_1~gem_5, no_ads, key_10 (가격은 config와 같게)
+5. src/5f_pay.js 의 PLAY.live=true → 빌드·배포 (실제 광고는 아직 없음: 광고 버튼은 '무료 보너스'로 바꾸거나 광고 연결)
+6. 개인정보처리방침·데이터 삭제 URL 입력, 데이터 보안 설문(구글 계정 ID·이메일·게임 기록 수집, 삭제 가능), 콘텐츠 등급 설문
+7. 비공개 테스트(개인 계정은 테스터 12명·14일 조건) → 프로덕션 신청

@@ -22,7 +22,7 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
   push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
-      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
+      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,v:BUILD_VER,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
     if(now)go();else this.timer=setTimeout(go,15000)},
   // 로그인 직후: 이 기기 기록과 서버 기록 중 최근 것을 쓴다
   async sync(key){let cloud=null;try{cloud=await this.pull()}catch{}const local=Save.peek(key);

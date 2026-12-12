@@ -12,7 +12,7 @@ input,select{background:#1a1525;border:1px solid #4a4062;border-radius:8px;paddi
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.bar input{flex:2;min-width:160px}.bar select{flex:1;min-width:110px;width:auto}
 .u{display:flex;gap:10px;align-items:center;background:#2f2845;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer}.u:hover{background:#382f50}
 .u .n{flex:1;min-width:0}.u .n b{font-size:15px}.u small{opacity:.75;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u .m{text-align:right;font-size:13px;white-space:nowrap}
-.bd{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700;vertical-align:middle}.bd.gg{background:#fff;color:#333}.bd.gu{background:#59c8ff;color:#123}.bd.un{background:#666}.on{color:#7ff5d6}
+.bd{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700;vertical-align:middle}.bd.gg{background:#fff;color:#333}.bd.gu{background:#59c8ff;color:#123}.bd.un{background:#666}.bd.old{background:#e5484d;color:#fff}.on{color:#7ff5d6}
 .panel{position:fixed;inset:0;background:#211b2e;z-index:10;overflow:auto;display:none}.panel.show{display:block}.panel header{position:sticky}
 .card{background:#2f2845;border-radius:14px;padding:12px;margin-bottom:10px}.card h3{margin:0 0 8px;font-size:15px;color:#ffe27a}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.kv div{background:#241e36;border-radius:8px;padding:6px 8px}.kv small{opacity:.65;display:block;font-size:12px}
@@ -33,6 +33,8 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;ov
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
+// 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
+const BUILD_VER='v1213d';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -266,8 +268,8 @@ auth.onAuthStateChanged(u=>onUser(u));
 function onUser(u){if(!u||u.isAnonymous||onUser.uid===u.uid)return;onUser.uid=u.uid;$('#me').textContent=u.email;$('#out').style.display='';
   if(u.email!==ADMIN){$('#app').innerHTML=`<div class="mid"><p class="er">운영자 계정이 아니에요 (${esc(u.email)})</p><button id="o2">다른 계정으로</button></div>`;$('#o2').onclick=()=>{onUser.uid=null;auth.signOut().then(login)};return}load()}
 // ── 유저 목록 ──
-function parse(doc){const x=doc.data();let d={};try{d=JSON.parse(x.j)}catch{}return{uid:doc.id,kind:x.g===1?'google':x.g===0?'guest':'?',em:x.em||'',at:x.at||d.at||0,name:d.name||x.name||'-',lv:d.plv||x.lv||1,stage:(d.max??0)+1,gold:d.gold||0,gem:d.gem||0,key:d.key||0,d}}
-async function load(){$('#app').innerHTML='<p class="mid">불러오는 중…</p>';try{const s=await db.collection('saves').get();S.users=s.docs.map(parse);list()}
+function parse(doc){const x=doc.data();let d={};try{d=JSON.parse(x.j)}catch{}return{uid:doc.id,v:x.v||'',kind:x.g===1?'google':x.g===0?'guest':'?',em:x.em||'',at:x.at||d.at||0,name:d.name||x.name||'-',lv:d.plv||x.lv||1,stage:(d.max??0)+1,gold:d.gold||0,gem:d.gem||0,key:d.key||0,d}}
+async function load(){$('#app').innerHTML='<p class="mid">불러오는 중…</p>';try{S.ver=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).catch(()=>BUILD_VER)).trim()||BUILD_VER;const s=await db.collection('saves').get();S.users=s.docs.map(parse);list()}
   catch(e){$('#app').innerHTML=`<div class="mid"><p class="er">불러오지 못했어요: ${esc(e.code||e)}</p><p class="hint">서버 규칙이 아직 게시되지 않았을 수 있어요</p><button onclick="load()">다시</button></div>`}}
 function list(){const now=Date.now(),us=S.users,day=us.filter(u=>now-u.at<864e5).length,wk=us.filter(u=>now-u.at<7*864e5).length;
   let l=us.filter(u=>(S.kind==='all'||u.kind===S.kind)&&(!S.q||(u.name+' '+u.uid+' '+u.em).toLowerCase().includes(S.q.toLowerCase())));
@@ -276,28 +278,30 @@ function list(){const now=Date.now(),us=S.users,day=us.filter(u=>now-u.at<864e5)
   <div class="bar"><input id="sq" placeholder="이름 · 이메일 · ID 검색" value="${esc(S.q)}"><select id="sk"><option value="all">전체</option><option value="google">구글</option><option value="guest">게스트</option><option value="?">알 수 없음</option></select>
   <select id="ss"><option value="at">최근 접속순</option><option value="lv">레벨순</option><option value="stage">층순</option><option value="gem">보석순</option></select></div>
   <div class="bar"><button class="p" id="allg">🎁 전체 선물</button><button id="logb">작업 기록</button><button id="rl">새로고침</button></div>
-  <div id="ul">${l.map(u=>`<div class="u" data-u="${u.uid}"><div class="n"><b>${esc(u.name)}</b>${badge(u.kind)}<small>${u.em?esc(u.em)+' · ':''}${u.uid.slice(0,10)}…</small></div>
+  <div id="ul">${l.map(u=>`<div class="u" data-u="${u.uid}"><div class="n"><b>${esc(u.name)}</b>${badge(u.kind)}${vb(u)}<small>${u.em?esc(u.em)+' · ':''}${u.uid.slice(0,10)}…</small></div>
     <div class="m">Lv ${u.lv} · ${job(u.lv)} · ${u.stage}층<br>💰${fmt(u.gold)} 💎${fmt(u.gem)} 🔑${fmt(u.key)}<br><span class="${now-u.at<6e5?'on':''}">${now-u.at<6e5?'● 접속 중':ago(u.at)}</span></div></div>`).join('')||'<p class="hint">없어요</p>'}</div>
-  <p class="hint">'알 수 없음'은 이번 업데이트 전에 마지막으로 접속한 유저예요. 다시 접속하면 구글/게스트로 표시돼요.</p>`;
+  <p class="hint">최신 버전 ${esc(S.ver)} · '구버전' 유저는 선물·수정을 아직 못 받아요(게임을 껐다 켜면 됨). '알 수 없음'은 이번 업데이트 전에 마지막으로 접속한 유저예요. 다시 접속하면 구글/게스트로 표시돼요.</p>`;
   $('#sk').value=S.kind;$('#ss').value=S.sort;$('#sq').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;list();const i=$('#sq');i.focus();i.setSelectionRange(p,p)};
   $('#sk').onchange=e=>{S.kind=e.target.value;list()};$('#ss').onchange=e=>{S.sort=e.target.value;list()};$('#rl').onclick=load;$('#allg').onclick=()=>giftForm(null);$('#logb').onclick=showLog;
   document.querySelectorAll('.u').forEach(e=>e.onclick=()=>openU(e.dataset.u))}
+const old=u=>u.v!==S.ver;
+const vb=u=>old(u)?`<span class="bd old">${u.v?'구버전 '+esc(u.v):'구버전'}</span>`:'';
 const badge=k=>k==='google'?'<span class="bd gg">구글</span>':k==='guest'?'<span class="bd gu">게스트</span>':'<span class="bd un">?</span>';
 // ── 유저 상세 ──
 async function openU(uid){S.cur=S.users.find(u=>u.uid===uid);S.tab='info';await refreshQ();detail()}
 async function refreshQ(){const u=S.cur;try{const s=await db.collection('adm/'+u.uid+'/q').get();u.pq=s.docs.map(x=>({...x.data(),id:x.id}))}catch{u.pq=[]}}
 function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
   const tabs=[['info','정보'],['gift','선물'],['edit','재화·진행 수정'],['gear','장비·유물·펫'],['raw','원본']];
-  pn.innerHTML=`<header><button class="s" id="bk">← 목록</button><h1>${esc(u.name)} ${badge(u.kind)}</h1><button class="s" id="rf">새로고침</button></header><main>
+  pn.innerHTML=`<header><button class="s" id="bk">← 목록</button><h1>${esc(u.name)} ${badge(u.kind)}${vb(u)}</h1><button class="s" id="rf">새로고침</button></header><main>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>${pend()}<div id="tb">${({info,gift:()=>giftHtml(),edit:editHtml,gear:gearHtml,raw})[S.tab]()}</div></main>`;
   $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
   pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
   if(S.tab==='gift')bindGift(u);if(S.tab==='edit')$('#sv').onclick=()=>saveEdit('edit');if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
-function pend(){const q=S.cur.pq||[];if(!q.length)return'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3><p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급)</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
+function pend(){const q=S.cur.pq||[],ow=old(S.cur)?`<p class="er">⚠ 이 유저는 마지막 접속이 옛 버전(${esc(S.cur.v||'v1213c 이전')})이에요. 선물·수정은 새 버전(${S.ver})에서만 받을 수 있어요 → 유저가 앱/게임을 완전히 껐다 켜면 반영돼요</p>`:'';if(!q.length)return ow?`<div class="card">${ow}</div>`:'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3>${ow}<p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급). 반영되면 이 목록에서 사라져요 → '새로고침'으로 확인</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
 async function cancelQ(id){if(!confirm('이 작업을 취소할까요?'))return;await db.doc('adm/'+S.cur.uid+'/q/'+id).delete();await refreshQ();detail();toast('취소했어요')}
 function info(){const u=S.cur,d=u.d,kv=(k,v)=>`<div><small>${k}</small>${v}</div>`;const pets=Object.entries(d.pet?.own||{});const rel=Object.entries(d.rel||{});
   const gr=i=>{const a=d.inv?.[i]||[];for(let g=a.length-1;g>=0;g--)if(a[g])return g;return-1};
-  return`<div class="card"><h3>계정</h3><div class="kv">${kv('종류',u.kind==='google'?'구글':u.kind==='guest'?'게스트(익명)':'알 수 없음')}${kv('이메일',esc(u.em)||'-')}${kv('ID',`<span style="font-size:11px;word-break:break-all">${u.uid}</span>`)}${kv('최근 접속',u.at?new Date(u.at).toLocaleString('ko-KR')+' ('+ago(u.at)+')':'-')}</div></div>
+  return`<div class="card"><h3>계정</h3><div class="kv">${kv('종류',u.kind==='google'?'구글':u.kind==='guest'?'게스트(익명)':'알 수 없음')}${kv('이메일',esc(u.em)||'-')}${kv('ID',`<span style="font-size:11px;word-break:break-all">${u.uid}</span>`)}${kv('게임 버전',esc(u.v||'v1213c 이전')+(old(u)?' (구버전)':''))+kv('최근 접속',u.at?new Date(u.at).toLocaleString('ko-KR')+' ('+ago(u.at)+')':'-')}</div></div>
   <div class="card"><h3>진행</h3><div class="kv">${kv('레벨',`Lv ${d.plv||1} · ${job(d.plv||1)}`)}${kv('최고 층',`${(d.max??0)+1}층`)}${kv('경험치',fmt(d.xp))}${kv('단련',d.train||0)}${kv('쿨타임',`Lv ${d.cdl||0}`)}${kv('직원',CLASSES[d.char]?.n||'-')}${kv('보유 직원',(d.chars||[]).length+'명')}${kv('광고 제거',d.noAds?'구매':'-')}</div></div>
   <div class="card"><h3>재화</h3><div class="kv">${kv('골드',fmt(d.gold))}${kv('보석',fmt(d.gem))}${kv('유물 열쇠',fmt(d.key))}${kv('구매한 상품',(d.bought||[]).join(', ')||'-')}</div></div>
   <div class="card"><h3>장착 장비</h3><div class="kv">${CFG.slots.map((s,i)=>{const g=gr(i);return kv(i?s.n:WEAPON[Math.max(0,d.char||0)]?.n||s.n,g<0?'-':`<span style="color:${CFG.grades[g].c}">${CFG.grades[g].n}</span> · Lv${d.lv?.[i]||1}`)}).join('')}</div></div>

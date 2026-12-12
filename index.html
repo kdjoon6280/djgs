@@ -300,10 +300,14 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .setx{display:flex;justify-content:space-between;width:100%;margin-top:6px}.setx .lnk{font-size:13px;opacity:.75}.setx .delk{color:#ff8a8a}
 .dell{text-align:left;font-size:14px;margin:4px 0 6px 18px;line-height:1.5}.delm .warn{color:#ff8a8a;font-size:14px}.delc{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}.delc p{font-size:13px}
 .admi{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0}.admi span{display:flex;align-items:center;gap:6px;justify-content:center;background:#2f2845;border-radius:12px;padding:8px;font-size:17px;font-weight:700}
+.verb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);translate:-50% 0;z-index:60;background:#ffcf4a;color:#2a2238;font-weight:700;font-size:14px;padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 4px 14px #0006;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.verb button{background:#2a2238;color:#fff;border:0;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
+// 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
+const BUILD_VER='v1213d';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -1890,7 +1894,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213c</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">${BUILD_VER}</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -1955,7 +1959,7 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
   push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
-      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
+      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,v:BUILD_VER,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
     if(now)go();else this.timer=setTimeout(go,15000)},
   // 로그인 직후: 이 기기 기록과 서버 기록 중 최근 것을 쓴다
   async sync(key){let cloud=null;try{cloud=await this.pull()}catch{}const local=Save.peek(key);
@@ -2798,6 +2802,16 @@ const Adm={uid:null,off:null,q:[],busy:false,
 };
 App.act.admget=function(id){const x=Adm.q.find(o=>o.id===id);if(!x)return;(x.items||[]).forEach(it=>Adm.give(it));Snd.play('win');$('#dyn').innerHTML='';Adm.finish(x)};
 setInterval(()=>{if(!document.hidden&&Net.on())Adm.start();if(Adm.busy&&Adm.gifting&&!$('#dyn .admg')){Adm.busy=false;Adm.shown?.delete(Adm.gifting);Adm.gifting=null}if(Adm.q.length&&!Adm.busy)Adm.next()},4000);
+
+// ───────── 6k. 새 버전 알림 ─────────
+// 앱·브라우저를 오래 켜 두면 옛 버전이 계속 돌아서 운영자 선물·수정 같은 새 기능이 안 먹는다.
+// 몇 분마다 서버의 version.txt를 확인해서 바뀌었으면 '새로고침' 안내를 띄운다 (로그인 화면이면 바로 새로고침).
+const Ver={seen:false,
+  async check(){if(this.seen||!/^https?:/.test(location.protocol))return;let v='';try{v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim()}catch{return}
+    if(!/^v[\w.-]+$/.test(v)||v===BUILD_VER)return;this.seen=true;if(App.mode==='gate'){location.reload();return}
+    document.body.insertAdjacentHTML('beforeend',`<div class="verb">새 버전(${v})이 나왔어요 <button data-a="verup">새로고침</button></div>`)}};
+App.act.verup=function(){Save.put?.();Net.push?.(true);setTimeout(()=>location.reload(),600)};
+setTimeout(()=>Ver.check(),8000);setInterval(()=>{if(!document.hidden)Ver.check()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Ver.check()});
 
 window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null,Adm:typeof Adm!=="undefined"?Adm:null};
 }</script></body></html>

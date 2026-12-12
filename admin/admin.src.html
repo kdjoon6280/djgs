@@ -79,7 +79,7 @@ function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
   <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>${pend()}<div id="tb">${({info,gift:()=>giftHtml(),edit:editHtml,gear:gearHtml,raw})[S.tab]()}</div></main>`;
   $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
   pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
-  if(S.tab==='gift')bindGift(u);if(S.tab==='edit')$('#sv').onclick=()=>saveEdit('edit');if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
+  if(S.tab==='gift')bindGift(u);if(S.tab==='edit'){$('#sv').onclick=()=>saveEdit('edit');bindXp()}if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
 function pend(){const q=S.cur.pq||[],ow=!S.cur.v&&q.length?`<p class="hint">이 유저는 아직 버전 기록이 없어요(v1213c 이하로 접속). v1213c부터는 선물·수정을 받을 수 있어요. 작업이 이 목록에서 사라지면 반영된 거예요</p>`:old(S.cur)?`<p class="hint">마지막 접속 버전 ${esc(S.cur.v)} (최신 ${S.ver})</p>`:'';if(!q.length)return ow?`<div class="card">${ow}</div>`:'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3>${ow}<p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급). 반영되면 이 목록에서 사라져요 → '새로고침'으로 확인</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
 async function cancelQ(id){if(!confirm('이 작업을 취소할까요?'))return;await db.doc('adm/'+S.cur.uid+'/q/'+id).delete();await refreshQ();detail();toast('취소했어요')}
 function info(){const u=S.cur,d=u.d,kv=(k,v)=>`<div><small>${k}</small>${v}</div>`;const pets=Object.entries(d.pet?.own||{});const rel=Object.entries(d.rel||{});
@@ -111,9 +111,11 @@ function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.le
   await log(u?u:null,'선물',desc(it)+(msg?' · '+msg:''));toast(`${ok}명에게 보냈어요`);if(u){await refreshQ();detail()}else $('#md').classList.remove('show')}}
 function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
 // ── 수정 ──
-const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
+const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치(이번 레벨 진행)'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
 function editHtml(){const d=S.cur.d;return`<div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
+  <label>이번 레벨 진행률<input id="xpp" inputmode="numeric" placeholder="0~99"></label>
   <label>광고 제거<select data-e="noAds"><option value="0" ${d.noAds?'':'selected'}>없음</option><option value="1" ${d.noAds?'selected':''}>구매함</option></select></label></div>
+  <p class="hint" id="xph"></p><label class="row" style="font-size:13px"><input type="checkbox" id="lvgem"> 레벨이 오르면 레벨업 보석 보상도 같이 주기 (레벨당 +5, 게임과 같음)</label>
   <p class="hint">바꾼 칸만 반영돼요. 유저가 다음에 접속할 때 적용되고, 그 사이 유저가 번 재화는 덮어써져요 (재화를 더 주려면 '선물'이 안전해요)</p>
   <label class="f" style="display:block">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv">수정 보내기</button></div></div>`}
 function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 개수 · 강화 레벨</h3><div style="overflow-x:auto"><table><tr><th></th>${CFG.grades.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>강화Lv</th></tr>
@@ -122,6 +124,15 @@ function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 �
   <div class="card"><h3>🔮 유물 레벨 (0 = 없음, 최대 ${RELIC.max})</h3><div class="f">${RELICS.map(r=>`<label>${r.n}<input data-rel="${r.id}" inputmode="numeric" value="${d.rel?.[r.id]?.l||0}"></label>`).join('')}</div></div>
   <div class="card"><h3>🐾 펫 레벨 (0 = 없음, 최대 ${PET.max})</h3><div class="f">${PET.list.map(p=>`<label>${p.n} <small>${p.k}</small><input data-pet="${p.id}" inputmode="numeric" value="${d.pet?.own?.[p.id]||0}"></label>`).join('')}</div>
   <label class="f" style="display:block;margin-top:8px">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv2">수정 보내기</button></div></div>`}
+// 레벨·경험치 연동: 경험치는 '이번 레벨에서 모은 양'(0 ~ 다음 레벨 필요량-1). 레벨을 바꾸면 경험치는 그 레벨 시작(0%)으로 자동 맞춘다
+const need=l=>GROW.xp(Math.max(1,l));
+const totalXp=(l,x)=>{let t=0;for(let i=1;i<l;i++)t+=need(i);return t+x};
+function bindXp(){const d=S.cur.d,L=$('[data-e=plv]'),X=$('[data-e=xp]'),P=$('#xpp'),H=$('#xph');
+  const show=()=>{const l=Math.max(1,Math.floor(+L.value||1)),x=Math.max(0,+X.value||0),n=need(l);H.innerHTML=`Lv ${l} (${job(l)}) · 다음 레벨까지 ${fmt(Math.max(0,n-x))} 남음 (필요 ${fmt(n)}) · 누적 경험치 ${fmt(totalXp(l,Math.min(x,n-1)))}`+(l>(d.plv||1)?` · 레벨업 보석 보상이면 +${(l-(d.plv||1))*5}`:'')};
+  const fromX=()=>{const n=need(+L.value||1);P.value=Math.floor(Math.min(99,(+X.value||0)/n*100));show()};
+  L.oninput=()=>{const l=Math.max(1,Math.floor(+L.value||1));X.value=l===(d.plv||1)?(d.xp||0):0;fromX()};
+  X.oninput=()=>{const n=need(+L.value||1);if(+X.value>=n)X.value=n-1;fromX()};
+  P.oninput=()=>{const n=need(+L.value||1),p=Math.max(0,Math.min(99,+P.value||0));X.value=Math.floor(n*p/100);show()};fromX()}
 async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:auth.currentUser.email,msg:$('#e_msg')?.value.trim()||''},ch=[];const num=v=>Number(String(v).replace(/,/g,'').trim());
   if(kind==='edit'){x.set={};document.querySelectorAll('[data-e]').forEach(e=>{const k=e.dataset.e;let v=e.value;if(k==='name'){if(v!==d.name){x.set.name=v;ch.push('이름→'+v)}return}
     if(k==='noAds'){if(!!+v!==!!d.noAds){x.set.noAds=!!+v;ch.push('광고제거→'+(+v?'구매':'없음'))}return}v=num(v);if(!isFinite(v)||v<0)return;if(v!==(d[k]??0)){x.set[k]=v;ch.push(`${F.find(f=>f[0]===k)[1]} ${fmt(d[k])}→${fmt(v)}`)}})}
@@ -131,6 +142,8 @@ async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:a
     if(inv.length){x.invSet=inv;ch.push(...inv.map(({i,g,v})=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(({i,v})=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
     x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
     x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
+  if(kind==='edit'&&x.set.plv>(d.plv||1)&&$('#lvgem')?.checked){const g=(x.set.plv-(d.plv||1))*5;x.addGem=g;ch.push(`레벨업 보석 +${g}`)}
+  if(kind==='edit'&&x.set.plv!=null&&x.set.xp==null&&(d.xp||0)!==0){x.set.xp=0;ch.push('경험치→0 (새 레벨 시작)')}
   if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;
   try{await db.collection('adm/'+u.uid+'/q').add(x)}catch(e){alert('보내지 못했어요: '+(e.code||e.message||e));return}await log(u,'수정',ch.join(', ')+(x.msg?' · '+x.msg:''));await refreshQ();detail();toast('보냈어요. 유저가 접속하면 반영돼요')}
 // ── 작업 기록 ──

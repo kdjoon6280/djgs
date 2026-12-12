@@ -283,3 +283,4 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .mkr .btn.sm{min-height:36px;min-width:72px;padding:0 10px;font-size:15px;flex:none}.mkp .btn.sm{min-height:36px;min-width:60px;font-size:14px}
 .setx{display:flex;justify-content:space-between;width:100%;margin-top:6px}.setx .lnk{font-size:13px;opacity:.75}.setx .delk{color:#ff8a8a}
 .dell{text-align:left;font-size:14px;margin:4px 0 6px 18px;line-height:1.5}.delm .warn{color:#ff8a8a;font-size:14px}.delc{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}.delc p{font-size:13px}
+.admi{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0}.admi span{display:flex;align-items:center;gap:6px;justify-content:center;background:#2f2845;border-radius:12px;padding:8px;font-size:17px;font-weight:700}

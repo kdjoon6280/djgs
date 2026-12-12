@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>운영자 · 대기업총무팀</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211b2e;color:#ece8f5;font:15px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+header{position:sticky;top:0;z-index:5;background:#2a2238;border-bottom:1px solid #3d3352;padding:10px 14px;display:flex;gap:8px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1}main{max-width:900px;margin:0 auto;padding:12px}
+button,select,input{font:inherit;color:inherit}button{border:0;border-radius:10px;padding:8px 12px;background:#4a4062;font-weight:700;cursor:pointer}button:disabled{opacity:.45}
+.p{background:#ffcf4a;color:#2a2238}.r{background:#e5484d;color:#fff}.g{background:#3fbf7f;color:#10301f}.s{padding:5px 9px;font-size:13px}
+input,select{background:#1a1525;border:1px solid #4a4062;border-radius:8px;padding:7px 9px;width:100%}input[type=checkbox]{width:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}.stats div{background:#2f2845;border-radius:12px;padding:8px 10px}.stats b{display:block;font-size:20px}.stats small{opacity:.7}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.bar input{flex:2;min-width:160px}.bar select{flex:1;min-width:110px;width:auto}
+.u{display:flex;gap:10px;align-items:center;background:#2f2845;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer}.u:hover{background:#382f50}
+.u .n{flex:1;min-width:0}.u .n b{font-size:15px}.u small{opacity:.75;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u .m{text-align:right;font-size:13px;white-space:nowrap}
+.bd{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700;vertical-align:middle}.bd.gg{background:#fff;color:#333}.bd.gu{background:#59c8ff;color:#123}.bd.un{background:#666}.on{color:#7ff5d6}
+.panel{position:fixed;inset:0;background:#211b2e;z-index:10;overflow:auto;display:none}.panel.show{display:block}.panel header{position:sticky}
+.card{background:#2f2845;border-radius:14px;padding:12px;margin-bottom:10px}.card h3{margin:0 0 8px;font-size:15px;color:#ffe27a}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.kv div{background:#241e36;border-radius:8px;padding:6px 8px}.kv small{opacity:.65;display:block;font-size:12px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.f label{font-size:12px;opacity:.85}.f label input,.f label select{margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px;text-align:center}th{font-weight:600;opacity:.85}td input{padding:4px;text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{background:#ffcf4a;color:#2a2238}
+.q{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#241e36;border-radius:8px;padding:6px 8px;margin-top:6px;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto;background:#1a1525;padding:8px;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#ffcf4a;color:#2a2238;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;display:none}
+.mid{max-width:420px;margin:80px auto;text-align:center}.er{color:#ff8a8a}.hint{font-size:12px;opacity:.7}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+</style></head><body>
+<header><h1>🏢 대기업총무팀 운영자</h1><span id="me" class="hint"></span><button class="s" id="out" style="display:none">로그아웃</button></header>
+<main id="app"><div class="mid"><p>운영자 구글 계정으로 로그인해 주세요</p><button class="p" id="login">구글 로그인</button><p class="hint">이 페이지는 운영자 계정만 쓸 수 있어요 (서버 규칙으로 막혀 있음)</p></div></main>
+<div class="panel" id="pn"></div><div class="modal" id="md"></div><div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
+const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
+const CFG=deepFreeze({
+  knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
+  enemy:{hp:11,atk:5.4,hpChap:2.3,atkChap:2.22,hpWave:.3,atkWave:.13},
+  rage:{need:100,grow:14,kill:10,mini:40,boss:30},
+  ult:{perSec:3.2,perHit:1.1,mult:4},
+  waves:10, eventWaves:[3,7],
+  grades:[{n:'일반',c:'#c9cfdb'},{n:'고급',c:'#5fd07a'},{n:'희귀',c:'#4fa8ff'},{n:'영웅',c:'#c07bff'},{n:'전설',c:'#ffb52e'},{n:'신화',c:'#ff4d6d'}],
+  gradeMul:[1.2,1.7,2.6,4.2,7,11.5], count:{base:6,perWave:.7,max:12,gap:40}, goldChap:1.48, hitStop:.05,
+  slots:[{id:'sword',n:'검',atk:1.04},{id:'helm',n:'투구',hp:1.04},{id:'armor',n:'갑옷',hp:1.04},{id:'glove',n:'장갑',atk:1.04},{id:'boot',n:'장화',hp:1.02,dodge:.015},{id:'ring',n:'반지',atk:1.02,crit:.02}],
+  chestGem:15, chestOdds:[.7,.23,.06,.01],
+});
+// 충돌 레이어와 매트릭스: 켜 둔 쌍만 검사한다
+// 상점 상품. 실제 출시 때는 스토어 상품 ID를 id에 맞춘다
+// 용병: ratio는 내 공격력 대비 피해 비율
+const MERCS=deepFreeze([
+  {id:'atk',n:'돌격 용병',k:'공격형',body:'mercA',wpn:'sword',scarf:'#ffcf5a',c:'#ff6b5e',ic:'atk',cost:800,lvReq:3,stReq:1,ratio:.26,up:.014,itv:.85},
+  {id:'buff',n:'응원 용병',k:'버프형',body:'mercB',wpn:'staff',scarf:'#8ed04a',c:'#7ddc6a',ic:'vigor',cost:40000,lvReq:12,stReq:7,ratio:.1,up:.006,itv:6,heal:.03,healUp:.001},
+  {id:'range',n:'궁수 용병',k:'원거리형',body:'mercR',wpn:'bow',scarf:'#59c8ff',c:'#59c8ff',ic:'bow',cost:6000,lvReq:7,stReq:4,ratio:.22,up:.012,itv:.8},
+]);
+// 기사 스킬: 레벨을 채우고 골드로 해금, 전투에서 자동 시전
+// 직원(플레이 캐릭터): atk가 공격 방식, mul은 세 캐릭터 균형용 배율
+const CLASSES=deepFreeze([
+  {n:'김과장',job:'검사',t:'앞장서서 넓게 벤다',tag:'근접 · 튼튼함',c:'#ff6b5e',body:'knight',wpn:'sword',hand:'hand',scarf:'#ff5a4d',atk:'sword',range:60,itv:1,hp:1.12,mul:1},
+  {n:'김대리',job:'궁수',t:'멀리서 빠르게 쏜다',tag:'원거리 · 연사',c:'#4fd8b4',body:'daeri',wpn:'bow',hand:'handS',scarf:'#ff8a7a',atk:'bow',range:215,itv:.8,hp:.84,mul:.59},
+  {n:'조주임',job:'마법사',t:'폭발 마법으로 쓸어버린다',tag:'광역 · 폭발',c:'#a98bf0',body:'jujim',wpn:'staff',hand:'handS',scarf:'#ffcf5a',atk:'magic',range:195,itv:1.2,hp:.92,mul:1.14},
+  {n:'박사원',job:'기술자',t:'드론이 레이저를 쏜다',tag:'드론 · 포탑 설치',c:'#ffb52e',body:'park',wpn:'wrench',hand:'handS',scarf:'#4f9be8',atk:'drone',range:200,itv:.95,hp:.95,mul:.84,drone:true},
+]);
+const CLASS_GEM=Object.freeze([0,1500,3000,5000]); // 두 번째, 세 번째 캐릭터 가격
+const WEAPON=deepFreeze([{n:'검',ic:'sword'},{n:'활',ic:'bow'},{n:'지팡이',ic:'staffi'},{n:'렌치',ic:'wrench'}]);
+const HEROSETS=deepFreeze([[
+  {id:'quake',n:'지진 강타',t:'앞쪽 적 모두',c:'#e0a75e',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'whirl',n:'칼날 폭풍',t:'주위를 8번 벤다',c:'#59c8ff',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'breath',n:'용의 숨결',t:'불길로 태운다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'judge',n:'심판의 낙뢰',t:'모든 적 2번',c:'#ffd84a',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'rain',n:'유성우',t:'운석 10개',c:'#ff5a4d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'volley',n:'연발 사격',t:'화살 10발 난사',c:'#4fd8b4',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'bigarrow',n:'관통 대궁',t:'한 줄을 꿰뚫는다',c:'#59c8ff',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'bomb',n:'폭발 화살',t:'세 번 터진다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'arain',n:'화살비',t:'모든 적 2번',c:'#ffd84a',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'storm',n:'천궁 난무',t:'추적 화살 24발',c:'#ff5a7d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'frost',n:'서리 파동',t:'앞쪽 적을 얼린다',c:'#8fe6ff',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'chain',n:'연쇄 번개',t:'번개가 8번 튄다',c:'#ffd84a',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'inferno',n:'화염 폭발',t:'크게 터지고 불탄다',c:'#ff7a3c',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'hole',n:'블랙홀',t:'적을 모아 부순다',c:'#c07bff',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'comet',n:'대운석',t:'거대 운석 5개',c:'#ff5a4d',lvReq:20,cost:400000,cd:25,m:9},
+],[
+  {id:'turret',n:'포탑 설치',t:'포탑이 10번 쏜다',c:'#ffb52e',lvReq:2,cost:500,cd:9,m:1.6},
+  {id:'mine',n:'지뢰 투하',t:'지뢰 3개 폭발',c:'#ff7a3c',lvReq:5,cost:2500,cd:12,m:3.2},
+  {id:'emp',n:'전자기 충격',t:'모두 멈추게 한다',c:'#7ff5d6',lvReq:9,cost:12000,cd:15,m:4.2},
+  {id:'swarm',n:'드론 편대',t:'레이저 20발',c:'#59c8ff',lvReq:14,cost:60000,cd:19,m:5},
+  {id:'mech',n:'거대 로봇',t:'로봇이 4번 내려친다',c:'#ff5a7d',lvReq:20,cost:400000,cd:25,m:9},
+]]);
+let HERO=HEROSETS[0];const setHero=i=>{HERO=HEROSETS[i]||HEROSETS[0]};
+const GROW=deepFreeze({xp:l=>Math.round(50*l**1.45),perLv:1.02,heroUp:.09,cdMax:40,merc:.8*.5*1.3});
+// 유물: 같은 유물을 2, 4, 8, 16…개 모아야 다음 레벨. k=효과 종류, v=레벨당 수치
+const RELICS=deepFreeze([
+  {id:'r_stone',n:'낡은 숫돌',g:0,k:'atk',v:.05,t:'공격력'},{id:'r_fruit',n:'생명 열매',g:0,k:'hp',v:.06,t:'체력'},{id:'r_coin',n:'행운 동전',g:0,k:'gold',v:.08,t:'골드 획득'},{id:'r_book',n:'훈련 교본',g:0,k:'xp',v:.08,t:'경험치'},{id:'r_wing',n:'바람 깃털',g:0,k:'spd',v:.03,t:'공격 속도'},
+  {id:'r_eye',n:'매의 눈',g:1,k:'crit',v:.02,t:'치명타 확률'},{id:'r_horn',n:'사냥 뿔피리',g:1,k:'merc',v:.12,t:'용병 피해'},{id:'r_glass',n:'마법 모래시계',g:1,k:'hero',v:.12,t:'스킬 피해'},{id:'r_iron',n:'강철 심장',g:1,k:'def',v:.02,t:'받는 피해 감소'},
+  {id:'r_fist',n:'거인의 주먹',g:2,k:'boss',v:.15,t:'보스 피해'},{id:'r_phx',n:'불사조 깃',g:2,k:'revive',v:.15,t:'한 번 부활 · 체력'},{id:'r_crown',n:'폭군의 왕관',g:2,k:'atk',v:.15,t:'공격력'},
+]);
+const RELIC=deepFreeze({g:[{n:'희귀',c:'#4fa8ff',p:.75},{n:'영웅',c:'#c07bff',p:.21},{n:'전설',c:'#ffb52e',p:.04}],max:50,need:l=>l<=5?2**l:32*(l-4),gem1:30,gem10:270,cash:{id:'key_10',won:4900,key:20},drop:.25});
+// 프로필 그림: 보석으로 구매(기본 투구와 내 사진은 무료)
+const AVATARS=deepFreeze([{k:'helm',n:'내 캐릭터',gem:0},{k:'av_cat',n:'고양이',gem:50},{k:'av_rabbit',n:'토끼',gem:50},{k:'av_chick',n:'병아리',gem:80},{k:'av_bear',n:'곰',gem:80},{k:'av_frog',n:'개구리',gem:120},{k:'av_panda',n:'판다',gem:150},{k:'av_fox',n:'여우',gem:200},{k:'av_dragon',n:'아기용',gem:400}]);
+// 룰렛: p는 확률(%), n은 배수 또는 개수
+const SPIN=deepFreeze({min:30,ad:5,s:[{k:'gold',n:1,p:26},{k:'none',n:0,p:16},{k:'gem',n:10,p:13},{k:'gold',n:2,p:19},{k:'key',n:1,p:11},{k:'gold',n:3,p:8},{k:'gem',n:30,p:5},{k:'key',n:3,p:2}]});
+// 세금: 룰렛 보상에서 떼어 자정에 랭커에게 나눈다
+const TAX=deepFreeze({rate:.1,share:[30,20,14,10,8,6,4,3,3,2],kind:{stage:'gold',boss:'gem',pvp:'key'},name:{stage:'스테이지',boss:'보스전',pvp:'PvP'},pool:{gold:1500,gem:300,key:30}});
+const PVP=deepFreeze({foes:10,gem:10,revenge:1.5,revGem:15,log:10,defHour:4});
+// 광고 보상 하루 한도: 광고 제거를 사도 똑같이 적용된다
+const ADMAX=deepFreeze({duel:5,raid:3,ally:3});
+const GUILD=deepFreeze({max:10,lv:10,gold:50000,gem:200,leave:{gold:.2,gem:.1},novote:.05,voteH:24,extra:[50,100,150],allBonus:1.1,
+  title:['','최대주주','2대주주','3대주주'],pay:[0,.12,.07,.04],
+  bots:[['한강물산',13000],['여의도연합',9500],['칼퇴기사단',6800],['점심은제육',4600],['복사기수호대',3000],['야근특공대',1800]]});
+const FRIEND=deepFreeze({max:10,rewards:5,gold:20,gem:1});
+const MAILCFG=deepFreeze({text:100,keep:30,inbox:40,day:10,cap:{gold:1e15,gem:5000,key:200}});
+const RAID=deepFreeze({sec:30,day:3,ref:95,gem:5});
+const RANK=deepFreeze({bots:30,gem:[200,150,120,80,80,50,50,50,50,50]});
+// 패키지: gold는 '지금 챕터 한 판 승리 골드'의 몇 판어치인지
+const PACKS=deepFreeze([
+  {id:'starter',n:'신입 사원 패키지',t:'+ 보석 1,000 · 열쇠 30',won:9900,gem:1000,key:30,gold:100,once:true,ic:'chest',tag:'1회 한정'},
+  {id:'pass',n:'출근 패스 30일',t:'바로 보석 300 · 30일 동안 매일 보석 100 + 골드',won:4900,gem:300,days:30,dGem:100,dGold:15,ic:'mail',tag:'가성비 최고'},
+  {id:'speed3',n:'3배속 이용권',t:'전투를 3배 빠르게 (영구)',won:7900,speed:3,once:true,ic:'fast'},
+  {id:'gold_s',n:'골드 주머니',t:'지금 챕터 50판어치 골드 · 하루 1번',won:2900,gold:50,ic:'gold',lim:'d'},
+  {id:'gold_l',n:'골드 금고',t:'지금 챕터 200판어치 골드 · 주 1번',won:9900,gold:200,ic:'gold',tag:'+15%',lim:'w'},
+]);
+// 출석: 28일 한 바퀴, 주차마다 보상이 커진다. 놓친 날이 있어도 이어서 받는다
+const ATT=deepFreeze({week:[{k:'gold',n:3},{k:'gem',n:20},{k:'key',n:1},{k:'gold',n:5},{k:'gem',n:30},{k:'key',n:2},{k:'big',n:1}],mul:[1,1.5,2,3],big:{gem:50,key:3,gold:10}});
+const SHOP=deepFreeze({noAds:{id:'no_ads',won:5900},gems:[{id:'gem_1',won:1200,gem:80},{id:'gem_2',won:5900,gem:450,plus:14},{id:'gem_3',won:12000,gem:1000,plus:25},{id:'gem_4',won:30000,gem:2800,plus:40},{id:'gem_5',won:59000,gem:6500,plus:65}],adSec:5,duelMax:5});
+const LAYER=Object.freeze({PLAYER:0,ENEMY:1,BULLET:2,ITEM:3,GROUND:4});
+const MATRIX=(()=>{const m=Array.from({length:5},()=>Array(5).fill(false));
+  [['BULLET','ENEMY'],['BULLET','PLAYER'],['PLAYER','ENEMY'],['ITEM','PLAYER'],['ITEM','GROUND']].forEach(([a,b])=>{m[LAYER[a]][LAYER[b]]=m[LAYER[b]][LAYER[a]]=true});
+  return m})();
+const canHit=(a,b)=>MATRIX[a][b];
+
+// 적: move=walk|fly, range는 사거리, shot은 탄 색
+const KINDS=deepFreeze({
+  slime:{hp:1,atk:1,spd:70,itv:1.5,h:40},  slimeP:{spr:'slimeP',hp:1.1,atk:1,spd:70,itv:1.5,h:40}, slimeF:{hp:1.1,atk:1.15,spd:80,itv:1.4,h:40},
+  shroom:{hp:1.2,atk:.8,spd:50,itv:2,h:52,range:200,shot:'#f7e08a'}, bat:{hp:.7,atk:.85,spd:120,itv:1.2,h:36,fly:58}, batI:{hp:.8,atk:.9,spd:120,itv:1.2,h:36,fly:58},
+  cactus:{hp:1.4,atk:.9,spd:45,itv:2,h:58,range:190,shot:'#6fbf5a'}, beetle:{hp:1.3,atk:1,spd:75,itv:1.6,h:38}, skull:{hp:1.1,atk:1.15,spd:65,itv:1.5,h:56},
+  ghost:{hp:.9,atk:.9,spd:60,itv:1.9,h:50,fly:22,range:210,shot:'#a9c8ff'}, snowman:{hp:1.4,atk:.9,spd:45,itv:2,h:60,range:200,shot:'#ffffff'}, imp:{hp:1.1,atk:1.1,spd:90,itv:1.3,h:48},
+  stump:{hp:1,atk:1,spd:45,itv:2,h:70}, golem:{hp:1,atk:1,spd:40,itv:2.1,h:70}, toad:{hp:1,atk:1,spd:55,itv:1.9,h:56}, golemI:{hp:1,atk:1,spd:40,itv:2.1,h:70}, warlord:{hp:1,atk:1,spd:50,itv:1.7,h:74},
+  company:{hp:1,atk:1,spd:0,itv:2.2,h:118,still:true},
+  rival:{hp:1,atk:1,spd:90,itv:1.1,h:72},
+});
+const BIOMES=deepFreeze([
+  // 회사 층: sky=벽 위아래, hill=[창 유리(서버실은 케이블), 바깥 건물], ground=바닥 윗줄, soil=바닥, soil2=타일 줄, edge=걸레받이·창틀
+  {n:'로비',sky:['#f6eddc','#e9d9bd'],hill:['#bfe3f7','#8fb3cc'],ground:'#d8c7a8',soil:'#c9b79a',soil2:'#b8a585',edge:'#8a6a4a',prop:'lobby',mobs:['slime','shroom','bat'],boss:'stump'},
+  {n:'회의실',sky:['#e8f0f6','#cfdbe6'],hill:['#c9e8fa','#7f9bb5'],ground:'#8a9ab4',soil:'#6f7f9a',soil2:'#62728c',edge:'#4a566b',prop:'meeting',mobs:['beetle','cactus','skull'],boss:'golem'},
+  {n:'서버실',sky:['#2b3445','#1d2433'],hill:['#2ee6c4','#263044'],ground:'#4f5a70',soil:'#3b4456',soil2:'#2f3746',edge:'#2ee6c4',prop:'server',mobs:['slimeP','skull','ghost'],boss:'toad'},
+  {n:'야근 사무실',sky:['#2e2a4a','#463d60'],hill:['#1d2a4a','#141b33'],ground:'#6c6288',soil:'#5a5072',soil2:'#4c4363',edge:'#2b2238',prop:'night',mobs:['snowman','batI','ghost'],boss:'golemI'},
+  {n:'임원층',sky:['#5b2c35','#7a3a3f'],hill:['#f6c17a','#8a3f3a'],ground:'#94684a',soil:'#7a5236',soil2:'#664330',edge:'#d8a24a',prop:'exec',mobs:['slimeF','imp','skull'],boss:'warlord'},
+]);
+// 스킬 정의: kind=active(cd) | passive. v(n)은 카드에 보이는 핵심 수치
+const SKILLS=deepFreeze({
+  wave:{n:'검기',c:'#59c8ff',cd:2.4,t:'앞으로 뻗는 관통 참격'},
+  bolt:{n:'번개',c:'#ffd84a',cd:2.7,t:'무작위 적에게 낙뢰'},
+  fire:{n:'화염구',c:'#ff7a3c',cd:3,t:'폭발하고 불태운다'},
+  knife:{n:'단검',c:'#b9c4d6',cd:1.8,t:'적을 쫓는 단검'},
+  axe:{n:'부메랑 도끼',c:'#e08b4e',cd:2.9,t:'갔다가 돌아오며 벤다'},
+  ice:{n:'얼음창',c:'#8fe6ff',cd:3.4,t:'꿰뚫고 얼린다'},
+  meteor:{n:'운석',c:'#ff5a4d',cd:6.5,t:'모든 적에게 떨어진다'},
+  poison:{n:'독안개',c:'#8ed04a',cd:4.2,t:'모든 적을 중독'},
+  atk:{n:'맹공',c:'#ff6b5e',p:1,t:'공격력 +20%'},
+  spd:{n:'신속',c:'#4fd8b4',p:1,t:'공격 속도 +15%'},
+  crit:{n:'급소',c:'#ffd84a',p:1,t:'치명타 +10%'},
+  cdm:{n:'강타',c:'#ff9d3c',p:1,t:'치명타 피해 +45%'},
+  vamp:{n:'흡혈',c:'#e0476f',p:1,t:'준 피해의 2% 회복'},
+  guard:{n:'철벽',c:'#8aa0c8',p:1,t:'받는 피해 -10%'},
+  thorn:{n:'가시',c:'#79b352',p:1,t:'맞으면 되돌려준다'},
+  regen:{n:'재생',c:'#7ddc6a',p:1,t:'매초 체력 회복'},
+  combo:{n:'연격',c:'#c07bff',p:1,t:'두 번 벨 확률 +18%'},
+  vigor:{n:'활력',c:'#ff7f9c',p:1,t:'최대 체력 +20%'},
+});
+const SYN=deepFreeze([
+  {a:'fire',b:'poison',n:'연쇄 폭발',t:'쓰러진 적이 폭발'},
+  {a:'bolt',b:'ice',n:'초전도',t:'언 적에게 낙뢰 2배'},
+  {a:'knife',b:'crit',n:'칼날비',t:'단검 수 2배'},
+  {a:'wave',b:'spd',n:'쌍검기',t:'검기가 두 번'},
+  {a:'thorn',b:'guard',n:'거울 갑옷',t:'반사 피해 3배'},
+  {a:'vamp',b:'combo',n:'피의 광란',t:'흡혈 2배'},
+  {a:'meteor',b:'atk',n:'대재앙',t:'운석 피해 +80%'},
+  {a:'axe',b:'cdm',n:'처형자',t:'도끼는 항상 치명타'},
+]);
+const SKILL_MAX=5;
+// ───────── 방치 · 미션 · 도감 · 튜토리얼 설정 ─────────
+// 방치 보상: 자리 비운 시간(분) → 시간당 골드(한 판 골드 배수), 2시간마다 장비 1개
+const IDLE=deepFreeze({min:5,cap:8,capPass:12,goldH:1.5,rollH:2,ad:3});
+// 미션: r의 gold는 '한 판 골드' 배수
+const QUEST=deepFreeze({
+  d:[{id:'run',n:'전투 출근',goal:3,r:{gold:1}},{id:'kill',n:'몬스터 처치',goal:100,r:{gold:1}},{id:'merge',n:'장비 합성',goal:3,r:{gem:10}},{id:'up',n:'강화·단련',goal:10,r:{gold:1.5}},{id:'pvp',n:'PvP 도전',goal:2,r:{key:1}},{id:'spin',n:'룰렛 돌리기',goal:1,r:{gem:10}}],
+  dAll:{gem:30},
+  w:[{id:'run',n:'전투 출근',goal:20,r:{gem:50}},{id:'kill',n:'몬스터 처치',goal:1500,r:{key:3}},{id:'win',n:'전투 승리',goal:10,r:{gem:40}},{id:'boss',n:'보스전 도전',goal:3,r:{gem:50}},{id:'att',n:'출석 체크',goal:5,r:{gem:60}},{id:'guild',n:'길드전 참여',goal:2,r:{key:2}}],
+  wAll:{gem:100,key:5},
+});
+// 도감: 칸 하나 등록마다 공격·체력 +bonus
+const COL=deepFreeze({bonus:.003,
+  mobs:[['slime','서류 더미'],['shroom','화분'],['bat','포스트잇'],['beetle','스테이플러'],['cactus','프로젝터'],['skull','좀비 사원'],['slimeP','버그'],['ghost','404 유령'],['snowman','정수기'],['batI','파란 포스트잇'],['slimeF','불타는 서류'],['imp','성난 커피']],
+  bosses:[['stump','폭주 복합기'],['golem','서류장 골렘'],['toad','과열 서버'],['golemI','커피머신 골렘'],['warlord','전무님']],
+  gem:{mob:5,boss:20,gear:[3,5,10,20,40,80],relic:[10,25,50]},
+});
+const TUT_GEM=50;
+// 직급: [이 레벨부터, 직급]. 승진하면 보석 = JOB_GEM × 직급 순서
+// 대리까지는 1시간 안팎, 그 뒤로는 점점 길어져 회장은 약 260시간(100장 무렵)의 끝판왕 목표 — 밸런스 모델(1판=1분) 기준
+const JOBS=deepFreeze([[1,'파견직'],[3,'계약직'],[5,'인턴'],[8,'사원'],[12,'주임'],[16,'계장'],[20,'대리'],[45,'과장'],[75,'차장'],[105,'부장'],[145,'이사'],[180,'상무'],[230,'전무'],[285,'부사장'],[345,'사장'],[400,'부회장'],[460,'회장']]);
+const JOB_GEM=30;
+// 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 6판 + 광고 2판(한 판 약 2~3분 → 하루 20~30분 숙제)
+const DUN=deepFreeze({waves:10,free:6,ad:2,
+  list:[{k:'gold',n:'월요병 던전',d:1,ic:'gold',t:'골드를 잔뜩'},{k:'gear',n:'화요 회의실',d:2,ic:'chest',t:'장비 상자'},{k:'key',n:'수요 야근',d:3,ic:'key',t:'유물 열쇠'},{k:'xp',n:'목요 회식',d:4,ic:'cup',t:'경험치 듬뿍'},{k:'gem',n:'불금 던전',d:5,ic:'gem',t:'보석'}]});
+// 업적: [목표들], 단계마다 보석, title=마지막 단계에서 받는 칭호(있으면)
+const ACH=deepFreeze([
+  {id:'kill',n:'몬스터 처치',goal:[100,1000,10000,100000],gem:[10,30,80,200],title:['', '', '야근 전사','사무실 해결사']},
+  {id:'run',n:'전투 출근',goal:[10,100,500,2000],gem:[10,30,80,200],title:['','개근상','프로 출근러','출근의 신']},
+  {id:'win',n:'전투 승리',goal:[10,100,500],gem:[10,40,120],title:['','','상승 기류']},
+  {id:'stage',n:'층 정복',goal:[5,10,30,60],gem:[20,50,120,300],title:['','10층 정복','고층 직원','꼭대기 층']},
+  {id:'job',n:'승진',goal:[3,7,10,16],gem:[30,80,150,500],title:['','중간관리자','별을 단 사람','회장님']},
+  {id:'merge',n:'장비 합성',goal:[10,100,500],gem:[10,40,120],title:['','','합성 장인']},
+  {id:'up',n:'강화·단련',goal:[50,500,3000],gem:[10,40,120],title:['','','자기계발왕']},
+  {id:'pvp',n:'PvP 도전',goal:[10,100,500],gem:[10,40,120],title:['','','사내 결투왕']},
+  {id:'boss',n:'보스전 도전',goal:[5,30,100],gem:[10,40,120],title:['','','보스 사냥꾼']},
+  {id:'dun',n:'요일 던전',goal:[10,50,200],gem:[10,40,120],title:['','요일 던전 단골','던전 마스터']},
+  {id:'att',n:'출석',goal:[7,28,100],gem:[20,60,200],title:['','한 달 개근','성실의 아이콘']},
+  {id:'col',n:'도감 등록',goal:[10,30,65],gem:[20,60,200],title:['','','도감 마스터']},
+]);
+// 펫: 하늘을 날며 따라다닌다. 슬롯 1개(12층 해금) → 2개(25층). 레벨은 내 레벨까지, 골드로 강화
+// 편의 펫(부엉이·드론)은 능력이 약하고, 전투 펫은 강하다 → '방치 편의 vs 전투력'을 고르게 한다
+// 최대 Lv100 기준: 비행기 팀 피해 +33% · 고양이 치명 +25%(피해 약 +15%) > 부엉이 공격 +12% · 드론 체력 +12% (편의 대가)
+const PET=deepFreeze({slot2:25,unlock:12,costUp:1.2,max:100,
+  list:[
+    {id:'owl',n:'알림 부엉이',k:'편의',t:'연격 스킬을 대신 눌러 줘요',gem:300,gold:3000,st:'atk',v:.02,up:.001,c:'#c98a4a'},
+    {id:'drone',n:'비서 드론',k:'편의',t:'선택지를 대신 고르고 자동으로 다시 출근해요',gem:300,gold:3000,st:'hp',v:.02,up:.001,c:'#8fa3b8'},
+    {id:'plane',n:'종이비행기',k:'공격',t:'우리 팀 피해의 일부만큼 종이비행기를 날려요',gem:600,gold:8000,st:'plane',v:.08,up:.0025,c:'#59c8ff'},
+    {id:'pig',n:'돼지 저금통',k:'재화',t:'전투 골드가 늘어나요',gem:600,gold:8000,st:'gold',v:.1,up:.006,c:'#ff9db5'},
+    {id:'fairy',n:'커피 요정',k:'회복',t:'주기적으로 체력을 회복해요',gem:800,gold:12000,st:'heal',v:.01,up:.0003,c:'#b5794a'},
+    {id:'cat',n:'행운 고양이',k:'치명',t:'치명타 확률이 올라요',gem:800,gold:12000,st:'crit',v:.05,up:.002,c:'#ffd84a'},
+  ]});
+// 기능 해금: 층(최고 도달 층) 기준. 홈 화면 버튼은 해금 전엔 자물쇠로 보인다
+const UNLOCK=deepFreeze({
+  mission:{st:2,n:'미션'},spin:{st:2,n:'룰렛'},rank:{st:3,n:'랭킹'},col:{st:3,n:'도감'},ach:{st:4,n:'업적'},
+  boss:{st:5,n:'보스전'},relic:{st:5,n:'유물'},dun:{st:6,n:'요일 던전'},friend:{st:6,n:'친구'},pvp:{st:8,n:'PvP'},
+  guild:{st:10,n:'길드전'},pet:{st:12,n:'펫'},coll:{st:15,n:'컬렉션'},market:{st:20,n:'거래소'},
+});
+// 컬렉션: 골드로 산다. 단계마다 살 수 있는 층(at)과 가격(그 층 전투 약 40판어치 골드)이 있다
+// 한 개마다 능력 보너스, 한 종류 5개를 다 모으면 세트 보너스, 20개 전부 모으면 '성공한 직장인' 보너스
+const COLL=deepFreeze({at:[3,10,20,35,55],runs:40,set:.1,all:.1,col:['#9aa6bb','#59c8ff','#c9a8ff','#ffcf5a','#ff5a7d'],
+  list:[
+    {id:'watch',n:'시계',st:'atk',v:.03,t:'공격',items:['전자시계','메탈 시계','다이버 시계','명품 시계','투르비용']},
+    {id:'suit',n:'옷',st:'hp',v:.04,t:'체력',items:['기성 정장','브랜드 정장','맞춤 정장','명품 코트','오트쿠튀르']},
+    {id:'car',n:'자동차',st:'gold',v:.04,t:'골드',items:['경차','중형 세단','수입 세단','스포츠카','슈퍼카']},
+    {id:'house',n:'집',st:'xp',v:.05,t:'경험치·방치 보상',items:['원룸','오피스텔','아파트','펜트하우스','대저택']},
+  ]});
+// 거래소: 영웅·전설·신화 장비를 보석으로 사고판다(골드는 층마다 단위가 너무 달라서 보석으로 통일)
+// 최소가 = 상자로 같은 장비를 만들 때 드는 보석의 약 1/10 (전투 드롭으로도 얻으니 낮게), 최대가 = 최소가의 20배(현금 거래 악용 방지)
+const MKT=deepFreeze({grades:[3,4,5],floor:{3:30,4:100,5:300},maxMul:20,tax:.1,step:.05,maxList:5,hours:[1,6,24],buyHours:24,unlock:20});
+
+const ADMIN='kdjoon6280@gmail.com';
+firebase.initializeApp({apiKey:'AIzaSyB2jFFnNYxQFuROLSyqTvT33edYiunj3Rg',authDomain:'djgs-202612.firebaseapp.com',projectId:'djgs-202612',storageBucket:'djgs-202612.firebasestorage.app',messagingSenderId:'262178705539',appId:'1:262178705539:web:9df5ac9cc89d0e82d70bb6'});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const U=['','만','억','조','경','해','자','양'];
+const fmt=n=>{n=+n||0;if(n<1e4)return Math.floor(n).toLocaleString();let i=0;while(n>=1e4&&i<U.length-1){n/=1e4;i++}return(n<100?n.toFixed(1):Math.floor(n))+U[i]};
+const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<120?'방금':s<3600?`${s/60|0}분 전`:s<86400?`${s/3600|0}시간 전`:`${s/86400|0}일 전`};
+const job=lv=>{let n=JOBS[0][1];for(const[l,j]of JOBS)if(lv>=l)n=j;return n};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+const S={users:[],q:'',sort:'at',kind:'all',cur:null,tab:'info'};
+// ── 로그인 ──
+async function login(){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const r=await auth.signInWithPopup(p);onUser(r.user)}catch(e){if(!/popup-closed|cancelled/.test(e.code||''))toast('로그인 실패: '+(e.code||e))}}
+$('#login').onclick=login;$('#out').onclick=()=>auth.signOut().then(()=>location.reload());
+auth.onAuthStateChanged(u=>onUser(u));
+function onUser(u){if(!u||u.isAnonymous||onUser.uid===u.uid)return;onUser.uid=u.uid;$('#me').textContent=u.email;$('#out').style.display='';
+  if(u.email!==ADMIN){$('#app').innerHTML=`<div class="mid"><p class="er">운영자 계정이 아니에요 (${esc(u.email)})</p><button id="o2">다른 계정으로</button></div>`;$('#o2').onclick=()=>{onUser.uid=null;auth.signOut().then(login)};return}load()}
+// ── 유저 목록 ──
+function parse(doc){const x=doc.data();let d={};try{d=JSON.parse(x.j)}catch{}return{uid:doc.id,kind:x.g===1?'google':x.g===0?'guest':'?',em:x.em||'',at:x.at||d.at||0,name:d.name||x.name||'-',lv:d.plv||x.lv||1,stage:(d.max??0)+1,gold:d.gold||0,gem:d.gem||0,key:d.key||0,d}}
+async function load(){$('#app').innerHTML='<p class="mid">불러오는 중…</p>';try{const s=await db.collection('saves').get();S.users=s.docs.map(parse);list()}
+  catch(e){$('#app').innerHTML=`<div class="mid"><p class="er">불러오지 못했어요: ${esc(e.code||e)}</p><p class="hint">서버 규칙이 아직 게시되지 않았을 수 있어요</p><button onclick="load()">다시</button></div>`}}
+function list(){const now=Date.now(),us=S.users,day=us.filter(u=>now-u.at<864e5).length,wk=us.filter(u=>now-u.at<7*864e5).length;
+  let l=us.filter(u=>(S.kind==='all'||u.kind===S.kind)&&(!S.q||(u.name+' '+u.uid+' '+u.em).toLowerCase().includes(S.q.toLowerCase())));
+  l.sort((a,b)=>S.sort==='at'?b.at-a.at:S.sort==='lv'?b.lv-a.lv:S.sort==='stage'?b.stage-a.stage:b.gem-a.gem);
+  $('#app').innerHTML=`<div class="stats"><div><small>전체</small><b>${us.length}</b></div><div><small>구글</small><b>${us.filter(u=>u.kind==='google').length}</b></div><div><small>게스트</small><b>${us.filter(u=>u.kind==='guest').length}</b></div><div><small>오늘 접속</small><b>${day}</b></div><div><small>7일 접속</small><b>${wk}</b></div></div>
+  <div class="bar"><input id="sq" placeholder="이름 · 이메일 · ID 검색" value="${esc(S.q)}"><select id="sk"><option value="all">전체</option><option value="google">구글</option><option value="guest">게스트</option><option value="?">알 수 없음</option></select>
+  <select id="ss"><option value="at">최근 접속순</option><option value="lv">레벨순</option><option value="stage">층순</option><option value="gem">보석순</option></select></div>
+  <div class="bar"><button class="p" id="allg">🎁 전체 선물</button><button id="logb">작업 기록</button><button id="rl">새로고침</button></div>
+  <div id="ul">${l.map(u=>`<div class="u" data-u="${u.uid}"><div class="n"><b>${esc(u.name)}</b>${badge(u.kind)}<small>${u.em?esc(u.em)+' · ':''}${u.uid.slice(0,10)}…</small></div>
+    <div class="m">Lv ${u.lv} · ${job(u.lv)} · ${u.stage}층<br>💰${fmt(u.gold)} 💎${fmt(u.gem)} 🔑${fmt(u.key)}<br><span class="${now-u.at<6e5?'on':''}">${now-u.at<6e5?'● 접속 중':ago(u.at)}</span></div></div>`).join('')||'<p class="hint">없어요</p>'}</div>
+  <p class="hint">'알 수 없음'은 이번 업데이트 전에 마지막으로 접속한 유저예요. 다시 접속하면 구글/게스트로 표시돼요.</p>`;
+  $('#sk').value=S.kind;$('#ss').value=S.sort;$('#sq').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;list();const i=$('#sq');i.focus();i.setSelectionRange(p,p)};
+  $('#sk').onchange=e=>{S.kind=e.target.value;list()};$('#ss').onchange=e=>{S.sort=e.target.value;list()};$('#rl').onclick=load;$('#allg').onclick=()=>giftForm(null);$('#logb').onclick=showLog;
+  document.querySelectorAll('.u').forEach(e=>e.onclick=()=>openU(e.dataset.u))}
+const badge=k=>k==='google'?'<span class="bd gg">구글</span>':k==='guest'?'<span class="bd gu">게스트</span>':'<span class="bd un">?</span>';
+// ── 유저 상세 ──
+async function openU(uid){S.cur=S.users.find(u=>u.uid===uid);S.tab='info';await refreshQ();detail()}
+async function refreshQ(){const u=S.cur;try{const s=await db.collection('adm/'+u.uid+'/q').get();u.pq=s.docs.map(x=>({...x.data(),id:x.id}))}catch{u.pq=[]}}
+function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
+  const tabs=[['info','정보'],['gift','선물'],['edit','재화·진행 수정'],['gear','장비·유물·펫'],['raw','원본']];
+  pn.innerHTML=`<header><button class="s" id="bk">← 목록</button><h1>${esc(u.name)} ${badge(u.kind)}</h1><button class="s" id="rf">새로고침</button></header><main>
+  <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>${pend()}<div id="tb">${({info,gift:()=>giftHtml(),edit:editHtml,gear:gearHtml,raw})[S.tab]()}</div></main>`;
+  $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
+  pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
+  if(S.tab==='gift')bindGift(u);if(S.tab==='edit')$('#sv').onclick=()=>saveEdit('edit');if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
+function pend(){const q=S.cur.pq||[];if(!q.length)return'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3><p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급)</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
+async function cancelQ(id){if(!confirm('이 작업을 취소할까요?'))return;await db.doc('adm/'+S.cur.uid+'/q/'+id).delete();await refreshQ();detail();toast('취소했어요')}
+function info(){const u=S.cur,d=u.d,kv=(k,v)=>`<div><small>${k}</small>${v}</div>`;const pets=Object.entries(d.pet?.own||{});const rel=Object.entries(d.rel||{});
+  const gr=i=>{const a=d.inv?.[i]||[];for(let g=a.length-1;g>=0;g--)if(a[g])return g;return-1};
+  return`<div class="card"><h3>계정</h3><div class="kv">${kv('종류',u.kind==='google'?'구글':u.kind==='guest'?'게스트(익명)':'알 수 없음')}${kv('이메일',esc(u.em)||'-')}${kv('ID',`<span style="font-size:11px;word-break:break-all">${u.uid}</span>`)}${kv('최근 접속',u.at?new Date(u.at).toLocaleString('ko-KR')+' ('+ago(u.at)+')':'-')}</div></div>
+  <div class="card"><h3>진행</h3><div class="kv">${kv('레벨',`Lv ${d.plv||1} · ${job(d.plv||1)}`)}${kv('최고 층',`${(d.max??0)+1}층`)}${kv('경험치',fmt(d.xp))}${kv('단련',d.train||0)}${kv('쿨타임',`Lv ${d.cdl||0}`)}${kv('직원',CLASSES[d.char]?.n||'-')}${kv('보유 직원',(d.chars||[]).length+'명')}${kv('광고 제거',d.noAds?'구매':'-')}</div></div>
+  <div class="card"><h3>재화</h3><div class="kv">${kv('골드',fmt(d.gold))}${kv('보석',fmt(d.gem))}${kv('유물 열쇠',fmt(d.key))}${kv('구매한 상품',(d.bought||[]).join(', ')||'-')}</div></div>
+  <div class="card"><h3>장착 장비</h3><div class="kv">${CFG.slots.map((s,i)=>{const g=gr(i);return kv(i?s.n:WEAPON[Math.max(0,d.char||0)]?.n||s.n,g<0?'-':`<span style="color:${CFG.grades[g].c}">${CFG.grades[g].n}</span> · Lv${d.lv?.[i]||1}`)}).join('')}</div></div>
+  <div class="card"><h3>유물 ${rel.length}개 · 펫 ${pets.length}마리</h3><div class="kv">${rel.map(([id,q])=>kv(RELICS.find(r=>r.id===id)?.n||id,'Lv '+q.l)).join('')}${pets.map(([id,l])=>kv('🐾 '+(PET.list.find(p=>p.id===id)?.n||id),'Lv '+l+((d.pet.eq||[]).includes(id)?' · 데려감':''))).join('')}</div></div>`}
+function raw(){return`<div class="card"><h3>저장 데이터 원본</h3><pre>${esc(JSON.stringify(S.cur.d,null,1))}</pre></div>`}
+// ── 선물 ──
+function giftHtml(all){return`<div class="card"><h3>🎁 ${all?'전체 유저에게 선물':'선물 보내기'}</h3><div class="f">
+  <label>골드<input id="g_gold" inputmode="numeric" placeholder="0"></label><label>보석<input id="g_gem" inputmode="numeric" placeholder="0"></label><label>유물 열쇠<input id="g_key" inputmode="numeric" placeholder="0"></label></div>
+  <p class="hint">골드는 층마다 단위가 달라요. 예: 1억 = 100000000, 1e12 처럼 써도 돼요</p>
+  <div class="f"><label>장비 부위<select id="g_slot"><option value="">없음</option>${CFG.slots.map((s,i)=>`<option value="${i}">${i?s.n:'무기'}</option>`).join('')}</select></label>
+  <label>등급<select id="g_gr">${CFG.grades.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('')}</select></label><label>개수<input id="g_gn" inputmode="numeric" value="1"></label>
+  <label>펫<select id="g_pet"><option value="">없음</option>${PET.list.map(p=>`<option value="${p.id}">${p.n}</option>`).join('')}</select></label></div>
+  <label class="f" style="display:block;margin-top:8px">메시지 (유저에게 보여요)<input id="g_msg" maxlength="60" placeholder="예: 테스트 참여 감사 선물이에요"></label>
+  <div class="row" style="margin-top:10px"><button class="p" id="gsend">${all?`전체 ${S.users.length}명에게 보내기`:'보내기'}</button>${all?'<button id="gx">닫기</button>':''}</div></div>`}
+function readGift(){const n=id=>{const v=Number(String($(id).value).replace(/,/g,'').trim()||0);return isFinite(v)&&v>0?v:0},it=[];
+  for(const t of['gold','gem','key']){const v=n('#g_'+t);if(v)it.push({t,n:t==='gold'?v:Math.floor(v)})}
+  if($('#g_slot').value!==''){const c=Math.floor(n('#g_gn'));if(c)it.push({t:'gear',i:+$('#g_slot').value,g:+$('#g_gr').value,n:c})}
+  if($('#g_pet').value)it.push({t:'pet',id:$('#g_pet').value});return it}
+const desc=it=>it.map(x=>x.t==='gold'?'골드 '+fmt(x.n):x.t==='gem'?'보석 '+fmt(x.n):x.t==='key'?'열쇠 '+fmt(x.n):x.t==='gear'?`${CFG.grades[x.g].n} ${x.i?CFG.slots[x.i].n:'무기'} ×${x.n}`:'펫 '+(PET.list.find(p=>p.id===x.id)?.n)).join(', ');
+function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.length)return toast('보낼 것을 입력해 주세요');const msg=$('#g_msg').value.trim();
+  if(!confirm(`${u?esc(u.name)+'님':'전체 '+S.users.length+'명'}에게 보낼까요?\n${desc(it)}`))return;$('#gsend').disabled=true;
+  const us=u?[u]:S.users,doc={k:'gift',items:it,msg,at:Date.now(),by:auth.currentUser.email};let ok=0;
+  for(let i=0;i<us.length;i+=400){const b=db.batch();us.slice(i,i+400).forEach(x=>b.set(db.collection('adm/'+x.uid+'/q').doc(),doc));await b.commit();ok+=Math.min(400,us.length-i)}
+  await log(u?u:null,'선물',desc(it)+(msg?' · '+msg:''));toast(`${ok}명에게 보냈어요`);if(u){await refreshQ();detail()}else $('#md').classList.remove('show')}}
+function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
+// ── 수정 ──
+const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
+function editHtml(){const d=S.cur.d;return`<div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
+  <label>광고 제거<select data-e="noAds"><option value="0" ${d.noAds?'':'selected'}>없음</option><option value="1" ${d.noAds?'selected':''}>구매함</option></select></label></div>
+  <p class="hint">바꾼 칸만 반영돼요. 유저가 다음에 접속할 때 적용되고, 그 사이 유저가 번 재화는 덮어써져요 (재화를 더 주려면 '선물'이 안전해요)</p>
+  <label class="f" style="display:block">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv">수정 보내기</button></div></div>`}
+function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 개수 · 강화 레벨</h3><div style="overflow-x:auto"><table><tr><th></th>${CFG.grades.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>강화Lv</th></tr>
+  ${CFG.slots.map((s,i)=>`<tr><th>${i?s.n:'무기'}</th>${CFG.grades.map((_,g)=>`<td><input data-inv="${i}-${g}" inputmode="numeric" value="${d.inv?.[i]?.[g]||0}"></td>`).join('')}<td><input data-lv="${i}" inputmode="numeric" value="${d.lv?.[i]||1}"></td></tr>`).join('')}</table></div>
+  <p class="hint">무기·장비는 가장 높은 등급이 장착돼요. 일반~영웅은 3개 모으면 합성돼요</p></div>
+  <div class="card"><h3>🔮 유물 레벨 (0 = 없음, 최대 ${RELIC.max})</h3><div class="f">${RELICS.map(r=>`<label>${r.n}<input data-rel="${r.id}" inputmode="numeric" value="${d.rel?.[r.id]?.l||0}"></label>`).join('')}</div></div>
+  <div class="card"><h3>🐾 펫 레벨 (0 = 없음, 최대 ${PET.max})</h3><div class="f">${PET.list.map(p=>`<label>${p.n} <small>${p.k}</small><input data-pet="${p.id}" inputmode="numeric" value="${d.pet?.own?.[p.id]||0}"></label>`).join('')}</div>
+  <label class="f" style="display:block;margin-top:8px">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv2">수정 보내기</button></div></div>`}
+async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:auth.currentUser.email,msg:$('#e_msg')?.value.trim()||''},ch=[];const num=v=>Number(String(v).replace(/,/g,'').trim());
+  if(kind==='edit'){x.set={};document.querySelectorAll('[data-e]').forEach(e=>{const k=e.dataset.e;let v=e.value;if(k==='name'){if(v!==d.name){x.set.name=v;ch.push('이름→'+v)}return}
+    if(k==='noAds'){if(!!+v!==!!d.noAds){x.set.noAds=!!+v;ch.push('광고제거→'+(+v?'구매':'없음'))}return}v=num(v);if(!isFinite(v)||v<0)return;if(v!==(d[k]??0)){x.set[k]=v;ch.push(`${F.find(f=>f[0]===k)[1]} ${fmt(d[k])}→${fmt(v)}`)}})}
+  else{const inv=[],lv=[];
+    document.querySelectorAll('[data-inv]').forEach(e=>{const[i,g]=e.dataset.inv.split('-').map(Number),v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.inv?.[i]?.[g]||0))inv.push([i,g,v])});
+    document.querySelectorAll('[data-lv]').forEach(e=>{const i=+e.dataset.lv,v=Math.floor(num(e.value));if(isFinite(v)&&v>=1&&v!==(d.lv?.[i]||1))lv.push([i,v])});
+    if(inv.length){x.invSet=inv;ch.push(...inv.map(([i,g,v])=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(([i,v])=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
+    x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
+    x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
+  if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;
+  await db.collection('adm/'+u.uid+'/q').add(x);await log(u,'수정',ch.join(', ')+(x.msg?' · '+x.msg:''));await refreshQ();detail();toast('보냈어요. 유저가 접속하면 반영돼요')}
+// ── 작업 기록 ──
+async function log(u,k,t){try{await db.collection('admlog').add({at:Date.now(),k,t,uid:u?.uid||'ALL',name:u?.name||'전체',by:auth.currentUser.email})}catch{}}
+async function showLog(){const m=$('#md');m.innerHTML='<div class="card"><p>불러오는 중…</p></div>';m.classList.add('show');let l=[];try{l=(await db.collection('admlog').orderBy('at','desc').limit(80).get()).docs.map(x=>x.data())}catch{}
+  m.innerHTML=`<div class="card"><h3>📜 작업 기록 (최근 80개)</h3>${l.map(x=>`<div class="q"><span><b>${esc(x.name)}</b> · ${esc(x.k)} · ${esc(x.t)}</span><small>${new Date(x.at).toLocaleString('ko-KR')}</small></div>`).join('')||'<p class="hint">아직 없어요</p>'}<div class="row" style="margin-top:10px"><button id="lx">닫기</button></div></div>`;$('#lx').onclick=()=>m.classList.remove('show')}
+</script></body></html>

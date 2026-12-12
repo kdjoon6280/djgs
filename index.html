@@ -299,6 +299,7 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .mkr .btn.sm{min-height:36px;min-width:72px;padding:0 10px;font-size:15px;flex:none}.mkp .btn.sm{min-height:36px;min-width:60px;font-size:14px}
 .setx{display:flex;justify-content:space-between;width:100%;margin-top:6px}.setx .lnk{font-size:13px;opacity:.75}.setx .delk{color:#ff8a8a}
 .dell{text-align:left;font-size:14px;margin:4px 0 6px 18px;line-height:1.5}.delm .warn{color:#ff8a8a;font-size:14px}.delc{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}.delc p{font-size:13px}
+.admi{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0}.admi span{display:flex;align-items:center;gap:6px;justify-content:center;background:#2f2845;border-radius:12px;padding:8px;font-size:17px;font-weight:700}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
@@ -1889,7 +1890,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213b</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213c</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -1954,7 +1955,7 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
   push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
-      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
+      this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
     if(now)go();else this.timer=setTimeout(go,15000)},
   // 로그인 직후: 이 기기 기록과 서버 기록 중 최근 것을 쓴다
   async sync(key){let cloud=null;try{cloud=await this.pull()}catch{}const local=Save.peek(key);
@@ -2758,5 +2759,45 @@ Object.assign(App.act,{
 // 설정 창 맨 아래에 '개인정보처리방침 · 계정 삭제'
 {const S=App.act.set;App.act.set=function(...a){const r=S.apply(this,a);$('#dyn .setm')?.insertAdjacentHTML('beforeend',`<div class="setx"><button class="lnk" data-a="privacy">개인정보처리방침</button><button class="lnk delk" data-a="delacc">계정 삭제</button></div>`);return r}}
 
-window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null};
+// ───────── 6j. 운영자 선물·기록 수정 받기 ─────────
+// 운영자 페이지(admin.html)가 adm/<uid>/q/<id> 에 작업을 넣으면, 게임이 받아서 반영하고 지운다.
+//  · gift: 선물 창을 띄우고 '받기'를 누르면 지급 (골드·보석·열쇠·장비·펫)
+//  · edit: 운영자가 고친 값을 그대로 반영 (재화·레벨·층·장비·유물·펫)
+// 저장 기록은 폰이 15초마다 서버에 덮어쓰므로, 운영자가 서버 저장을 직접 고치지 않고 이 방식으로 '폰에서' 바꾼다.
+const Adm={uid:null,off:null,q:[],busy:false,
+  start(){const u=Net.user,db=Net.db;if(!u||!db||!Save.d||!(Gate.slot==='g'||Gate.slot==='guest'))return;if(this.uid===u.uid)return;
+    this.off?.();this.uid=u.uid;this.off=db.collection('adm/'+u.uid+'/q').onSnapshot(s=>{this.q=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(a.at||0)-(b.at||0));this.next()},()=>{})},
+  done(){return Save.d.admDone??=[]},
+  ref(id){return Net.db.doc('adm/'+this.uid+'/q/'+id)},
+  next(){if(this.busy||!Save.d)return;const x=this.q.find(o=>!this.shown?.has(o.id));if(!x)return;
+    if(this.done().includes(x.id)){this.ref(x.id).delete().catch(()=>{});return}
+    if(App.mode==='battle'||$('#dyn .modal')){clearTimeout(this.t);this.t=setTimeout(()=>this.next(),3000);return}// 전투·다른 창이 끝나면
+    (this.shown??=new Set).add(x.id);x.k==='edit'?this.edit(x):this.giftBox(x)},
+  // ── 선물 ──
+  label(it){const n=v=>fmt(v);return it.t==='gold'?`${ic('gold')}${n(it.n)}`:it.t==='gem'?`${ic('gem')}${n(it.n)}`:it.t==='key'?`${ic('key')}${n(it.n)}`:
+    it.t==='gear'?`${ic(slotIc(it.i))}<span style="color:${CFG.grades[it.g]?.c}">${CFG.grades[it.g]?.n} ${CFG.slots[it.i]?.n}</span> ×${it.n}`:it.t==='pet'?`${ic('pet_'+it.id)}${PET.list.find(p=>p.id===it.id)?.n||'펫'}`:''},
+  giftBox(x){this.busy=true;this.gifting=x.id;$('#dyn').innerHTML=`<div class="modal dark"><div class="res admg">${ic('mail','hero')}<h2>운영자 선물</h2>${x.msg?`<p>${esc(x.msg)}</p>`:''}
+    <div class="admi">${(x.items||[]).map(it=>`<span>${this.label(it)}</span>`).join('')}</div><button class="btn wide" data-a="admget:${x.id}">받기</button></div></div>`},
+  give(it){const d=Save.d,n=Math.max(0,+it.n||0);
+    if(it.t==='gold')d.gold+=n;else if(it.t==='gem')d.gem+=n;else if(it.t==='key')d.key+=n;
+    else if(it.t==='gear'&&CFG.slots[it.i]&&CFG.grades[it.g])d.inv[it.i][it.g]=(d.inv[it.i][it.g]||0)+n;
+    else if(it.t==='pet'&&typeof Pet!=='undefined'&&Pet.def(it.id)){const p=Pet.d();if(!p.own[it.id]){p.own[it.id]=1;const k=p.eq.slice(0,Pet.slots()).indexOf(null);if(k>=0)p.eq[k]=it.id}}},
+  // ── 기록 수정 ──
+  edit(x){const d=Save.d,num=(v,mx=1e300)=>Math.max(0,Math.min(mx,+v||0));
+    for(const[k,v]of Object.entries(x.set||{}))if(['gold','gem','key','plv','xp','max','chap','train','cdl'].includes(k))d[k]=['plv','max','chap','train','cdl'].includes(k)?Math.floor(num(v)):num(v);
+    if('noAds'in(x.set||{}))d.noAds=!!x.set.noAds;
+    if(x.set?.name!=null)d.name=String(x.set.name).slice(0,8)||d.name;
+    // 바뀐 칸만 온다: [부위, 등급, 개수] / [부위, 강화Lv]
+    (x.invSet||[]).forEach(([i,g,v])=>{if(d.inv[i]&&g>=0&&g<CFG.grades.length)d.inv[i][g]=Math.floor(num(v,99999))});
+    (x.lvSet||[]).forEach(([i,v])=>{if(i>=0&&i<d.lv.length)d.lv[i]=Math.max(1,Math.floor(num(v,99999)))});
+    if(x.rel)for(const[id,l]of Object.entries(x.rel))if(RELICS.some(r=>r.id===id)){const L=Math.floor(num(l,RELIC.max));if(L<=0)delete d.rel[id];else d.rel[id]={l:L,c:d.rel[id]?.c||0}}
+    if(x.pet&&typeof Pet!=='undefined'){const p=Pet.d();for(const[id,l]of Object.entries(x.pet))if(Pet.def(id)){const L=Math.floor(num(l,PET.max));if(L<=0){delete p.own[id];p.eq=p.eq.map(e=>e===id?null:e)}else p.own[id]=L}}
+    if(d.chap>d.max)d.chap=d.max;if(typeof Job!=='undefined')d.job=Job.of(d.plv);
+    this.finish(x);$('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('mail')} 운영자가 기록을 고쳤어요${x.msg?': '+esc(x.msg).slice(0,30):''}</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),2600)},
+  finish(x){this.done().push(x.id);this.done().splice(0,Math.max(0,this.done().length-100));Save.put();Net.push(true);this.ref(x.id).delete().catch(()=>{});App.draw?.();this.busy=false;setTimeout(()=>this.next(),400)},
+};
+App.act.admget=function(id){const x=Adm.q.find(o=>o.id===id);if(!x)return;(x.items||[]).forEach(it=>Adm.give(it));Snd.play('win');$('#dyn').innerHTML='';Adm.finish(x)};
+setInterval(()=>{if(!document.hidden&&Net.on())Adm.start();if(Adm.busy&&Adm.gifting&&!$('#dyn .admg')){Adm.busy=false;Adm.shown?.delete(Adm.gifting);Adm.gifting=null}if(Adm.q.length&&!Adm.busy)Adm.next()},4000);
+
+window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null,Adm:typeof Adm!=="undefined"?Adm:null};
 }</script></body></html>

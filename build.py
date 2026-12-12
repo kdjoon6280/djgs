@@ -21,9 +21,11 @@ open(r+'/index.html','w',encoding='utf8').write(f'''<!DOCTYPE html>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{{
 {js}
-window.__g={{App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null}};
+window.__g={{App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null,Adm:typeof Adm!=="undefined"?Adm:null}};
 }}</script></body></html>''')
 # 자동 검사
 import importlib.util as _u
 _s=_u.spec_from_file_location('lint',r+'/lint.py');_m=_u.module_from_spec(_s);_s.loader.exec_module(_m)
 _w=_m.run();print('\n'.join('⚠ '+x for x in _w) or '✓ 검사 통과')
+# 운영자 페이지: 게임 설정값(1_config.js)을 넣어 admin.html 생성
+open(r+'/admin.html','w',encoding='utf8').write(R(r+'/admin/admin.src.html').replace('/*CONFIG*/',R(r+'/src/1_config.js')))

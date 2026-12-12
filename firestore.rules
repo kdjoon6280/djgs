@@ -7,7 +7,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me(uid) { return signed() && request.auth.uid == uid; }
-    function admin() { return signed() && request.auth.token.email == "kdjoon6280@gmail.com"; }
+    function admin() { return signed() && request.auth.token.email == "kdjoon6280@gmail.com" && request.auth.token.email_verified == true; }
     function num(v, mx) { return v is number && v >= 0 && v <= mx; }
     function rk(r, st) { return r == null || (r.w is string && r.w.size() <= 12 && num(r.s, st * 10 + 10) && num(r.p, 200000) && num(r.pn, 10000) && r.b is number); }
     function player(d) {
@@ -66,6 +66,10 @@ service cloud.firestore {
       allow delete: if signed() && ((resource.data.s == request.auth.uid && resource.data.b == null)
         || (resource.data.cs == true && resource.data.cw == true && (resource.data.s == request.auth.uid || resource.data.b == request.auth.uid)));
     }
-    match /saves/{uid}   { allow read, delete: if me(uid); allow create, update: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
+    // 운영자 작업함: 운영자만 넣고, 본인(게임)이 받아서 반영한 뒤 지운다
+    match /adm/{uid}/q/{id} { allow read, delete: if me(uid) || admin(); allow create: if admin(); }
+    // 운영자 작업 기록: 운영자만
+    match /admlog/{id} { allow read, write: if admin(); }
+    match /saves/{uid}   { allow read: if me(uid) || admin(); allow delete: if me(uid); allow create, update: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
   }
 }

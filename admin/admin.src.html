@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>운영자 · 대기업총무팀</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211b2e;color:#ece8f5;font:15px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+header{position:sticky;top:0;z-index:5;background:#2a2238;border-bottom:1px solid #3d3352;padding:10px 14px;display:flex;gap:8px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1}main{max-width:900px;margin:0 auto;padding:12px}
+button,select,input{font:inherit;color:inherit}button{border:0;border-radius:10px;padding:8px 12px;background:#4a4062;font-weight:700;cursor:pointer}button:disabled{opacity:.45}
+.p{background:#ffcf4a;color:#2a2238}.r{background:#e5484d;color:#fff}.g{background:#3fbf7f;color:#10301f}.s{padding:5px 9px;font-size:13px}
+input,select{background:#1a1525;border:1px solid #4a4062;border-radius:8px;padding:7px 9px;width:100%}input[type=checkbox]{width:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}.stats div{background:#2f2845;border-radius:12px;padding:8px 10px}.stats b{display:block;font-size:20px}.stats small{opacity:.7}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.bar input{flex:2;min-width:160px}.bar select{flex:1;min-width:110px;width:auto}
+.u{display:flex;gap:10px;align-items:center;background:#2f2845;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer}.u:hover{background:#382f50}
+.u .n{flex:1;min-width:0}.u .n b{font-size:15px}.u small{opacity:.75;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u .m{text-align:right;font-size:13px;white-space:nowrap}
+.bd{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700;vertical-align:middle}.bd.gg{background:#fff;color:#333}.bd.gu{background:#59c8ff;color:#123}.bd.un{background:#666}.on{color:#7ff5d6}
+.panel{position:fixed;inset:0;background:#211b2e;z-index:10;overflow:auto;display:none}.panel.show{display:block}.panel header{position:sticky}
+.card{background:#2f2845;border-radius:14px;padding:12px;margin-bottom:10px}.card h3{margin:0 0 8px;font-size:15px;color:#ffe27a}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.kv div{background:#241e36;border-radius:8px;padding:6px 8px}.kv small{opacity:.65;display:block;font-size:12px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.f label{font-size:12px;opacity:.85}.f label input,.f label select{margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px;text-align:center}th{font-weight:600;opacity:.85}td input{padding:4px;text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{background:#ffcf4a;color:#2a2238}
+.q{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#241e36;border-radius:8px;padding:6px 8px;margin-top:6px;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto;background:#1a1525;padding:8px;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#ffcf4a;color:#2a2238;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;display:none}
+.mid{max-width:420px;margin:80px auto;text-align:center}.er{color:#ff8a8a}.hint{font-size:12px;opacity:.7}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+</style></head><body>
+<header><h1>🏢 대기업총무팀 운영자</h1><span id="me" class="hint"></span><button class="s" id="out" style="display:none">로그아웃</button></header>
+<main id="app"><div class="mid"><p>운영자 구글 계정으로 로그인해 주세요</p><button class="p" id="login">구글 로그인</button><p class="hint">이 페이지는 운영자 계정만 쓸 수 있어요 (서버 규칙으로 막혀 있음)</p></div></main>
+<div class="panel" id="pn"></div><div class="modal" id="md"></div><div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/*CONFIG*/
+const ADMIN='kdjoon6280@gmail.com';
+firebase.initializeApp({apiKey:'AIzaSyB2jFFnNYxQFuROLSyqTvT33edYiunj3Rg',authDomain:'djgs-202612.firebaseapp.com',projectId:'djgs-202612',storageBucket:'djgs-202612.firebasestorage.app',messagingSenderId:'262178705539',appId:'1:262178705539:web:9df5ac9cc89d0e82d70bb6'});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const U=['','만','억','조','경','해','자','양'];
+const fmt=n=>{n=+n||0;if(n<1e4)return Math.floor(n).toLocaleString();let i=0;while(n>=1e4&&i<U.length-1){n/=1e4;i++}return(n<100?n.toFixed(1):Math.floor(n))+U[i]};
+const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<120?'방금':s<3600?`${s/60|0}분 전`:s<86400?`${s/3600|0}시간 전`:`${s/86400|0}일 전`};
+const job=lv=>{let n=JOBS[0][1];for(const[l,j]of JOBS)if(lv>=l)n=j;return n};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+const S={users:[],q:'',sort:'at',kind:'all',cur:null,tab:'info'};
+// ── 로그인 ──
+async function login(){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const r=await auth.signInWithPopup(p);onUser(r.user)}catch(e){if(!/popup-closed|cancelled/.test(e.code||''))toast('로그인 실패: '+(e.code||e))}}
+$('#login').onclick=login;$('#out').onclick=()=>auth.signOut().then(()=>location.reload());
+auth.onAuthStateChanged(u=>onUser(u));
+function onUser(u){if(!u||u.isAnonymous||onUser.uid===u.uid)return;onUser.uid=u.uid;$('#me').textContent=u.email;$('#out').style.display='';
+  if(u.email!==ADMIN){$('#app').innerHTML=`<div class="mid"><p class="er">운영자 계정이 아니에요 (${esc(u.email)})</p><button id="o2">다른 계정으로</button></div>`;$('#o2').onclick=()=>{onUser.uid=null;auth.signOut().then(login)};return}load()}
+// ── 유저 목록 ──
+function parse(doc){const x=doc.data();let d={};try{d=JSON.parse(x.j)}catch{}return{uid:doc.id,kind:x.g===1?'google':x.g===0?'guest':'?',em:x.em||'',at:x.at||d.at||0,name:d.name||x.name||'-',lv:d.plv||x.lv||1,stage:(d.max??0)+1,gold:d.gold||0,gem:d.gem||0,key:d.key||0,d}}
+async function load(){$('#app').innerHTML='<p class="mid">불러오는 중…</p>';try{const s=await db.collection('saves').get();S.users=s.docs.map(parse);list()}
+  catch(e){$('#app').innerHTML=`<div class="mid"><p class="er">불러오지 못했어요: ${esc(e.code||e)}</p><p class="hint">서버 규칙이 아직 게시되지 않았을 수 있어요</p><button onclick="load()">다시</button></div>`}}
+function list(){const now=Date.now(),us=S.users,day=us.filter(u=>now-u.at<864e5).length,wk=us.filter(u=>now-u.at<7*864e5).length;
+  let l=us.filter(u=>(S.kind==='all'||u.kind===S.kind)&&(!S.q||(u.name+' '+u.uid+' '+u.em).toLowerCase().includes(S.q.toLowerCase())));
+  l.sort((a,b)=>S.sort==='at'?b.at-a.at:S.sort==='lv'?b.lv-a.lv:S.sort==='stage'?b.stage-a.stage:b.gem-a.gem);
+  $('#app').innerHTML=`<div class="stats"><div><small>전체</small><b>${us.length}</b></div><div><small>구글</small><b>${us.filter(u=>u.kind==='google').length}</b></div><div><small>게스트</small><b>${us.filter(u=>u.kind==='guest').length}</b></div><div><small>오늘 접속</small><b>${day}</b></div><div><small>7일 접속</small><b>${wk}</b></div></div>
+  <div class="bar"><input id="sq" placeholder="이름 · 이메일 · ID 검색" value="${esc(S.q)}"><select id="sk"><option value="all">전체</option><option value="google">구글</option><option value="guest">게스트</option><option value="?">알 수 없음</option></select>
+  <select id="ss"><option value="at">최근 접속순</option><option value="lv">레벨순</option><option value="stage">층순</option><option value="gem">보석순</option></select></div>
+  <div class="bar"><button class="p" id="allg">🎁 전체 선물</button><button id="logb">작업 기록</button><button id="rl">새로고침</button></div>
+  <div id="ul">${l.map(u=>`<div class="u" data-u="${u.uid}"><div class="n"><b>${esc(u.name)}</b>${badge(u.kind)}<small>${u.em?esc(u.em)+' · ':''}${u.uid.slice(0,10)}…</small></div>
+    <div class="m">Lv ${u.lv} · ${job(u.lv)} · ${u.stage}층<br>💰${fmt(u.gold)} 💎${fmt(u.gem)} 🔑${fmt(u.key)}<br><span class="${now-u.at<6e5?'on':''}">${now-u.at<6e5?'● 접속 중':ago(u.at)}</span></div></div>`).join('')||'<p class="hint">없어요</p>'}</div>
+  <p class="hint">'알 수 없음'은 이번 업데이트 전에 마지막으로 접속한 유저예요. 다시 접속하면 구글/게스트로 표시돼요.</p>`;
+  $('#sk').value=S.kind;$('#ss').value=S.sort;$('#sq').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;list();const i=$('#sq');i.focus();i.setSelectionRange(p,p)};
+  $('#sk').onchange=e=>{S.kind=e.target.value;list()};$('#ss').onchange=e=>{S.sort=e.target.value;list()};$('#rl').onclick=load;$('#allg').onclick=()=>giftForm(null);$('#logb').onclick=showLog;
+  document.querySelectorAll('.u').forEach(e=>e.onclick=()=>openU(e.dataset.u))}
+const badge=k=>k==='google'?'<span class="bd gg">구글</span>':k==='guest'?'<span class="bd gu">게스트</span>':'<span class="bd un">?</span>';
+// ── 유저 상세 ──
+async function openU(uid){S.cur=S.users.find(u=>u.uid===uid);S.tab='info';await refreshQ();detail()}
+async function refreshQ(){const u=S.cur;try{const s=await db.collection('adm/'+u.uid+'/q').get();u.pq=s.docs.map(x=>({...x.data(),id:x.id}))}catch{u.pq=[]}}
+function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
+  const tabs=[['info','정보'],['gift','선물'],['edit','재화·진행 수정'],['gear','장비·유물·펫'],['raw','원본']];
+  pn.innerHTML=`<header><button class="s" id="bk">← 목록</button><h1>${esc(u.name)} ${badge(u.kind)}</h1><button class="s" id="rf">새로고침</button></header><main>
+  <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>${pend()}<div id="tb">${({info,gift:()=>giftHtml(),edit:editHtml,gear:gearHtml,raw})[S.tab]()}</div></main>`;
+  $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
+  pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
+  if(S.tab==='gift')bindGift(u);if(S.tab==='edit')$('#sv').onclick=()=>saveEdit('edit');if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
+function pend(){const q=S.cur.pq||[];if(!q.length)return'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3><p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급)</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
+async function cancelQ(id){if(!confirm('이 작업을 취소할까요?'))return;await db.doc('adm/'+S.cur.uid+'/q/'+id).delete();await refreshQ();detail();toast('취소했어요')}
+function info(){const u=S.cur,d=u.d,kv=(k,v)=>`<div><small>${k}</small>${v}</div>`;const pets=Object.entries(d.pet?.own||{});const rel=Object.entries(d.rel||{});
+  const gr=i=>{const a=d.inv?.[i]||[];for(let g=a.length-1;g>=0;g--)if(a[g])return g;return-1};
+  return`<div class="card"><h3>계정</h3><div class="kv">${kv('종류',u.kind==='google'?'구글':u.kind==='guest'?'게스트(익명)':'알 수 없음')}${kv('이메일',esc(u.em)||'-')}${kv('ID',`<span style="font-size:11px;word-break:break-all">${u.uid}</span>`)}${kv('최근 접속',u.at?new Date(u.at).toLocaleString('ko-KR')+' ('+ago(u.at)+')':'-')}</div></div>
+  <div class="card"><h3>진행</h3><div class="kv">${kv('레벨',`Lv ${d.plv||1} · ${job(d.plv||1)}`)}${kv('최고 층',`${(d.max??0)+1}층`)}${kv('경험치',fmt(d.xp))}${kv('단련',d.train||0)}${kv('쿨타임',`Lv ${d.cdl||0}`)}${kv('직원',CLASSES[d.char]?.n||'-')}${kv('보유 직원',(d.chars||[]).length+'명')}${kv('광고 제거',d.noAds?'구매':'-')}</div></div>
+  <div class="card"><h3>재화</h3><div class="kv">${kv('골드',fmt(d.gold))}${kv('보석',fmt(d.gem))}${kv('유물 열쇠',fmt(d.key))}${kv('구매한 상품',(d.bought||[]).join(', ')||'-')}</div></div>
+  <div class="card"><h3>장착 장비</h3><div class="kv">${CFG.slots.map((s,i)=>{const g=gr(i);return kv(i?s.n:WEAPON[Math.max(0,d.char||0)]?.n||s.n,g<0?'-':`<span style="color:${CFG.grades[g].c}">${CFG.grades[g].n}</span> · Lv${d.lv?.[i]||1}`)}).join('')}</div></div>
+  <div class="card"><h3>유물 ${rel.length}개 · 펫 ${pets.length}마리</h3><div class="kv">${rel.map(([id,q])=>kv(RELICS.find(r=>r.id===id)?.n||id,'Lv '+q.l)).join('')}${pets.map(([id,l])=>kv('🐾 '+(PET.list.find(p=>p.id===id)?.n||id),'Lv '+l+((d.pet.eq||[]).includes(id)?' · 데려감':''))).join('')}</div></div>`}
+function raw(){return`<div class="card"><h3>저장 데이터 원본</h3><pre>${esc(JSON.stringify(S.cur.d,null,1))}</pre></div>`}
+// ── 선물 ──
+function giftHtml(all){return`<div class="card"><h3>🎁 ${all?'전체 유저에게 선물':'선물 보내기'}</h3><div class="f">
+  <label>골드<input id="g_gold" inputmode="numeric" placeholder="0"></label><label>보석<input id="g_gem" inputmode="numeric" placeholder="0"></label><label>유물 열쇠<input id="g_key" inputmode="numeric" placeholder="0"></label></div>
+  <p class="hint">골드는 층마다 단위가 달라요. 예: 1억 = 100000000, 1e12 처럼 써도 돼요</p>
+  <div class="f"><label>장비 부위<select id="g_slot"><option value="">없음</option>${CFG.slots.map((s,i)=>`<option value="${i}">${i?s.n:'무기'}</option>`).join('')}</select></label>
+  <label>등급<select id="g_gr">${CFG.grades.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('')}</select></label><label>개수<input id="g_gn" inputmode="numeric" value="1"></label>
+  <label>펫<select id="g_pet"><option value="">없음</option>${PET.list.map(p=>`<option value="${p.id}">${p.n}</option>`).join('')}</select></label></div>
+  <label class="f" style="display:block;margin-top:8px">메시지 (유저에게 보여요)<input id="g_msg" maxlength="60" placeholder="예: 테스트 참여 감사 선물이에요"></label>
+  <div class="row" style="margin-top:10px"><button class="p" id="gsend">${all?`전체 ${S.users.length}명에게 보내기`:'보내기'}</button>${all?'<button id="gx">닫기</button>':''}</div></div>`}
+function readGift(){const n=id=>{const v=Number(String($(id).value).replace(/,/g,'').trim()||0);return isFinite(v)&&v>0?v:0},it=[];
+  for(const t of['gold','gem','key']){const v=n('#g_'+t);if(v)it.push({t,n:t==='gold'?v:Math.floor(v)})}
+  if($('#g_slot').value!==''){const c=Math.floor(n('#g_gn'));if(c)it.push({t:'gear',i:+$('#g_slot').value,g:+$('#g_gr').value,n:c})}
+  if($('#g_pet').value)it.push({t:'pet',id:$('#g_pet').value});return it}
+const desc=it=>it.map(x=>x.t==='gold'?'골드 '+fmt(x.n):x.t==='gem'?'보석 '+fmt(x.n):x.t==='key'?'열쇠 '+fmt(x.n):x.t==='gear'?`${CFG.grades[x.g].n} ${x.i?CFG.slots[x.i].n:'무기'} ×${x.n}`:'펫 '+(PET.list.find(p=>p.id===x.id)?.n)).join(', ');
+function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.length)return toast('보낼 것을 입력해 주세요');const msg=$('#g_msg').value.trim();
+  if(!confirm(`${u?esc(u.name)+'님':'전체 '+S.users.length+'명'}에게 보낼까요?\n${desc(it)}`))return;$('#gsend').disabled=true;
+  const us=u?[u]:S.users,doc={k:'gift',items:it,msg,at:Date.now(),by:auth.currentUser.email};let ok=0;
+  for(let i=0;i<us.length;i+=400){const b=db.batch();us.slice(i,i+400).forEach(x=>b.set(db.collection('adm/'+x.uid+'/q').doc(),doc));await b.commit();ok+=Math.min(400,us.length-i)}
+  await log(u?u:null,'선물',desc(it)+(msg?' · '+msg:''));toast(`${ok}명에게 보냈어요`);if(u){await refreshQ();detail()}else $('#md').classList.remove('show')}}
+function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
+// ── 수정 ──
+const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
+function editHtml(){const d=S.cur.d;return`<div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
+  <label>광고 제거<select data-e="noAds"><option value="0" ${d.noAds?'':'selected'}>없음</option><option value="1" ${d.noAds?'selected':''}>구매함</option></select></label></div>
+  <p class="hint">바꾼 칸만 반영돼요. 유저가 다음에 접속할 때 적용되고, 그 사이 유저가 번 재화는 덮어써져요 (재화를 더 주려면 '선물'이 안전해요)</p>
+  <label class="f" style="display:block">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv">수정 보내기</button></div></div>`}
+function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 개수 · 강화 레벨</h3><div style="overflow-x:auto"><table><tr><th></th>${CFG.grades.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>강화Lv</th></tr>
+  ${CFG.slots.map((s,i)=>`<tr><th>${i?s.n:'무기'}</th>${CFG.grades.map((_,g)=>`<td><input data-inv="${i}-${g}" inputmode="numeric" value="${d.inv?.[i]?.[g]||0}"></td>`).join('')}<td><input data-lv="${i}" inputmode="numeric" value="${d.lv?.[i]||1}"></td></tr>`).join('')}</table></div>
+  <p class="hint">무기·장비는 가장 높은 등급이 장착돼요. 일반~영웅은 3개 모으면 합성돼요</p></div>
+  <div class="card"><h3>🔮 유물 레벨 (0 = 없음, 최대 ${RELIC.max})</h3><div class="f">${RELICS.map(r=>`<label>${r.n}<input data-rel="${r.id}" inputmode="numeric" value="${d.rel?.[r.id]?.l||0}"></label>`).join('')}</div></div>
+  <div class="card"><h3>🐾 펫 레벨 (0 = 없음, 최대 ${PET.max})</h3><div class="f">${PET.list.map(p=>`<label>${p.n} <small>${p.k}</small><input data-pet="${p.id}" inputmode="numeric" value="${d.pet?.own?.[p.id]||0}"></label>`).join('')}</div>
+  <label class="f" style="display:block;margin-top:8px">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv2">수정 보내기</button></div></div>`}
+async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:auth.currentUser.email,msg:$('#e_msg')?.value.trim()||''},ch=[];const num=v=>Number(String(v).replace(/,/g,'').trim());
+  if(kind==='edit'){x.set={};document.querySelectorAll('[data-e]').forEach(e=>{const k=e.dataset.e;let v=e.value;if(k==='name'){if(v!==d.name){x.set.name=v;ch.push('이름→'+v)}return}
+    if(k==='noAds'){if(!!+v!==!!d.noAds){x.set.noAds=!!+v;ch.push('광고제거→'+(+v?'구매':'없음'))}return}v=num(v);if(!isFinite(v)||v<0)return;if(v!==(d[k]??0)){x.set[k]=v;ch.push(`${F.find(f=>f[0]===k)[1]} ${fmt(d[k])}→${fmt(v)}`)}})}
+  else{const inv=[],lv=[];
+    document.querySelectorAll('[data-inv]').forEach(e=>{const[i,g]=e.dataset.inv.split('-').map(Number),v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.inv?.[i]?.[g]||0))inv.push([i,g,v])});
+    document.querySelectorAll('[data-lv]').forEach(e=>{const i=+e.dataset.lv,v=Math.floor(num(e.value));if(isFinite(v)&&v>=1&&v!==(d.lv?.[i]||1))lv.push([i,v])});
+    if(inv.length){x.invSet=inv;ch.push(...inv.map(([i,g,v])=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(([i,v])=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
+    x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
+    x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
+  if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;
+  await db.collection('adm/'+u.uid+'/q').add(x);await log(u,'수정',ch.join(', ')+(x.msg?' · '+x.msg:''));await refreshQ();detail();toast('보냈어요. 유저가 접속하면 반영돼요')}
+// ── 작업 기록 ──
+async function log(u,k,t){try{await db.collection('admlog').add({at:Date.now(),k,t,uid:u?.uid||'ALL',name:u?.name||'전체',by:auth.currentUser.email})}catch{}}
+async function showLog(){const m=$('#md');m.innerHTML='<div class="card"><p>불러오는 중…</p></div>';m.classList.add('show');let l=[];try{l=(await db.collection('admlog').orderBy('at','desc').limit(80).get()).docs.map(x=>x.data())}catch{}
+  m.innerHTML=`<div class="card"><h3>📜 작업 기록 (최근 80개)</h3>${l.map(x=>`<div class="q"><span><b>${esc(x.name)}</b> · ${esc(x.k)} · ${esc(x.t)}</span><small>${new Date(x.at).toLocaleString('ko-KR')}</small></div>`).join('')||'<p class="hint">아직 없어요</p>'}<div class="row" style="margin-top:10px"><button id="lx">닫기</button></div></div>`;$('#lx').onclick=()=>m.classList.remove('show')}
+</script></body></html>

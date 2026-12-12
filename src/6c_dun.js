@@ -14,10 +14,11 @@ const Dun={
   top(k){return Math.min(Save.d.max+1,(this.st().best[k]||0)+1)},
   lv(k){App.dunLv??={};const t=this.top(k);return Math.max(1,Math.min(t,App.dunLv[k]??t))},
   reward(k,lv,give){const c=lv-1,R=Meta.relic(),o={};
+    // 한 판 보상: 일반 전투 한 판 골드의 약 4배(10웨이브라 2~3분, 일반 전투보다 시간당 약 1.5배 효율). 하루 8판 기준으로 맞춤
     if(k==='gold')o.gold=Math.round(420*R.gold*CFG.goldChap**c*4);
-    if(k==='key')o.key=2+Math.floor(c/3);
-    if(k==='gem')o.gem=15+3*c;
-    if(k==='xp')o.xp=Math.round(R.xp*(20+8*c)*5);
+    if(k==='key')o.key=1+Math.floor(c/5);
+    if(k==='gem')o.gem=5+c;
+    if(k==='xp')o.xp=Math.round(R.xp*(20+8*c)*4);
     if(k==='gear')o.gear=3;
     if(!give)return o;const d=Save.d,it=[];
     for(const q of['gold','key','gem'])if(o[q])d[q]+=o[q];
@@ -27,13 +28,13 @@ const Dun={
   text(o){return Object.entries(o).map(([k,v])=>k==='gear'?`${ic('chest')}<b>장비 ${v}개</b>`:k==='xp'?`<b>경험치 ${fmt(v)}</b>`:`${ic(k)}<b>${fmt(v)}</b>`).join('')},
   show(){const s=this.st(),left=this.left(),w=new Date().getDay(),days='일월화수목금토';
     $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res dunm"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>요일 던전</h2><p class="qt">오늘은 ${days[w]}요일 · ${w===0||w===6?'주말 특근: 모든 던전 열림':'요일마다 다른 던전이 열려요'}</p>
-      <div class="dnh"><span>남은 입장 <b>${left}</b>/${DUN.free+s.ad}</span>${left<=0&&s.ad<DUN.ad?`<button class="btn" data-a="dunad">${ic('ad')}<span>+1</span></button>`:''}<small>자정에 초기화</small></div>
+      <div class="dnh"><span>남은 입장 <b>${left}</b>/${DUN.free+s.ad}</span>${left<=1&&s.ad<DUN.ad?`<button class="btn" data-a="dunad">${ic('ad')}<span>+1</span></button>`:''}<small>자정에 초기화</small></div>
       <div class="dns">${this.list().map(x=>{const lv=this.lv(x.k),t=this.top(x.k),best=s.best[x.k]||0,c=lv-1;return`<div class="dn" style="--c:${['#ffcf5a','#c9a8ff','#ffd84a','#7ff5d6','#59c8ff'][DUN.list.indexOf(x)]}">
         <div class="dnt"><span class="dni">${ic(x.ic,'xl')}</span><span><b>${x.n}</b><small>${x.t} · 최고 Lv ${best||'-'}</small></span></div>
         <div class="dnl"><button class="btn gray" data-a="dlv:${x.k}:-1" ${lv>1?'':'disabled'}>◀</button><b>Lv ${lv}</b><button class="btn gray" data-a="dlv:${x.k}:1" ${lv<t?'':'disabled'}>▶</button><em class="${Meta.power()>=Meta.rec(c)?'ok':''}">${ic('fight')}권장 ${fmt(Meta.rec(c))}</em></div>
         <p class="dnr">${this.text(this.reward(x.k,lv))}</p>
-        <div class="two"><button class="btn gray" data-a="dsw:${x.k}" ${left>0&&lv<=best?'':'disabled'}>소탕</button><button class="btn" data-a="dgo:${x.k}" ${left>0?'':'disabled'}>입장</button></div></div>`}).join('')}</div>
-      <p class="test">소탕: 깬 적 있는 단계는 전투 없이 바로 보상을 받아요</p></div></div>`},
+        <button class="btn wide" data-a="dgo:${x.k}" ${left>0?'':'disabled'}>입장</button></div>`}).join('')}</div>
+      <p class="test">하루 ${DUN.free}판 + 광고 ${DUN.ad}판 · 한 판 10웨이브(약 2~3분)</p></div></div>`},
   go(k){if(this.left()<=0)return;const lv=this.lv(k);this.st().used++;Save.put();App.close();App.begin({base:Meta.base(),chapter:lv-1,mode:'run',dun:k,lv,waves:DUN.waves})},
   sweep(k){const s=this.st(),lv=this.lv(k);if(this.left()<=0||lv>(s.best[k]||0))return;s.used++;const r=this.reward(k,lv,true);Q.add('dun');Save.put();Snd.play('win');
     this.show();$('.dunm')?.insertAdjacentHTML('beforeend',`<div class="qpop">${this.text(r.o)}</div>`)},

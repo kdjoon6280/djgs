@@ -240,6 +240,63 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .tlc.no{opacity:.45}.tlc.no .ic{width:16px;height:16px}.tlc.on{background:#ffcf5a;color:#2a2238}
 .achT{background:#ffcf5a!important;color:#2a2238!important;font-size:11px!important;padding:1px 6px!important;border-radius:99px;margin-left:4px;white-space:nowrap;font-style:normal}
 .tlk{font-size:14px}
+/* ── 6d 편의 개선 ── */
+.pf{position:relative}
+.mdbar{position:absolute;left:-1px;top:31px;width:52px;display:flex;justify-content:center;pointer-events:none;z-index:2}
+.mdbar .md{width:19px;height:19px;margin:0 -1px}.mdbar .md .ic{width:19px;height:19px}.mdbar .md .ic+.ic{width:10px;height:10px;left:10px;top:10px}
+/* 버튼 누름감: 누르면 그림자까지 내려가고 살짝 어두워진다 */
+.btn{transition:translate .05s,filter .05s,box-shadow .05s;text-shadow:0 2px 0 #1f1a2e88}
+.btn:not(:disabled):active{translate:0 4px;filter:brightness(.9);box-shadow:inset 0 3px #0002,0 0 #1f1a2e!important}
+.btn:disabled{text-shadow:none;opacity:.85}
+.ragain{width:100%;margin-top:6px}.ragain .btn{min-height:46px;font-size:15px}
+.relall{margin:6px 0 0;min-height:44px}
+.jls{display:flex;flex-direction:column;gap:4px;width:100%;overflow:auto;flex:1;min-height:0}
+.jl{display:grid;grid-template-columns:1fr 70px 70px;align-items:center;padding:7px 12px;border-radius:12px;background:#2f2845;border:3px solid #1f1a2e;font-size:16px}
+.jl span{color:#c9bfe6;font-size:14px}.jl em{font-style:normal;display:flex;align-items:center;gap:2px;font-size:14px;justify-content:flex-end}.jl em .ic{width:16px;height:16px}
+.jl small{grid-column:1/-1;font-size:12px;color:#ffe27a}
+.jl.got{opacity:.5}.jl.now{background:#35544e;border-color:#7ff5d6}
+.mypw{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:3px;padding:2px 10px 2px 4px;border-radius:99px;background:#1f1a2ecc;color:#ffe27a;font-size:15px;pointer-events:none;z-index:1}
+.mypw .ic{width:20px;height:20px}
+/* ── 6e 펫 · 6g 컬렉션 ── */
+.tabs2.four{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.tabs2.four .btn{min-height:40px;font-size:15px;padding:0;gap:1px}.tabs2.four .btn .ic{width:16px;height:16px}
+.lkt{opacity:.7}
+.psl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.ps{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:#2f2845;border:3px dashed #57506e;min-height:56px;font-size:14px}.ps b{font-size:14px;flex:1}.ps small{color:#c9bfe6;font-size:13px}.ps.lk{justify-content:center;opacity:.7}
+.ps .pa .ic,.pc .pa .ic{width:42px!important;height:42px!important}
+.pls{display:flex;flex-direction:column;gap:6px;width:100%;overflow:auto;flex:1;min-height:0}
+.pc{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:#2f2845;border:3px solid #1f1a2e}.pc.on{border-color:var(--c);background:#35304d}
+.pt b{display:block;font-size:15px}.pt em{font-style:normal;font-size:12px;color:var(--c)}.pt small{display:block;font-size:12px;color:#c9bfe6;line-height:1.3}.pt .pv{color:#7ff5d6}
+.pb{display:flex;flex-direction:column;gap:4px}.pb .btn{min-height:34px;font-size:13px;padding:0 8px;border-radius:10px;border-width:3px;min-width:84px}.pb .btn .ic{width:16px;height:16px}
+.popt{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.popt .setb{padding:6px}.popt .setb b{font-size:12px}.popt .setb .ic{width:30px;height:30px}
+.colls{gap:6px}.crow{width:100%;background:#2f2845;border-radius:14px;padding:6px 8px;border:3px solid #1f1a2e}
+.crh{display:flex;align-items:center;justify-content:space-between}.crh b{display:flex;align-items:center;gap:4px;font-size:15px}.crh b .ic{width:22px;height:22px}.crh small{font-size:12px;color:#7ff5d6}
+.ccs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}
+.cci{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 1px;border-radius:10px;background:#1f1a2e;border:2px solid #57506e;color:#fff;font:inherit}
+.cci .cic .ic{width:30px;height:30px}.cci b{font-size:10px;line-height:1.1;word-break:keep-all;text-align:center;min-height:22px}.cci small{font-size:10px;display:flex;align-items:center;gap:1px;color:#c9bfe6}.cci small .ic{width:11px;height:11px}
+.cci.own{border-color:var(--c);background:color-mix(in srgb,var(--c) 25%,#1f1a2e)}.cci.own small{color:#7ff5d6}.cci:disabled{opacity:1}.cci:not(.own):disabled{opacity:.5}
+/* ── 6f 해금 · 안내 ── */
+.lockd{filter:grayscale(.85) brightness(.85)}.lockd .ic{opacity:.55}
+.lkk{position:absolute;left:50%;bottom:-2px;translate:-50% 0;display:flex;align-items:center;gap:1px;padding:0 6px;border-radius:99px;background:#1f1a2e;color:#ffe27a;font-style:normal;font-size:11px;white-space:nowrap;z-index:2;filter:none}
+.lkk .ic{width:12px!important;height:12px!important;opacity:1!important}
+.raid.lockd .lkk,.go.lockd .lkk{bottom:4px;font-size:13px}
+.tipb{width:100%;text-align:center;background:#fff3dc;color:#2a2238;border:3px solid #1f1a2e;border-radius:14px;padding:8px;font-size:16px;line-height:1.35;animation:tipb .8s infinite alternate}
+.tipb small{font-size:12px;color:#6a5f80}.tipb b{color:#d9534f}
+@keyframes tipb{to{translate:0 -4px}}
+.glk{width:100%;margin-top:8px;padding:8px;border-radius:14px;background:#2f2845;text-align:center}.glk p{font-size:13px;margin-bottom:6px;line-height:1.35}.glk b{color:#ffe27a}
+.lkc{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.lkc span{background:#2f2845;border-radius:12px;padding:8px;text-align:center}.lkc b{display:block;font-size:14px}.lkc small{font-size:13px;color:#7ff5d6}
+.lka .btn{flex-direction:column;gap:0;min-height:52px}.lka .btn small{font-size:11px;opacity:.85}
+.mktb{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:10px;border-radius:16px;background:linear-gradient(135deg,#4a3a20,#2f2845);border:2px solid #ffcf4a;text-align:left;position:relative}.mktb b{font-size:16px;color:#ffe27a}.mktb small{display:block;font-size:12px;opacity:.85}
+.mkt{max-height:88vh;width:min(94vw,420px);position:relative}.mkt h2 .ic{vertical-align:middle}.mkh{font-size:13px;opacity:.85;margin:2px 0 6px}
+.mkb{max-height:52vh;overflow:auto;width:100%;display:flex;flex-direction:column;gap:6px;margin:6px 0}.mkb h4{text-align:left;margin:6px 2px 0;font-size:13px;color:#7ff5d6}
+.mkr{display:flex;align-items:center;gap:8px;background:#2f2845;border-radius:12px;padding:6px 8px}.mkn{flex:1;text-align:left;min-width:0}.mkn b{display:block;font-size:14px}.mkn small{font-size:11px;opacity:.8}
+.mki{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;border:2px solid var(--c);background:#1f1a2e;flex:none}
+.mkst{font-size:12px;color:#ffe27a;font-style:normal}.mke{opacity:.7;padding:20px 0}.mkl{text-align:left;font-size:12px;opacity:.85;padding-left:18px}
+.mks{position:absolute;inset:auto 8px 8px 8px;background:#241e36;border:2px solid #ffcf4a;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.mkp{display:flex;align-items:center;justify-content:center;gap:12px}.mkp b{font-size:20px}.mks input[type=range]{width:100%}
+.mkh2{display:flex;gap:6px;justify-content:center}.mkh2 button{padding:6px 10px;border-radius:10px;background:#2f2845}.mkh2 button.on{background:#ffcf4a;color:#241e36;font-weight:700}.mkn2{font-size:12px;opacity:.9}
+.mkt .qpop{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:5}
+.mkt .tabs2 .btn{min-height:38px;font-size:15px;flex:1}.mkt .two>.btn{flex:1}.mks .two .btn{flex:1;min-height:40px}
+.mkr .btn.sm{min-height:36px;min-width:72px;padding:0 10px;font-size:15px;flex:none}.mkp .btn.sm{min-height:36px;min-width:60px;font-size:14px}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
@@ -412,8 +469,8 @@ const TUT_GEM=50;
 // 대리까지는 1시간 안팎, 그 뒤로는 점점 길어져 회장은 약 260시간(100장 무렵)의 끝판왕 목표 — 밸런스 모델(1판=1분) 기준
 const JOBS=deepFreeze([[1,'파견직'],[3,'계약직'],[5,'인턴'],[8,'사원'],[12,'주임'],[16,'계장'],[20,'대리'],[45,'과장'],[75,'차장'],[105,'부장'],[145,'이사'],[180,'상무'],[230,'전무'],[285,'부사장'],[345,'사장'],[400,'부회장'],[460,'회장']]);
 const JOB_GEM=30;
-// 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 입장 2회 + 광고 1회
-const DUN=deepFreeze({waves:5,free:2,ad:1,
+// 요일 던전: 요일마다 다른 보상. 주말은 다섯 개 다 열림. 하루 6판 + 광고 2판(한 판 약 2~3분 → 하루 20~30분 숙제)
+const DUN=deepFreeze({waves:10,free:6,ad:2,
   list:[{k:'gold',n:'월요병 던전',d:1,ic:'gold',t:'골드를 잔뜩'},{k:'gear',n:'화요 회의실',d:2,ic:'chest',t:'장비 상자'},{k:'key',n:'수요 야근',d:3,ic:'key',t:'유물 열쇠'},{k:'xp',n:'목요 회식',d:4,ic:'cup',t:'경험치 듬뿍'},{k:'gem',n:'불금 던전',d:5,ic:'gem',t:'보석'}]});
 // 업적: [목표들], 단계마다 보석, title=마지막 단계에서 받는 칭호(있으면)
 const ACH=deepFreeze([
@@ -430,6 +487,36 @@ const ACH=deepFreeze([
   {id:'att',n:'출석',goal:[7,28,100],gem:[20,60,200],title:['','한 달 개근','성실의 아이콘']},
   {id:'col',n:'도감 등록',goal:[10,30,65],gem:[20,60,200],title:['','','도감 마스터']},
 ]);
+// 펫: 하늘을 날며 따라다닌다. 슬롯 1개(12층 해금) → 2개(25층). 레벨은 내 레벨까지, 골드로 강화
+// 편의 펫(부엉이·드론)은 능력이 약하고, 전투 펫은 강하다 → '방치 편의 vs 전투력'을 고르게 한다
+// 최대 Lv100 기준: 비행기 팀 피해 +33% · 고양이 치명 +25%(피해 약 +15%) > 부엉이 공격 +12% · 드론 체력 +12% (편의 대가)
+const PET=deepFreeze({slot2:25,unlock:12,costUp:1.2,max:100,
+  list:[
+    {id:'owl',n:'알림 부엉이',k:'편의',t:'연격 스킬을 대신 눌러 줘요',gem:300,gold:3000,st:'atk',v:.02,up:.001,c:'#c98a4a'},
+    {id:'drone',n:'비서 드론',k:'편의',t:'선택지를 대신 고르고 자동으로 다시 출근해요',gem:300,gold:3000,st:'hp',v:.02,up:.001,c:'#8fa3b8'},
+    {id:'plane',n:'종이비행기',k:'공격',t:'우리 팀 피해의 일부만큼 종이비행기를 날려요',gem:600,gold:8000,st:'plane',v:.08,up:.0025,c:'#59c8ff'},
+    {id:'pig',n:'돼지 저금통',k:'재화',t:'전투 골드가 늘어나요',gem:600,gold:8000,st:'gold',v:.1,up:.006,c:'#ff9db5'},
+    {id:'fairy',n:'커피 요정',k:'회복',t:'주기적으로 체력을 회복해요',gem:800,gold:12000,st:'heal',v:.01,up:.0003,c:'#b5794a'},
+    {id:'cat',n:'행운 고양이',k:'치명',t:'치명타 확률이 올라요',gem:800,gold:12000,st:'crit',v:.05,up:.002,c:'#ffd84a'},
+  ]});
+// 기능 해금: 층(최고 도달 층) 기준. 홈 화면 버튼은 해금 전엔 자물쇠로 보인다
+const UNLOCK=deepFreeze({
+  mission:{st:2,n:'미션'},spin:{st:2,n:'룰렛'},rank:{st:3,n:'랭킹'},col:{st:3,n:'도감'},ach:{st:4,n:'업적'},
+  boss:{st:5,n:'보스전'},relic:{st:5,n:'유물'},dun:{st:6,n:'요일 던전'},friend:{st:6,n:'친구'},pvp:{st:8,n:'PvP'},
+  guild:{st:10,n:'길드전'},pet:{st:12,n:'펫'},coll:{st:15,n:'컬렉션'},market:{st:20,n:'거래소'},
+});
+// 컬렉션: 골드로 산다. 단계마다 살 수 있는 층(at)과 가격(그 층 전투 약 40판어치 골드)이 있다
+// 한 개마다 능력 보너스, 한 종류 5개를 다 모으면 세트 보너스, 20개 전부 모으면 '성공한 직장인' 보너스
+const COLL=deepFreeze({at:[3,10,20,35,55],runs:40,set:.1,all:.1,col:['#9aa6bb','#59c8ff','#c9a8ff','#ffcf5a','#ff5a7d'],
+  list:[
+    {id:'watch',n:'시계',st:'atk',v:.03,t:'공격',items:['전자시계','메탈 시계','다이버 시계','명품 시계','투르비용']},
+    {id:'suit',n:'옷',st:'hp',v:.04,t:'체력',items:['기성 정장','브랜드 정장','맞춤 정장','명품 코트','오트쿠튀르']},
+    {id:'car',n:'자동차',st:'gold',v:.04,t:'골드',items:['경차','중형 세단','수입 세단','스포츠카','슈퍼카']},
+    {id:'house',n:'집',st:'xp',v:.05,t:'경험치·방치 보상',items:['원룸','오피스텔','아파트','펜트하우스','대저택']},
+  ]});
+// 거래소: 영웅·전설·신화 장비를 보석으로 사고판다(골드는 층마다 단위가 너무 달라서 보석으로 통일)
+// 최소가 = 상자로 같은 장비를 만들 때 드는 보석의 약 1/10 (전투 드롭으로도 얻으니 낮게), 최대가 = 최소가의 20배(현금 거래 악용 방지)
+const MKT=deepFreeze({grades:[3,4,5],floor:{3:30,4:100,5:300},maxMul:20,tax:.1,step:.05,maxList:5,hours:[1,6,24],buyHours:24,unlock:20});
 
 // ───────── 2. 그림: 스프라이트를 런타임 아틀라스로 굽는다 (게임용 / UI용 분리) ─────────
 const INK='#1f1a2e';
@@ -1800,7 +1887,7 @@ const Gate={
     App.init();this.parade=true;bar(.75);await wait(60);for(let i=0;i<5;i++)Scenery.get(i);bar(1);await wait(Math.max(250,1500-(performance.now()-t0)));this.login();
   },
   show(h){App.paused=true;App.mode='gate';App.ground();App.bgKey='';$('#stat').innerHTML='';$('#dyn').innerHTML='';$('#gate').innerHTML=`<div class="gate">${h}</div>`},
-  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1212c</div>`,
+  logo:`<div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="bver">v1213</div>`,
   login(){this.slot=this.id=null;this.parade=true;this.show(`${this.logo}<div class="gbtn"><button class="btn red" data-a="gid">아이디 로그인</button><button class="btn blue" data-a="gguest">게스트 로그인</button><button class="btn gray dv" data-a="gdev">${ic('lock')}개발자 모드</button></div>`)},
   accounts(){try{return JSON.parse(localStorage.getItem('gaTeamAccounts'))||{}}catch{return{}}},
   async hash0(t0){const t=new TextEncoder().encode(t0);try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'x'}},
@@ -1878,16 +1965,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)Net.push(tr
 // ── 접속 화면: 밖에서는 '아이디 로그인' 대신 '구글 로그인' ──
 {const K=Gate.key;Gate.key=function(){return this.slot==='g'?this.GUEST+'@g:'+this.id:K.call(this)}}
 {const L=Gate.login;Gate.login=function(){L.call(this);if(!Net.on())return;const b=$('[data-a=gid]');if(!b)return;
-  const nm=Net.user?(Net.user.displayName||Net.user.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
-  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
-  if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
+  const gu=Net.user&&!Net.user.isAnonymous?Net.user:null,nm=gu?(gu.displayName||gu.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
+  b.insertAdjacentHTML('afterend',`${gu?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
+  if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&!Net.user.isAnonymous&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
 {const C=Gate.choose;Gate.choose=function(){C.call(this);if(this.slot!=='g')return;const s=$('.gcard small'),who=$('.gcard h2');const t='구글 · 서버에 저장';if(s)s.innerHTML=s.innerHTML.replace(/[^·]*· 이 기기에 저장/,t);if(who&&who.textContent.includes('이 기기에 저장'))who.textContent=t}}
 {const F=Gate.fresh;Gate.fresh=function(){F.call(this);if(this.slot==='g'){Save.d.name=(Net.user?.displayName||'직원').replace(/\s+/g,'').slice(0,8)||'직원';Save.put()}}}
 {const E=Gate.enter;Gate.enter=function(){const r=E.call(this);if(this.slot==='g')Net.push(true);return r}}
 Object.assign(App.act,{
   async gg(){if(Net.inApp()){Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>앱 안 브라우저예요</h2><p>카카오톡·네이버 같은 앱 안에서는 구글이 로그인을 막아요. 크롬이나 삼성 인터넷에서 열어 주세요</p>${/KAKAOTALK/.test(navigator.userAgent)?'<button class="btn wide" data-a="gext">다른 브라우저로 열기</button>':''}<button class="lnk" data-a="gback">뒤로</button></div>`);return}
     Gate.show(`${Gate.logo}<div class="gcard"><h2>구글 연결 중…</h2><p class="gmsg" id="gm">로그인 창이 뜨면 계정을 골라 주세요</p><button class="lnk" data-a="gback">취소</button></div>`);
-    try{const u=Net.user||await Net.google();try{localStorage.setItem('djgsG','1')}catch{}if(!$('.gate'))return;Gate.slot='g';Gate.id=u.uid;$('.gcard h2').textContent='기록 불러오는 중…';await Net.sync(Gate.key());if(!$('.gate'))return;Gate.choose()}
+    try{await Net.load().catch(()=>{});const u=Net.user&&!Net.user.isAnonymous?Net.user:await Net.google();try{localStorage.setItem('djgsG','1')}catch{}if(!$('.gate'))return;Gate.slot='g';Gate.id=u.uid;$('.gcard h2').textContent='기록 불러오는 중…';await Net.sync(Gate.key());if(!$('.gate'))return;Gate.choose()}
     catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>구글 로그인</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gg">다시</button></div></div>`)}},
   async ggsw(){await Net.out();App.act.gg()},
   gext(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)},
@@ -1899,7 +1986,7 @@ const offMsg=()=>Net.on()&&Gate.slot!=='g'?'구글 로그인하면 다른 유저
 const ADMIN_EMAIL='kdjoon6280@gmail.com';
 {const G=App.act.gdev;App.act.gdev=async function(){if(window.claude?.use)return G.call(this);
   if(Net.inApp())return App.act.gg();Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>운영자 확인 중…</h2><p class="gmsg" id="gm">운영자 구글 계정으로 로그인해 주세요</p><button class="lnk" data-a="gback">취소</button></div>`);
-  try{const u=Net.user||await Net.google();if(!$('.gate'))return;if((u.email||'').toLowerCase()===ADMIN_EMAIL){try{localStorage.setItem('djgsG','1')}catch{}Gate.slot='dev';Gate.choose();return}
+  try{await Net.load().catch(()=>{});const u=Net.user&&!Net.user.isAnonymous?Net.user:await Net.google();if(!$('.gate'))return;if((u.email||'').toLowerCase()===ADMIN_EMAIL){try{localStorage.setItem('djgsG','1')}catch{}Gate.slot='dev';Gate.choose();return}
     Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>개발자 모드</h2><p class="gmsg er" id="gm">운영자 계정이 아니에요</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdevsw">다른 계정</button></div></div>`)}
   catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>개발자 모드</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdev">다시</button></div></div>`)}}}
 App.act.gdevsw=async function(){await Net.out();App.act.gdev()};
@@ -1949,6 +2036,55 @@ const ODD=deepFreeze({gem:5e6,key:1e6,max:RANKCHK.stage});
 {const P=Rank.pub;Rank.pub=function(){return Save.d.odd?{}:P.call(this)}}
 // 길드 순위: 서버에 연결되면 가상 길드를 빼고 실제 길드끼리 (주주 칭호도 실제 길드에게만)
 {const T=Guild.table;Guild.table=function(...a){const R=T.apply(this,a);if(!Rank.live())return R;return R.filter(x=>!x.bot).map((x,i)=>({...x,r:i+1}))}}
+
+// ───────── 5d. 게스트도 온라인(익명 계정) + 프로필에서 구글 계정 연결 ─────────
+// Claude 밖에서 게스트는 Firebase 익명 계정으로 서버에 붙는다 → 랭킹·우편·친구가 실제로 된다.
+// 나중에 구글을 연결하면 같은 계정(uid)이 그대로 구글 계정이 되어 기록이 이어진다.
+Object.assign(Net,{
+  async anon(){await this.load();if(this.user)return this.user;const r=await this.auth.signInAnonymously();this.user=r.user;return r.user},
+  isAnon(){return!!this.user?.isAnonymous},
+});
+{const B=Net.backend;Net.backend=async function(){if(!window.claude?.use&&this.on()&&Gate.slot==='guest'&&this.isAnon())return{db:this.db,uid:this.user.uid,fb:true};return B.call(this)}}
+{const P=Net.push;Net.push=function(now){if(Gate.slot==='guest'&&this.isAnon()&&this.db&&Save.d){const s=Gate.slot;Gate.slot='g';try{P.call(this,now)}finally{Gate.slot=s}return}return P.call(this,now)}}
+// 게스트로 들어가면 익명 계정에 조용히 로그인하고 우편·랭킹 연결
+{const E=Gate.enter;Gate.enter=function(){const r=E.call(this);if(this.slot==='guest'&&Net.on()&&!Net.inApp()){Net.load().then(()=>Net.user?Net.user:Net.anon()).then(u=>{if(u?.isAnonymous&&Gate.slot==='guest'){Mail.start();Net.push(true)}}).catch(()=>{})}return r}}
+// 다시 열었을 때 자동으로 구글 로그인 이어가기 (연결 직후)
+{const L=Gate.login;Gate.login=function(){L.call(this);let a;try{a=sessionStorage.getItem('djgsAuto')}catch{}if(a==='g'){try{sessionStorage.removeItem('djgsAuto')}catch{}setTimeout(()=>App.act.gg(),300)}}}
+// 프로필: 게스트면 '구글 계정 연결' 버튼
+{const P=App.act.prof;App.act.prof=function(...a){const r=P.apply(this,a);if(Gate.slot==='guest'&&Net.on()){const x=$('#dyn .res');x?.insertAdjacentHTML('beforeend',`<div class="glk"><p>지금은 <b>게스트</b>예요. 구글 계정을 연결하면 폰을 바꿔도 기록이 이어져요</p><button class="btn red wide" data-a="glink"><span class="gg">G</span>구글 계정 연결</button></div>`)}return r}}
+const Link={
+  sum(o){return o?`${(o.max||0)+1}층 · Lv ${o.plv||1} · ${JOBS[Job.of(o.plv||1)][1]}`:'-'},
+  done(){try{sessionStorage.setItem('djgsAuto','g');localStorage.setItem('djgsG','1')}catch{}Net.push(true);setTimeout(()=>location.reload(),1200)},
+  async useGoogle(user,keepCloud){// keepCloud=true: 구글 기록 사용, false: 게스트 기록으로 덮어쓰기
+    Net.user=user;const key=Gate.GUEST+'@g:'+user.uid;
+    if(!keepCloud){const o={...Save.d,at:Date.now()};Save.raw(key,JSON.stringify(o));await Net.db.doc('saves/'+user.uid).set({j:JSON.stringify(o),at:Date.now(),name:String(o.name).slice(0,8),stage:o.max+1,lv:o.plv})}
+    this.done()},
+};
+Object.assign(App.act,{
+  async glink(){if(Net.inApp()){Pwa.help('앱 안 브라우저에서는 구글이 로그인을 막아요. 크롬에서 열어 주세요');return}
+    $('#dyn').innerHTML=`<div class="modal dark"><div class="res"><h2>구글 계정 연결 중…</h2><p id="lkm">로그인 창이 뜨면 계정을 골라 주세요</p></div></div>`;
+    const pv=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
+    try{await Net.load();if(!Net.user)await Net.anon();
+      if(Net.isAnon()){// 익명 → 구글로 '승격': 같은 uid라 랭킹·친구·우편이 그대로 이어진다
+        try{const r=await Net.user.linkWithPopup(pv());Net.user=r.user;const key=Gate.GUEST+'@g:'+r.user.uid;Save.raw(key,JSON.stringify({...Save.d,at:Date.now()}));Gate.slot='g';Gate.id=r.user.uid;Save.open(key);
+          $('#dyn').innerHTML=`<div class="modal dark"><div class="res">${ic('save','hero')}<h2>연결 완료!</h2><p>이제 어느 폰에서든 구글로 로그인하면 이어져요</p><button class="btn wide" data-a="lnkok">확인</button></div></div>`;return}
+        catch(e){if(!/credential-already-in-use|email-already-in-use/.test(e?.code||''))throw e;const cred=e.credential;if(!cred)throw e;
+          // 이미 그 구글 계정에 기록이 있다 → 무엇을 남길지 묻는다
+          const r=await Net.auth.signInWithCredential(cred);Net.user=r.user;let cloud=null;try{cloud=await Net.pull()}catch{}
+          App.act.lnkAsk(cloud);return}}
+      const u=await Net.google();let cloud=null;try{cloud=await Net.pull()}catch{}if(!cloud){await Link.useGoogle(u,false);return}App.act.lnkAsk(cloud)}
+    catch(e){$('#dyn').innerHTML=`<div class="modal dark" data-a="shut"><div class="res"><h2>연결하지 못했어요</h2><p class="er">${Net.err(e)}</p><button class="btn gray wide" data-a="shut">닫기</button></div></div>`}},
+  lnkAsk(cloud){App.act.lnkCloud=cloud;$('#dyn').innerHTML=`<div class="modal dark"><div class="res lka"><h2>이미 기록이 있는 구글 계정이에요</h2>
+    <div class="lkc"><span><b>구글 계정 기록</b><small>${Link.sum(cloud)}</small></span><span><b>지금 게스트 기록</b><small>${Link.sum(Save.d)}</small></span></div>
+    <button class="btn wide" data-a="lnkg">구글 기록으로 계속 <small>게스트 기록은 이 폰에 남아요</small></button>
+    <button class="btn red wide" data-a="lnkw">게스트 기록으로 덮어쓰기 <small>구글 기록은 사라져요</small></button>
+    <button class="btn gray wide" data-a="lnkc">취소하고 게스트로 계속</button></div></div>`},
+  lnkg(){Link.useGoogle(Net.user,true)},
+  lnkw(){$('#dyn .lka').insertAdjacentHTML('beforeend','<p class="warn">정말 덮어쓸까요? 되돌릴 수 없어요</p><button class="btn red wide" data-a="lnkw2">네, 덮어쓰기</button>')},
+  lnkw2(){Link.useGoogle(Net.user,false)},
+  async lnkc(){await Net.out();try{await Net.anon()}catch{}$("#dyn").innerHTML="";Mail.begun=false;Mail.state='none';Mail.start()},
+  lnkok(){Link.done()},
+});
 
 // ───────── 6. 방치 보상 · 미션 · 도감 · 튜토리얼 · 진동/배경음 · 백업 · 앱 설치 ─────────
 // 기존 객체는 고치지 않고 감싸서(데코레이터) 기능을 덧붙인다 → 개방-폐쇄 원칙
@@ -2072,7 +2208,7 @@ const Tut={el:null,
     const below=y<App.H*.55,bx=Math.max(12,Math.min(App.W-252,x+w/2-120)),by=below?y+h+44:0;
     E.innerHTML=`<i class="tring" style="left:${x-6}px;top:${y-6}px;width:${w+12}px;height:${h+12}px"></i><i class="tfin ${below?'':'up'}" style="left:${x+w/2-18}px;top:${below?y+h-4:y-46}px">${below?'👆':'👇'}</i><div class="tbub" style="left:${bx}px;${below?`top:${by}px`:`bottom:${App.H-y+50}px`}"><p>${s.t}</p><div><small>${Save.d.tut+1}/${TUT.length}</small>${t.disabled?'<button data-t="next">다음</button>':''}<button data-t="skip">건너뛰기</button></div></div>`},
   next(){const d=Save.d;d.tut++;if(d.tut>=TUT.length){d.tut=99;d.gem+=TUT_GEM;Save.notes.push(`<h2>신입 교육 완료!</h2><div class="rw">${ic('gem')}<b>+${TUT_GEM}</b></div><p>이제 혼자서도 잘할 수 있어요</p>`);Save.put();setTimeout(()=>{if(App.mode==='home'&&!$('#dyn').innerHTML){App.draw();App.after()}},50)}Save.put();this.render()},
-  init(){document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.stopPropagation();if(b.dataset.t==='skip'){Save.d.tut=99;Save.put();this.render()}else this.next();return}
+  init(){document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.stopPropagation();if(b.dataset.t==='skip'){if(this.skip)this.skip();else{Save.d.tut=99;Save.put();this.render()}}else this.next();return}
       if(!this.on())return;const t=e.target.closest('[data-a]'),s=this.step();if(!t||t.disabled)return;const a=t.dataset.a;if(a===s.act||a.split(':')[0]===s.act)this.next()},true);
     new MutationObserver(()=>requestAnimationFrame(()=>this.render())).observe($('#ui'),{childList:true,subtree:false});
     for(const id of['#stat','#dyn','#gate'])new MutationObserver(()=>requestAnimationFrame(()=>this.render())).observe($(id),{childList:true});
@@ -2174,10 +2310,11 @@ const Dun={
   top(k){return Math.min(Save.d.max+1,(this.st().best[k]||0)+1)},
   lv(k){App.dunLv??={};const t=this.top(k);return Math.max(1,Math.min(t,App.dunLv[k]??t))},
   reward(k,lv,give){const c=lv-1,R=Meta.relic(),o={};
+    // 한 판 보상: 일반 전투 한 판 골드의 약 4배(10웨이브라 2~3분, 일반 전투보다 시간당 약 1.5배 효율). 하루 8판 기준으로 맞춤
     if(k==='gold')o.gold=Math.round(420*R.gold*CFG.goldChap**c*4);
-    if(k==='key')o.key=2+Math.floor(c/3);
-    if(k==='gem')o.gem=15+3*c;
-    if(k==='xp')o.xp=Math.round(R.xp*(20+8*c)*5);
+    if(k==='key')o.key=1+Math.floor(c/5);
+    if(k==='gem')o.gem=5+c;
+    if(k==='xp')o.xp=Math.round(R.xp*(20+8*c)*4);
     if(k==='gear')o.gear=3;
     if(!give)return o;const d=Save.d,it=[];
     for(const q of['gold','key','gem'])if(o[q])d[q]+=o[q];
@@ -2187,13 +2324,13 @@ const Dun={
   text(o){return Object.entries(o).map(([k,v])=>k==='gear'?`${ic('chest')}<b>장비 ${v}개</b>`:k==='xp'?`<b>경험치 ${fmt(v)}</b>`:`${ic(k)}<b>${fmt(v)}</b>`).join('')},
   show(){const s=this.st(),left=this.left(),w=new Date().getDay(),days='일월화수목금토';
     $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res dunm"><button class="rb x" data-a="shut" aria-label="닫기">✕</button><h2>요일 던전</h2><p class="qt">오늘은 ${days[w]}요일 · ${w===0||w===6?'주말 특근: 모든 던전 열림':'요일마다 다른 던전이 열려요'}</p>
-      <div class="dnh"><span>남은 입장 <b>${left}</b>/${DUN.free+s.ad}</span>${left<=0&&s.ad<DUN.ad?`<button class="btn" data-a="dunad">${ic('ad')}<span>+1</span></button>`:''}<small>자정에 초기화</small></div>
+      <div class="dnh"><span>남은 입장 <b>${left}</b>/${DUN.free+s.ad}</span>${left<=1&&s.ad<DUN.ad?`<button class="btn" data-a="dunad">${ic('ad')}<span>+1</span></button>`:''}<small>자정에 초기화</small></div>
       <div class="dns">${this.list().map(x=>{const lv=this.lv(x.k),t=this.top(x.k),best=s.best[x.k]||0,c=lv-1;return`<div class="dn" style="--c:${['#ffcf5a','#c9a8ff','#ffd84a','#7ff5d6','#59c8ff'][DUN.list.indexOf(x)]}">
         <div class="dnt"><span class="dni">${ic(x.ic,'xl')}</span><span><b>${x.n}</b><small>${x.t} · 최고 Lv ${best||'-'}</small></span></div>
         <div class="dnl"><button class="btn gray" data-a="dlv:${x.k}:-1" ${lv>1?'':'disabled'}>◀</button><b>Lv ${lv}</b><button class="btn gray" data-a="dlv:${x.k}:1" ${lv<t?'':'disabled'}>▶</button><em class="${Meta.power()>=Meta.rec(c)?'ok':''}">${ic('fight')}권장 ${fmt(Meta.rec(c))}</em></div>
         <p class="dnr">${this.text(this.reward(x.k,lv))}</p>
-        <div class="two"><button class="btn gray" data-a="dsw:${x.k}" ${left>0&&lv<=best?'':'disabled'}>소탕</button><button class="btn" data-a="dgo:${x.k}" ${left>0?'':'disabled'}>입장</button></div></div>`}).join('')}</div>
-      <p class="test">소탕: 깬 적 있는 단계는 전투 없이 바로 보상을 받아요</p></div></div>`},
+        <button class="btn wide" data-a="dgo:${x.k}" ${left>0?'':'disabled'}>입장</button></div>`}).join('')}</div>
+      <p class="test">하루 ${DUN.free}판 + 광고 ${DUN.ad}판 · 한 판 10웨이브(약 2~3분)</p></div></div>`},
   go(k){if(this.left()<=0)return;const lv=this.lv(k);this.st().used++;Save.put();App.close();App.begin({base:Meta.base(),chapter:lv-1,mode:'run',dun:k,lv,waves:DUN.waves})},
   sweep(k){const s=this.st(),lv=this.lv(k);if(this.left()<=0||lv>(s.best[k]||0))return;s.used++;const r=this.reward(k,lv,true);Q.add('dun');Save.put();Snd.play('win');
     this.show();$('.dunm')?.insertAdjacentHTML('beforeend',`<div class="qpop">${this.text(r.o)}</div>`)},
@@ -2230,5 +2367,326 @@ Object.assign(App.act,{dun(){Dun.show()},dlv(k,dv){App.dunLv??={};App.dunLv[k]=M
   dunad(){const s=Dun.st();if(s.ad>=DUN.ad)return;Ads.show(()=>{s.ad++;Save.put();Dun.show()})},
   ach(t){Ach.show(t||undefined)},aget(id){Ach.get(id)},atit(t){Ach.wear(t||'')}});
 
-window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS};
+// ───────── 6d. 편의 개선: 메달 위치 · 용병 순서 · 버튼 누름감 · 유물 더뽑기/일괄 레벨업 · 업적 모두 받기 · 직급표 · 발밑 전투력 ─────────
+
+// 1) 랭킹 메달을 이름 옆이 아니라 프로필 사진 아래에 작게 → 아이디와 메달이 둘 다 보인다
+{const D=App.draw;App.draw=function(){D.call(this);const pf=$('.top .pf'),md=pf?[...pf.querySelectorAll('.nr .md')]:[];if(md.length){const bar=document.createElement('span');bar.className='mdbar';md.forEach(m=>bar.appendChild(m));pf.appendChild(bar)}}}
+
+// 2) 용병 순서: 해금이 가장 어려운 응원 용병을 맨 아래로 (저장 번호는 그대로)
+const MERC_ORDER=[0,2,1];
+App.page.merc=function(){const d=Save.d;return`<section class="sheet mercs">${MERC_ORDER.map(i=>{const m=MERCS[i],lv=d.merc[i],on=lv&&d.mout[i],c=Meta.mercCost(i),lk=Meta.mercLock(i);return`<div class="mc ${on?'on':''}" style="--c:${m.c}"><canvas class="mcv" data-m="${i}" width="260" height="300"></canvas><div class="mi"><b>${m.n}</b><em>${ic(m.ic)}${m.k}${lv?' · Lv'+lv:''}</em><small>${Meta.mercText(i,lv||1)}</small>${lv?`<small class="nx">다음 ${Meta.mercText(i,lv+1)}</small>`:''}<div class="mb">${lv?`<button class="btn ${on?'blue':'gray'}" data-a="msel:${i}">${on?'출전 중':'쉬는 중'}</button>`:''}${lk?`<span class="lkb">${ic('lock')}${lk}</span>`:`<button class="btn" data-a="mbuy:${i}" ${d.gold>=c?'':'disabled'} aria-label="${lv?'강화':'고용'}">${lv?ic('train'):'고용'}<span>${ic('gold')}${fmt(c)}</span></button>`}</div></div></div>`}).join('')}</section>`};
+
+// 3) 버튼을 누르면 살짝 진동 (켜 둔 경우)
+Vib.P.tap=8;document.addEventListener('pointerdown',e=>{const b=e.target.closest('button:not(:disabled)');if(b)Vib.go('tap')},{passive:true});
+
+// 4) 유물 뽑기 결과 창에서 바로 '한 번 더'
+{const R=App.act.ropen;App.act.ropen=function(n){R.call(this,n);const r=$('#dyn .res');if(!r||!r.querySelector('.ro'))return;const k=Save.d.key;
+  r.insertAdjacentHTML('beforeend',`<div class="two ragain"><button class="btn" data-a="ropen:1" ${k>0?'':'disabled'}>1회 더<span>${ic('key')}1</span></button><button class="btn blue" data-a="ropen:10" ${k>9?'':'disabled'}>10회 더<span>${ic('key')}10</span></button></div><p class="kc">${ic('key')} 남은 열쇠 ${k}개</p>`)}}
+// 5) 유물 일괄 레벨업
+const relAll=()=>{let n=0;for(const x of RELICS){const q=Save.d.rel[x.id];while(q&&Meta.relUp(x)){q.c-=RELIC.need(q.l);q.l++;n++}}return n};
+{const P=App.page.relics;App.page.relics=function(tb){const h=P.call(this,tb),any=RELICS.some(x=>Meta.relUp(x));return h.replace('<p class="odds">',`<button class="btn wide relall" data-a="relall" ${any?'':'disabled'}>${ic('train')}<span>모두 레벨업</span></button><p class="odds">`)}}
+App.act.relall=function(){const n=relAll();if(!n)return;Save.put();Snd.play('up');this.draw();this.after();$('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">유물 레벨업 ${n}회</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),1200)};
+
+// 7) 업적 모두 받기
+{const S=Ach.show;Ach.show=function(tab){S.call(this,tab);if((this.tab||'a')!=='a')return;$('.achm')?.insertAdjacentHTML('beforeend',`<button class="btn wide" data-a="aall" ${this.dot()?'':'disabled'}>모두 받기</button>`)}}
+App.act.aall=function(){let gem=0,t=[];for(let k=0;k<40&&Ach.dot();k++)for(const a of ACH)if(Ach.can(a)){const d=Save.d,i=Ach.tier(a.id);d.gem+=a.gem[i];gem+=a.gem[i];if(a.title[i]&&!d.titles.includes(a.title[i])){d.titles.push(a.title[i]);t.push(a.title[i])}d.ach[a.id]=i+1}
+  if(!gem)return;Save.put();Snd.play('claim');Vib.go('claim');Ach.show('a');$('.achm')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('gem')}<b>+${gem}</b>${t.length?` · 칭호 ${t.length}개`:''}</div>`)};
+
+// 12) 직급표: 프로필과 승진 창에서 볼 수 있다
+App.act.jobs=function(){const lv=Save.d.plv,cur=Job.of(lv);
+  $('#dyn').innerHTML=`<div class="modal dark rankm"><div class="res jobm"><button class="rb x" data-a="prof" aria-label="닫기">✕</button><h2>직급표</h2><p class="qt">지금 Lv ${lv} · ${JOBS[cur][1]}</p><div class="jls">${JOBS.map(([l,n],i)=>`<div class="jl ${i<cur?'got':i===cur?'now':''}"><b>${n}</b><span>Lv ${l}</span><em>${i?`${ic('gem')}${JOB_GEM*i}`:'-'}</em>${i===cur+1?`<small>앞으로 ${l-lv}레벨</small>`:''}</div>`).join('')}</div></div></div>`;
+  $('.jl.now')?.scrollIntoView({block:'center'})};
+{const P=App.act.prof;App.act.prof=function(...a){const r=P.apply(this,a);const x=$('#dyn .res .nxj');if(x)x.insertAdjacentHTML('beforeend',' <button class="lnk" data-a="jobs">직급표</button>');return r}}
+
+// 13) 홈 화면 캐릭터 발밑에 내 전투력
+{const F=App.page.fight;App.page.fight=function(){return F.call(this)+`<div class="mypw" style="top:${Math.round(this.H*.61+24)}px">${ic('fight')}<b>${fmt(Meta.power())}</b></div>`}}
+
+// ───────── 6e. 펫: 하늘을 나는 동료. 편의 펫(자동 연격·자동 선택/반복 출근)과 전투 펫 ─────────
+const wing=(c,k,x,y,s=1)=>ob(c,pa(`M${x} ${y}Q${x+k*16*s} ${y-16*s} ${x+k*22*s} ${y-4*s}Q${x+k*14*s} ${y+2*s} ${x} ${y+6*s}Z`),'#fff','#dfe3ea',2.6);
+const PET_ART={
+ owl:c=>{wing(c,-1,-12,-24);wing(c,1,12,-24);ob(c,el(0,-22,15,17),'#c98a4a','#a06a34');ob(c,el(0,-18,9,10),'#f2d6ae',null,0);
+   for(const x of[-6,6]){ob(c,el(x,-27,6),'#fff',null,2.4);f(c,el(x+1,-27,3),INK)}ob(c,pa('M-3 -21L3 -21L0 -16Z'),'#ffb13a',null,2);ob(c,pa('M-12 -36L-8 -42L-4 -37M4 -37L8 -42L12 -36'),'#c98a4a',null,2.4)},
+ drone:c=>{st(c,pa('M-18 -30H18'),INK,4);for(const x of[-18,18]){ob(c,el(x,-34,9,2.6),'#dfe6f0',null,2)}ob(c,rr(-14,-30,28,20,6),'#8fa3b8','#6d8199');ob(c,rr(-10,-27,20,12,3),'#2d2838',null,2);f(c,el(-4,-21,2.2),'#7ff5d6');f(c,el(4,-21,2.2),'#7ff5d6');st(c,pa('M0 -10V-4'),INK,3);f(c,el(0,-3,2.6),'#ff5a4d')},
+ plane:c=>{ob(c,pa('M-22 -22L22 -34L-4 -10L-8 -18Z'),'#fff','#dfe3ea',3);ob(c,pa('M-8 -18L22 -34L-2 -22Z'),'#e8edf5',null,2);eyes(c,2,-25,4,2.4)},
+ pig:c=>{wing(c,-1,-10,-26,.8);wing(c,1,10,-26,.8);ob(c,el(0,-20,17,14),'#ff9db5','#e8739a');ob(c,rr(-5,-35,10,4,2),'#3a3752',null,1.6);ob(c,el(-14,-18,5,4.4),'#ffb6c8',null,2.2);f(c,el(-15.5,-18,1.2),INK);f(c,el(-12.5,-18,1.2),INK);eyes(c,-4,-23,5,2.6);
+   st(c,pa('M-10 -6V-2M8 -6V-2'),INK,4);ob(c,el(10,-34,5),'#ffcf5a','#d9a23a',2)},
+ fairy:c=>{wing(c,-1,-10,-30,.8);wing(c,1,10,-30,.8);ob(c,pa('M-12 -32L-9 -8Q0 -4 9 -8L12 -32Z'),'#fff','#dfe3ea');ob(c,rr(-14,-36,28,6,3),'#b5794a',null,2.4);st(c,pa('M12 -26Q20 -26 18 -18Q16 -14 10 -15'),INK,3);
+   eyes(c,-1,-22,5,2.8);st(c,pa('M-4 -15Q0 -12 4 -15'));st(c,el(0,-44,9,2.4),'#ffe27a',3)},
+ cat:c=>{wing(c,-1,-10,-26,.8);wing(c,1,10,-26,.8);ob(c,el(0,-18,15,14),'#fff','#e6e9f0');ob(c,pa('M-13 -26L-12 -38L-4 -30ZM13 -26L12 -38L4 -30Z'),'#fff','#e6e9f0',2.6);f(c,el(-8,-30,3,2.4),'#ffb6c8');
+   eyes(c,-3,-20,6,2.6);st(c,pa('M-6 -13Q-3 -11 0 -13Q3 -11 6 -13'),INK,2.2);ob(c,el(16,-26,5,6),'#fff','#e6e9f0',2.4);ob(c,el(-6,-6,6,2.4),'#ff5a4d',null,1.6);ob(c,el(-6,-3,3),'#ffcf5a',null,1.6)},
+};
+for(const[k,d]of Object.entries(PET_ART))GAME_SPRITES.push(['pet_'+k,30,48,d]);
+for(const[k,d]of Object.entries(PET_ART))UI_ICONS['pet_'+k]=c=>{c.translate(0,22);c.scale(1.15,1.15);d(c)};
+UI_ICONS.pawn=c=>{ob(c,el(0,6,14,12),'#ffb6c8','#e8739a');for(const[x,y]of[[-12,-10],[-4,-17],[4,-17],[12,-10]])ob(c,el(x,y,5.4,6),'#ffb6c8','#e8739a',2.4)};
+
+const Pet={
+  d(){const d=Save.d;d.pet??={own:{},eq:[null,null],opt:{ultBoss:true,auto:true}};return d.pet},
+  def:id=>PET.list.find(p=>p.id===id),
+  open(){return Save.d.max>=PET.unlock},
+  slots(){return Save.d.max>=PET.slot2?2:1},
+  on(){const p=this.d();return p.eq.slice(0,this.slots()).filter(id=>id&&p.own[id])},
+  has(id){return this.on().includes(id)},
+  val(id){const x=this.def(id),lv=this.d().own[id]||1;return x.v+x.up*(lv-1)},
+  cost(id){const x=this.def(id),lv=this.d().own[id]||0;return Math.round(x.gold*PET.costUp**Math.max(0,lv-1))},
+  text(id,lv){const x=this.def(id),v=x.v+x.up*(lv-1),p=n=>(n*100).toFixed(n<.1?1:0)+'%';
+    return{atk:`공격 +${p(v)}`,hp:`체력 +${p(v)}`,plane:`팀 피해의 ${p(v)}만큼 추가`,gold:`골드 +${p(v)}`,heal:`초당 체력 ${p(v)} 회복`,crit:`치명타 +${p(v)}`}[x.st]},
+};
+// 능력치 반영
+{const B=Meta.base;Meta.base=function(){const b=B.call(this);if(Save.d?.pet)for(const id of Pet.on()){const x=Pet.def(id),v=Pet.val(id);if(x.st==='atk')b.atk*=1+v;if(x.st==='hp')b.hp*=1+v;if(x.st==='crit')b.crit=Math.min(.6,b.crit+v)}return b}}
+{const R=Meta.relic;Meta.relic=function(){const r=R.call(this);if(Save.d?.pet&&Pet.has('pig'))r.gold*=1+Pet.val('pig');return r}}
+// 전투: 종이비행기 · 커피 요정
+{const T=Battle.prototype.tick;Battle.prototype.tick=function(dt){T.call(this,dt);if(this.state!=='fight'||!Save.d?.pet)return;const k=this.knight;
+  if(Pet.has('plane')&&(this.petP=(this.petP||0)+dt)>1.2){this.petP=0;// 지난 1.2초 동안 팀이 준 피해(비행기 몫 제외)의 v%만큼 → 후반에도 같은 비율로 강해진다
+    const got=Math.max(0,this.dealt-(this.petM??this.dealt)-(this.petL||0)),want=got*Pet.val('plane'),m=Math.max(.3,want/Math.max(1,k.st.atk*(1+k.st.crit*(k.st.cdm-1))));this.petM=this.dealt;const tg=this.rand();this.petL=tg?want:0;if(tg)this.bullet({x:k.x-10,y:this.G-96,vx:360,r:14,mult:m,spr:'pet_plane',s:.7})}
+  if(Pet.has('fairy')&&(this.petH=(this.petH||0)+dt)>1){this.petH=0;if(k.alive&&k.hp<k.maxHp)k.heal(k.maxHp*Pet.val('fairy'))}}}
+// 그리기: 기사 뒤 하늘에서 둥실둥실
+const drawPets=(c,x,y,t,s=1)=>Pet.on().forEach((id,i)=>Atlas.draw(c,'pet_'+id,x-30-i*34,y-92*s-i*8+Math.sin(t*3+i*1.7)*6,.9*s));
+{const D=Battle.prototype.drawActors;Battle.prototype.drawActors=function(c){D.call(this,c);if(Save.d?.pet&&this.knight.alive&&this.o.mode!=='arena')drawPets(c,this.knight.x,this.G,this.time)}}
+{const R=App.render;App.render=function(){R.call(this);if(this.mode==='home'&&this.tab==='fight'&&Save.d?.pet)drawPets(this.cx.act,195,this.b.G+16,this.ht||0,this.H<700?1:1.15)}}
+
+// 편의 펫 1: 알림 부엉이 → 연격이 차면 대신 누른다 (기본: 보스가 있을 때만)
+setInterval(()=>{const b=App.b;if(App.mode!=='battle'||App.paused||!b||b.state!=='fight'||b.ult<100||!Save.d?.pet||!Pet.has('owl'))return;
+  if(Pet.d().opt.ultBoss&&!b.bosses.live.some(e=>e.alive))return;App.act.ult.call(App)},300);
+// 편의 펫 2: 비서 드론 → 선택지 3개 중 하나를 대신 고르고, 이벤트도 고른다
+{const P=App.pick;App.pick=function(){P.call(this);if(Save.d?.pet&&Pet.has('drone'))setTimeout(()=>{const cs=[...document.querySelectorAll('#dyn .cards .card')];if(App.mode==='battle'&&cs.length)cs[Math.random()*cs.length|0].click()},900)}}
+{const E=App.event;App.event=function(){E.call(this);if(Save.d?.pet&&Pet.has('drone'))setTimeout(()=>{const cs=[...document.querySelectorAll('#dyn .evs .ev')];if(App.mode==='battle'&&cs.length)cs[Math.random()*cs.length|0].click()},900)}}
+// 비서 드론 + '자동 반복 출근' 켜짐 → 전투가 끝나면 홈으로 갔다가 다시 출근 (요일 던전·보스전·PvP는 제외)
+{const R=App.result;App.result=function(win){const o=this.b?.o;R.call(this,win);if(!Save.d?.pet||!Pet.has('drone')||!Pet.d().opt.auto||o?.mode!=='run'||o.dun)return;
+  clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(!$('#dyn [data-a=quit]'))return;App.act.quit.call(App);let n=0;const go=()=>{if(App.mode!=='home'||++n>20)return;const m=$('#dyn .modal');if(m){m.click();setTimeout(go,400);return}App.act.start.call(App)};setTimeout(go,600)},2500)}}
+
+// 화면: 장비 탭 안의 '펫'
+Pet.page=function(tb){const p=Pet.d(),sl=Pet.slots();
+  return`<section class="sheet pets">${tb}<div class="psl">${[0,1].map(i=>{const id=p.eq[i],x=id&&Pet.def(id),lk=i>=sl;return`<div class="ps ${lk?'lk':''}">${lk?`${ic('lock')}<small>${PET.slot2}층 해금</small>`:x?`<span class="pa">${ic('pet_'+id,'xl')}</span><b>${x.n}</b><button class="lnk" data-a="pout:${i}">빼기</button>`:'<small>빈 자리</small>'}</div>`}).join('')}</div>
+   <div class="pls">${PET.list.map(x=>{const lv=p.own[x.id]||0,eq=p.eq.slice(0,sl).includes(x.id),c=Pet.cost(x.id),cap=lv>=Math.min(Save.d.plv,PET.max);return`<div class="pc ${eq?'on':''}" style="--c:${x.c}"><span class="pa">${ic('pet_'+x.id,'xl')}</span><span class="pt"><b>${x.n} <em>${x.k}${lv?' · Lv'+lv:''}</em></b><small>${x.t}</small><small class="pv">${Pet.text(x.id,lv||1)}${lv?` → ${Pet.text(x.id,lv+1).replace(/^[^+0-9]*/,'')}`:''}</small></span>
+     <span class="pb">${lv?`<button class="btn ${eq?'blue':'gray'}" data-a="pequip:${x.id}">${eq?'함께하는 중':'데려가기'}</button><button class="btn" data-a="pup:${x.id}" ${Save.d.gold>=c&&!cap?'':'disabled'}>${cap?'레벨 한도':`${ic('train')}<span>${ic('gold')}${fmt(c)}</span>`}</button>`:`<button class="btn" data-a="pbuy:${x.id}" ${Save.d.gem>=x.gem?'':'disabled'}>${ic('gem')}${x.gem}</button>`}</span></div>`}).join('')}</div>
+   <div class="popt"><button class="setb ${p.opt.ultBoss?'on':''}" data-a="popt:ultBoss">${ic('pet_owl')}<b>부엉이: 보스 때만 연격</b><em>${p.opt.ultBoss?'켜짐':'꺼짐 (준비되면 바로)'}</em></button><button class="setb ${p.opt.auto?'on':''}" data-a="popt:auto">${ic('pet_drone')}<b>드론: 자동 반복 출근</b><em>${p.opt.auto?'켜짐':'꺼짐'}</em></button></div>
+   <p class="test">편의 펫은 능력이 약해요. 편하게 방치할지, 전투 펫으로 강해질지 골라 보세요</p></section>`};
+Object.assign(App.act,{
+  pbuy(id){const x=Pet.def(id),p=Pet.d(),d=Save.d;if(p.own[id]||d.gem<x.gem)return;d.gem-=x.gem;p.own[id]=1;const i=p.eq.slice(0,Pet.slots()).indexOf(null);if(i>=0)p.eq[i]=id;Save.put();Snd.play('win');this.draw();this.after()},
+  pup(id){const p=Pet.d(),d=Save.d,c=Pet.cost(id);if(!p.own[id]||d.gold<c||p.own[id]>=Math.min(d.plv,PET.max))return;d.gold-=c;p.own[id]++;Q.add('up');Save.put();Snd.play('up');this.draw();this.after()},
+  pequip(id){const p=Pet.d(),sl=Pet.slots(),i=p.eq.indexOf(id);if(i>=0&&i<sl){p.eq[i]=null}else{let j=p.eq.slice(0,sl).indexOf(null);if(j<0)j=sl-1;p.eq[j]=id}Save.put();this.draw();this.after()},
+  pout(i){Pet.d().eq[+i]=null;Save.put();this.draw();this.after()},
+  popt(k){const o=Pet.d().opt;o[k]=!o[k];Save.put();this.draw();this.after()},
+});
+REPEAT.add('pup');
+
+// ───────── 6f. 기능 해금 + 튜토리얼 개편 ─────────
+// 해금: UNLOCK 표(층 기준). 홈 버튼은 잠기면 자물쇠 + '○층'.
+const Unl={ok:k=>!UNLOCK[k]||Save.d.max>=UNLOCK[k].st||Gate.slot==='dev'};
+const UNL_BTN=[['[data-a="spin"]','spin'],['[data-a="rank:stage"]','rank'],['.frb','friend'],['.misb','mission'],['.colb','col'],['.dunb','dun'],['.achb','ach'],['[data-a="raidpop"]','boss'],['[data-a="pvp"]','pvp'],['[data-a="guild:siege"]','guild']];
+{const D=App.draw;App.draw=function(){D.call(this);if(this.mode!=='home'||this.tab!=='fight')return;for(const[s,k]of UNL_BTN){const b=$('#stat').querySelector(s);if(!b||Unl.ok(k))continue;b.classList.add('lockd');b.dataset.a='locked:'+k;b.querySelector('u')?.remove();b.insertAdjacentHTML('beforeend',`<i class="lkk">${ic('lock')}${UNLOCK[k].st}층</i>`)}}}
+App.act.locked=function(k){const u=UNLOCK[k];if(!u)return;Snd.play('tap');$('#stat .qpop')?.remove();$('#stat').insertAdjacentHTML('beforeend',`<div class="qpop">${ic('lock')} ${u.n}은(는) ${u.st}층에 도달하면 열려요</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),1400)};
+Snd.T.tap??=[500,500,.04,'sine',.03];
+
+// ── 처음 배우기: 전투 → (선택지 안내) → 장비 상자 구매 → 합성 → 강화 → 단련 → 다시 출근 ──
+const TUT2=[
+  {tab:'fight',sel:'.go',act:'start',t:'출근 버튼을 눌러 첫 전투를 시작해요!'},
+  {tab:'fight',sel:'.tab[data-a="tab:gear"]',act:'tab:gear',t:'전투에서 얻은 장비는 장비 탭에 있어요'},
+  {tab:'gear',sel:'[data-a="chest"]',act:'chest',t:'보석으로 장비 상자를 열어 새 장비를 얻어요'},
+  {tab:'gear',sel:'[data-a="merge"]',act:'merge',t:'같은 등급 장비 3개가 모이면<br>합성해서 한 단계 높은 등급으로!'},
+  {tab:'gear',sel:'.slot[data-a="slot:0"]',act:'slot',t:'장비를 누르면 골드로 강화할 수 있어요'},
+  {tab:'gear',sel:'.tab[data-a="tab:train"]',act:'tab:train',t:'단련 탭으로 가 볼까요?'},
+  {tab:'train',sel:'.sheet.train [data-a="train"]',act:'train',t:'골드로 기본 능력을 올려요.<br>길게 누르면 연속으로 돼요'},
+  {tab:'train',sel:'.tab[data-a="tab:fight"]',act:'tab:fight',t:'강해졌으니 다시 출근해요!'},
+];
+// ── 기능이 열릴 때 한 번씩 보여 주는 안내 (조건이 맞을 때만) ──
+const TIPS=[
+  {k:'mission',when:()=>Q.dot(),s:[{sel:'.misb',act:'quest',t:'미션 하나를 완료했어요!<br>눌러서 보상을 받아 봐요'},{sel:'#dyn [data-a$=":each"]',act:'qget',dyn:1,t:'모두 받기로 완료한 미션 보상을 한 번에!'}]},
+  {k:'col',when:()=>Col.dot(),s:[{sel:'.colb',act:'col',t:'도감이 열렸어요! 만난 몬스터와 장비가 모여요'},{sel:'#dyn [data-a^="cget:*"]',act:'cget',dyn:1,t:"'모두 등록'을 눌러야<br>보석과 능력 보너스를 받아요"}]},
+  {k:'spin',s:[{sel:'[data-a="spin"]',act:'spin',t:'룰렛이 열렸어요! 시간이 차면 무료로 돌려요'}]},
+  {k:'rank',s:[{sel:'[data-a="rank:stage"]',act:'rank',t:'랭킹이 열렸어요! 주간 순위로 매주 보상을 받아요'}]},
+  {k:'ach',s:[{sel:'.achb',act:'ach',t:'업적이 열렸어요! 목표를 이루면 보석과 칭호를 받아요'}]},
+  {k:'boss',s:[{sel:'[data-a="raidpop"]',act:'raidpop',t:'보스전이 열렸어요! 하루 3번, 시간 안에 최대한 피해를 줘요'}]},
+  {k:'relic',s:[{sel:'.tab[data-a="tab:gear"]',act:'tab:gear',t:'유물이 열렸어요! 장비 탭으로 가요'},{sel:'[data-a="gsub:r"]',act:'gsub',tab:'gear',t:'열쇠로 유물을 뽑아 능력을 올려요'}]},
+  {k:'dun',s:[{sel:'.dunb',act:'dun',t:'요일 던전이 열렸어요!<br>요일마다 보상이 달라지는 하루 숙제예요'}]},
+  {k:'friend',s:[{sel:'.frb',act:'fr',t:'친구가 열렸어요! 친구와 결투하고,<br>쓰러질 때 도움을 받아요'}]},
+  {k:'pvp',s:[{sel:'[data-a="pvp"]',act:'pvp',t:'PvP가 열렸어요! 비슷한 실력의 직원과 겨뤄요'}]},
+  {k:'guild',s:[{sel:'[data-a="guild:siege"]',act:'guild',t:'길드전이 열렸어요! 길드에 들어가 회사를 차지해요'}]},
+  {k:'pet',s:[{sel:'.tab[data-a="tab:gear"]',act:'tab:gear',t:'펫이 열렸어요! 장비 탭으로 가요'},{sel:'[data-a="gsub:p"]',act:'gsub',tab:'gear',t:'펫은 하늘을 날며 도와줘요.<br>편의 펫은 방치 플레이를 도와줘요'}]},
+  {k:'coll',s:[{sel:'.tab[data-a="tab:gear"]',act:'tab:gear',t:'컬렉션이 열렸어요! 장비 탭으로 가요'},{sel:'[data-a="gsub:c"]',act:'gsub',tab:'gear',t:'시계·옷·자동차·집을 모으면 능력이 올라요'}]},
+  {k:'market',s:[{sel:'.tab[data-a="tab:shop"]',act:'tab:shop',t:'거래소가 열렸어요! 상점 탭으로 가요'},{sel:'.mktb',act:'market',tab:'shop',t:'고급 장비를 다른 직원과 사고팔 수 있어요'}]},
+];
+{const L=Save.load;Save.load=function(){L.call(this);const d=this.d;if(!d.tips){d.tips={};if(d.tut>=99)for(const x of TIPS)if(Save.d.max>=(UNLOCK[x.k]?.st??0)&&!x.when)d.tips[x.k]=99}if(d.tut>=99&&d.tutv!==2){d.tutv=2}if(d.tut<99&&d.tut>TUT2.length)d.tut=99}}
+Object.assign(Tut,{
+  cur(){const d=Save.d;if(!d||App.mode!=='home'||!Gate.slot)return null;
+    if(d.tut<TUT2.length)return{s:TUT2[d.tut],main:1};
+    for(const x of TIPS){const i=d.tips?.[x.k]||0;if(i>=99||!Unl.ok(x.k)||(x.when&&!i&&!x.when()))continue;if(i>=x.s.length){d.tips[x.k]=99;continue}return{s:x.s[i],x}}return null},
+  on(){return!!this.cur()},
+  step(){return this.cur()?.s},
+  render(){if(!this.el){this.el=document.createElement('div');this.el.id='tut';$('#ui').appendChild(this.el)}const E=this.el,cu=this.cur();
+    if(!cu||$('#gate').innerHTML){E.innerHTML='';return}let s=cu.s;const dyn=$('#dyn').innerHTML;
+    if(dyn&&!s.dyn){E.innerHTML='';return}
+    if(!s.dyn&&s.tab&&App.tab!==s.tab&&!s.act.startsWith('tab:'))s={sel:`.tab[data-a="tab:${s.tab}"]`,t:'이쪽으로 가요'};
+    const t=document.querySelector(s.dyn?s.sel:'#stat '+s.sel);if(!t||!t.getClientRects().length){E.innerHTML='';return}
+    const u=$('#ui').getBoundingClientRect(),k=u.width/App.W,r=t.getBoundingClientRect(),x=(r.left-u.left)/k,y=(r.top-u.top)/k,w=r.width/k,h=r.height/k;
+    const below=y<App.H*.55,bx=Math.max(12,Math.min(App.W-252,x+w/2-120)),by=below?y+h+44:0;
+    E.innerHTML=`<i class="tring" style="left:${x-6}px;top:${y-6}px;width:${w+12}px;height:${h+12}px"></i><i class="tfin ${below?'':'up'}" style="left:${x+w/2-18}px;top:${below?y+h-4:y-46}px">${below?'👆':'👇'}</i><div class="tbub" style="left:${bx}px;${below?`top:${by}px`:`bottom:${App.H-y+50}px`}"><p>${s.t}</p><div><small>${cu.main?`${Save.d.tut+1}/${TUT2.length}`:'새 기능'}</small>${t.disabled?'<button data-t="next">다음</button>':''}<button data-t="skip">${cu.main?'건너뛰기':'닫기'}</button></div></div>`},
+  next(){const d=Save.d,cu=this.cur();if(!cu)return;
+    if(cu.main){d.tut++;if(d.tut>=TUT2.length){d.tut=99;d.gem+=TUT_GEM;Save.notes.push(`<h2>신입 교육 완료!</h2><div class="rw">${ic('gem')}<b>+${TUT_GEM}</b></div><p>층을 올라가면 새 기능이 하나씩 열려요</p>`);setTimeout(()=>{if(App.mode==='home'&&!$('#dyn').innerHTML){App.draw();App.after()}},50)}}
+    else{d.tips??={};d.tips[cu.x.k]=(d.tips[cu.x.k]||0)+1;if(d.tips[cu.x.k]>=cu.x.s.length)d.tips[cu.x.k]=99}
+    Save.put();setTimeout(()=>this.render(),30)},
+  skip(){const d=Save.d,cu=this.cur();if(!cu)return;if(cu.main)d.tut=99;else{d.tips??={};d.tips[cu.x.k]=99}Save.put();this.render()},
+});
+// 미션 완료·도감 발견처럼 '조건'이 생기면 안내가 뜨도록 가끔 다시 그린다
+setInterval(()=>{if(App.mode==='home')Tut.render()},1500);
+
+// 전투 중 첫 선택지 · 첫 이벤트 안내
+{const P=App.pick;App.pick=function(){P.call(this);const d=Save.d;if(d.tipPick||(d.pet&&Pet.has('drone')))return;$('#dyn .cards')?.insertAdjacentHTML('afterbegin','<p class="tipb">👇 마음에 드는 능력을 <b>하나</b> 골라요!<br><small>고른 능력은 이번 전투 동안 계속 쌓여요</small></p>')}}
+{const E=App.event;App.event=function(){E.call(this);const d=Save.d;if(d.tipEv||(d.pet&&Pet.has('drone')))return;$('#dyn .evs')?.insertAdjacentHTML('afterbegin','<p class="tipb">길목 이벤트! 둘 중 <b>하나</b>를 골라요</p>')}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a||'';const d=Save.d;if(!d)return;if(a.startsWith('learn:')&&!d.tipPick){d.tipPick=1;Save.put()}if(a.startsWith('ev:')&&!d.tipEv){d.tipEv=1;Save.put()}},true);
+
+// ───────── 6g. 컬렉션: 시계 · 옷 · 자동차 · 집을 사 모으면 능력이 오른다 ─────────
+UI_ICONS.cl_watch=c=>{ob(c,rr(-7,-28,14,56,4),'#3a3752',null,2.4);ob(c,el(0,0,17),'#d8dee8','#9aa6bb');ob(c,el(0,0,12),'#fff',null,2);st(c,pa('M0 0V-8M0 0L6 3'),INK,2.6)};
+UI_ICONS.cl_suit=c=>{ob(c,pa('M-20 -18L-8 -26L0 -14L8 -26L20 -18L22 26H-22Z'),'#463d60','#2d2838');ob(c,pa('M-6 -24L0 -12L6 -24Z'),'#fff',null,2);ob(c,pa('M-2 -14H2L4 8L0 12L-4 8Z'),'#d9534f',null,2)};
+UI_ICONS.cl_car=c=>{ob(c,pa('M-26 8V-4Q-24 -10 -16 -11L-9 -20H10L18 -11Q26 -10 27 -3V8Z'),'#59c8ff','#3a8fd0');ob(c,pa('M-6 -17H8L13 -11H-10Z'),'#dff4ff',null,2);ob(c,el(-14,9,6),INK,null,1);ob(c,el(15,9,6),INK,null,1);f(c,el(-14,9,2.4),'#c9d1df');f(c,el(15,9,2.4),'#c9d1df')};
+UI_ICONS.cl_house=c=>{ob(c,pa('M-22 -2L0 -24L22 -2Z'),'#ef5350','#bf3440');ob(c,rr(-17,-4,34,28,2),'#fff3dc','#e0c9a0');ob(c,rr(-5,8,10,16,2),'#b5794a',null,2.2);ob(c,rr(-14,1,8,7,1),'#bfe3f7',null,2);ob(c,rr(6,1,8,7,1),'#bfe3f7',null,2)};
+const Coll={
+  d(){return Save.d.coll??={}},
+  has(c,t){return!!this.d()[c+t]},
+  cost(t){return Math.round(420*CFG.goldChap**COLL.at[t]*COLL.runs)},
+  can(t){return Save.d.max>=COLL.at[t]},
+  count(){return Object.keys(this.d()).length},
+  full(c){return[0,1,2,3,4].every(t=>this.has(c,t))},
+  bonus(st){let v=0;for(const x of COLL.list)if(x.st===st){for(let t=0;t<5;t++)if(this.has(x.id,t))v+=x.v;if(this.full(x.id))v+=COLL.set}return v},
+  all(){return this.count()>=20},
+};
+{const B=Meta.base;Meta.base=function(){const b=B.call(this);if(Save.d){const a=Coll.all()?COLL.all:0;b.atk*=1+Coll.bonus('atk')+a;b.hp*=1+Coll.bonus('hp')+a}return b}}
+{const R=Meta.relic;Meta.relic=function(){const r=R.call(this);if(Save.d){r.gold*=1+Coll.bonus('gold');r.xp*=1+Coll.bonus('xp')}return r}}
+{const C=Idle.calc;Idle.calc=function(m){const r=C.call(this,m);r.gold=Math.round(r.gold*(1+Coll.bonus('xp')*2));return r}}
+Coll.page=function(tb){const d=Save.d;
+  return`<section class="sheet colls">${tb}<p class="cbn">컬렉션 <b>${this.count()}/20</b><small>한 종류 5개를 다 모으면 +${COLL.set*100}%, 20개를 다 모으면 공격·체력 +${COLL.all*100}%</small></p>
+   ${COLL.list.map(x=>`<div class="crow"><div class="crh"><b>${ic('cl_'+x.id)}${x.n}</b><small>${x.t} +${Math.round(this.bonus(x.st)*100)}%${this.full(x.id)?' · 세트 완성!':''}</small></div><div class="ccs">${x.items.map((n,t)=>{const own=this.has(x.id,t),ok=this.can(t),c=this.cost(t);
+     return`<button class="cci ${own?'own':''}" style="--c:${COLL.col[t]}" data-a="cbuy:${x.id}:${t}" ${own||!ok?'disabled':''}><span class="cic">${ic('cl_'+x.id,own?'':'off')}</span><b>${n}</b><small>${own?'보유':ok?`${ic('gold')}${fmt(c)}`:`${COLL.at[t]}층`}</small></button>`}).join('')}</div></div>`).join('')}
+   <p class="test">하나당 ${COLL.list.map(x=>`${x.n} ${x.t} +${Math.round(x.v*100)}%`).join(' · ')}</p></section>`};
+App.act.cbuy=function(id,t){t=+t;const x=COLL.list.find(q=>q.id===id),c=Coll.cost(t);if(!x||Coll.has(id,t)||!Coll.can(t))return;
+  if(Save.d.gold<c){$('#stat').insertAdjacentHTML('beforeend','<div class="qpop">골드가 부족해요</div>');setTimeout(()=>$('#stat .qpop')?.remove(),1000);return}
+  $('#dyn').innerHTML=`<div class="modal dark"><div class="res">${ic('cl_'+id,'hero')}<h2>${x.items[t]}</h2><p>${x.t} +${Math.round(x.v*100)}%</p><div class="rw">${ic('gold')}<b>${fmt(c)}</b></div><div class="two"><button class="btn gray" data-a="shut">취소</button><button class="btn" data-a="cbuyok:${id}:${t}">구매</button></div></div></div>`};
+App.act.cbuyok=function(id,t){t=+t;const c=Coll.cost(t),d=Save.d;if(d.gold<c||Coll.has(id,t))return;d.gold-=c;Coll.d()[id+t]=1;Save.put();Snd.play('win');Vib.go('win');this.close();this.draw();this.after();
+  if(Coll.full(id)||Coll.all())$('#stat').insertAdjacentHTML('beforeend',`<div class="qpop">${Coll.all()?'컬렉션 전부 완성!':'세트 완성!'}</div>`),setTimeout(()=>$('#stat .qpop')?.remove(),1500)};
+// 장비 탭: 장비 · 유물 · 펫 · 컬렉션
+{const G=App.page.gear;App.page.gear=function(){const g=this.gs||'',U=k=>Save.d.max>=UNLOCK[k].st;if(g==='p'&&!U('pet')||g==='c'&&!U('coll')||g==='r'&&!U('relic'))this.gs='';
+  const tabs=[['','장비'],['r','유물','relic',Save.d.key||RELICS.some(x=>Meta.relUp(x))],['p','펫','pet'],['c','컬렉션','coll']].map(([k,n,u,dot])=>{const lk=u&&!U(u);return`<button class="btn ${(this.gs||'')===k?'blue':'gray'} ${lk?'lkt':''}" data-a="${lk?'locked:'+u:'gsub:'+k}">${lk?ic('lock'):''}${n}${dot&&!lk?'<u></u>':''}</button>`}).join('');
+  const tb=`<div class="two tabs2 four">${tabs}</div>`;if(this.gs==='p')return Pet.page(tb);if(this.gs==='c')return Coll.page(tb);
+  return G.call(this).replace(/<div class="two tabs2">[\s\S]*?<\/div>/,tb)}}
+
+// ───────── 6h. 거래소: 영웅·전설·신화 장비를 보석으로 사고판다 (즉시구매 + 경매) ─────────
+// 서버(Firestore) market/<id> 문서 하나가 매물 하나. 보석·장비의 실제 이동은 각자 기기에서 하고,
+// 서버 규칙이 '먼저 산 사람 한 명', '더 높은 입찰만', '마감 전에만', '본인만 정산'을 지킨다.
+//  · 판매자: 올릴 때 장비를 뺀다 → 팔리면 가격의 90%(세금 10%) 보석을 받는다 / 안 팔리면 장비를 돌려받는다
+//  · 구매자: 즉시구매는 바로 보석을 내고 장비를 받는다
+//  · 입찰자: 입찰할 때 보석을 맡긴다 → 더 높은 입찰이 오면 돌려받고, 낙찰되면 장비를 받는다
+UI_ICONS.mkt=c=>{ob(c,pa('M-24 22H24V28H-24Z'),'#8a6a4a','#6a4f36');ob(c,pa('M-3 -20H3V22H-3Z'),'#c9a46c');ob(c,pa('M-22 -14H22V-9H-22Z'),'#e0bf86','#b48f55');
+  ob(c,pa('M-17 -9L-26 8H-8Z'),'#ffd56a',null,2);ob(c,pa('M17 -9L8 8H26Z'),'#ffd56a',null,2);ob(c,el(-17,8,9,3),'#ffcf4a');ob(c,el(17,8,9,3),'#ffcf4a')};
+const Mkt={list:[],mine:[],ready:false,busy:false,tab:'all',sel:null,err:'',
+  d(){return Save.d.mkt??={bids:{},log:[]}},
+  floor:g=>MKT.floor[g],ceil:g=>MKT.floor[g]*MKT.maxMul,
+  net:p=>Math.floor(p*(1-MKT.tax)),
+  next(x){return x.b?Math.ceil(x.p*(1+MKT.step)):x.p0},
+  left(x){const s=Math.max(0,x.end-Date.now())/1000|0;return s>=3600?`${s/3600|0}시간 ${(s%3600)/60|0}분`:s>=60?`${s/60|0}분`:`${s}초`},
+  nm(x){return`${CFG.grades[x.g].n} ${CFG.slots[x.i].n}`},
+  icon(x){return`<span class="mki" style="--c:${CFG.grades[x.g].c}">${ic(slotIc(x.i))}</span>`},
+  log(t){const l=this.d().log;l.unshift({t,at:Date.now()});l.length=Math.min(l.length,20)},
+  async db(){const b=await Net.backend();if(!b?.fb)throw'off';return b},
+  // 서버에서 매물 목록과 내 매물을 가져오고, 끝난 거래를 정산한다
+  async pull(){const{db,uid}=await this.db();this.uid=uid;const now=Date.now();
+    const[a,m]=await Promise.all([db.collection('market').where('end','>',now).orderBy('end').limit(80).get(),db.collection('market').where('s','==',uid).get()]);
+    this.list=a.docs.map(x=>({...x.data(),id:x.id})).filter(x=>!(x.t==='buy'&&x.b));this.mine=m.docs.map(x=>({...x.data(),id:x.id}));
+    // 내가 입찰한 경매도 따로 확인 (밀렸으면 환불, 낙찰이면 장비 받기)
+    const ids=Object.keys(this.d().bids);this.bidDocs=(await Promise.all(ids.map(id=>db.doc('market/'+id).get().catch(()=>null)))).map((s,k)=>({id:ids[k],x:s&&s.exists?{...s.data(),id:ids[k]}:null}));
+    await this.settle(db,uid);this.ready=true},
+  async settle(db,uid){const d=Save.d,now=Date.now();let ch=0;
+    for(const x of this.mine){const ref=db.doc('market/'+x.id),ended=x.t==='buy'?!!x.b||now>=x.end:now>=x.end;if(!ended)continue;
+      if(x.b&&!x.cs){await ref.update({cs:true});d.gem+=this.net(x.p);this.log(`${this.nm(x)} 판매 +${this.net(x.p)}보석`);ch=1;if(x.cw)await ref.delete().catch(()=>{})}
+      else if(!x.b){await ref.delete();d.inv[x.i][x.g]=(d.inv[x.i][x.g]||0)+1;this.log(`${this.nm(x)} 안 팔려서 돌려받음`);ch=1}
+      else if(x.cs&&x.cw)await ref.delete().catch(()=>{})}
+    for(const{id,x}of this.bidDocs||[]){const amt=this.d().bids[id];
+      if(!x){d.gem+=amt;delete this.d().bids[id];this.log(`입찰 보석 ${amt} 돌려받음`);ch=1;continue}
+      if(x.b!==uid){d.gem+=amt;delete this.d().bids[id];this.log(`${this.nm(x)} 입찰이 밀려 ${amt}보석 돌려받음`);ch=1;continue}
+      if(now>=x.end){if(!x.cw){await db.doc('market/'+id).update({cw:true});d.inv[x.i][x.g]=(d.inv[x.i][x.g]||0)+1;this.log(`${this.nm(x)} 낙찰!`);if(x.cs)await db.doc('market/'+id).delete().catch(()=>{})}delete this.d().bids[id];ch=1}}
+    if(ch){Save.put();App.draw?.()}},
+  // ── 판매 등록 ──
+  async sell(i,g,t,price,h){const d=Save.d;if(!MKT.grades.includes(g)||!(d.inv[i][g]>0))throw'장비가 없어요';price=Math.round(price);
+    if(price<this.floor(g)||price>this.ceil(g))throw`가격은 ${this.floor(g)}~${this.ceil(g)} 보석이에요`;if(this.mine.length>=MKT.maxList)throw`동시에 ${MKT.maxList}개까지 올릴 수 있어요`;
+    const{db,uid}=await this.db(),now=Date.now(),end=now+(t==='buy'?MKT.buyHours:h)*3600000;
+    d.inv[i][g]--;Save.put();
+    try{const ref=await db.collection('market').add({s:uid,sn:String(d.name).slice(0,8),i,g,t,p:price,p0:price,b:null,bn:'',end,at:now,cs:false,cw:false});this.mine.push({id:ref.id,s:uid,i,g,t,p:price,p0:price,b:null,end})}
+    catch(e){d.inv[i][g]++;Save.put();throw e}},
+  async cancel(id){const{db}=await this.db();const x=this.mine.find(m=>m.id===id);if(!x)return;
+    const s=await db.doc('market/'+id).get();if(!s.exists)return;if(s.data().b)throw'이미 입찰·구매가 있어서 내릴 수 없어요';
+    await db.doc('market/'+id).delete();Save.d.inv[x.i][x.g]=(Save.d.inv[x.i][x.g]||0)+1;this.mine=this.mine.filter(m=>m.id!==id);Save.put()},
+  // ── 즉시구매 / 입찰: 트랜잭션으로 '동시에 누른 사람' 중 한 명만 성공 ──
+  async buy(id){const{db,uid}=await this.db(),d=Save.d,ref=db.doc('market/'+id);let got=null;
+    await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)throw'이미 팔렸어요';const x=s.data();
+      if(x.t!=='buy'||x.b)throw'이미 팔렸어요';if(x.s===uid)throw'내 물건이에요';if(Date.now()>=x.end)throw'판매가 끝났어요';if(d.gem<x.p)throw'보석이 부족해요';
+      tx.update(ref,{b:uid,bn:String(d.name).slice(0,8),end:Date.now(),cw:true});got=x});
+    d.gem-=got.p;d.inv[got.i][got.g]=(d.inv[got.i][got.g]||0)+1;this.log(`${this.nm(got)} 구매 -${got.p}보석`);Save.put();return got},
+  async bid(id,amt){const{db,uid}=await this.db(),d=Save.d,ref=db.doc('market/'+id),had=this.d().bids[id]||0;let got=null;
+    await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)throw'경매가 끝났어요';const x=s.data(),now=Date.now();
+      if(x.t!=='auc')throw'경매 물건이 아니에요';if(x.s===uid)throw'내 물건이에요';if(now>=x.end)throw'경매가 끝났어요';
+      const min=this.next(x);if(amt<min)throw`${min}보석 이상 불러야 해요`;if(amt>this.ceil(x.g))throw`최대 ${this.ceil(x.g)}보석이에요`;
+      // 이미 최고 입찰자면 차액만, 아니면 전액을 맡긴다
+      const need=x.b===uid?amt-had:amt;if(d.gem<need)throw'보석이 부족해요';
+      // 마감 2분 전 입찰은 2분 연장 (막판 낚아채기 방지)
+      const end=x.end-now<120000?x.end+120000:x.end;tx.update(ref,{p:amt,b:uid,bn:String(d.name).slice(0,8),end});got={...x,need}});
+    d.gem-=got.need;this.d().bids[id]=amt;this.log(`${this.nm(got)} ${amt}보석 입찰`);Save.put()},
+  // ── 화면 ──
+  open(){if(!Unl.ok('market')){App.act.locked('market');return}this.tab='all';this.show();this.refresh()},
+  async refresh(){this.err='';this.busy=true;this.show();try{await this.pull()}catch(e){this.err=e==='off'?(window.claude?.use?'거래소는 앱·웹 주소에서 열려요':'서버에 연결 중이에요. 잠시 후 다시 열어 주세요'):Net.err(e)}this.busy=false;this.show()},
+  row(x,btn){return`<div class="mkr">${this.icon(x)}<span class="mkn"><b style="color:${CFG.grades[x.g].c}">${this.nm(x)}</b><small>${x.t==='buy'?'즉시구매':`경매 · ${x.b?esc(x.bn||'누군가')+' 최고':'입찰 없음'}`} · ${this.left(x)} 남음${x.sn?` · ${esc(x.sn)}`:''}</small></span>${btn}</div>`},
+  body(){const d=Save.d,me=this.uid;
+    if(this.tab==='all'){const l=this.list.filter(x=>x.s!==me);if(!l.length)return`<p class="mke">${this.busy?'불러오는 중…':'지금 올라온 물건이 없어요'}</p>`;
+      return l.map(x=>this.row(x,x.t==='buy'?`<button class="btn sm" data-a="xmbuy:${x.id}" ${d.gem>=x.p?'':'disabled'}>${ic('gem')}${x.p}</button>`:
+        `<button class="btn sm gold" data-a="xmbid:${x.id}" ${x.b===me?'disabled':''}>${x.b===me?'최고 입찰':`${ic('gem')}${this.next(x)}`}</button>`)).join('')}
+    if(this.tab==='sell'){const rows=[];CFG.slots.forEach((s,i)=>MKT.grades.forEach(g=>{const n=d.inv[i][g]||0;if(n>0)rows.push(`<div class="mkr">${this.icon({i,g})}<span class="mkn"><b style="color:${CFG.grades[g].c}">${CFG.grades[g].n} ${s.n} ×${n}</b><small>${Meta.grade(i)===g&&n===1?'⚠ 지금 장착 중 · ':''}최소 ${this.floor(g)} ~ 최대 ${this.ceil(g)}보석</small></span><button class="btn sm" data-a="xmsell:${i}-${g}">올리기</button></div>`)}));
+      return rows.join('')||`<p class="mke">팔 수 있는 장비가 없어요<br><small>영웅 등급 이상만 거래할 수 있어요</small></p>`}
+    const mine=this.mine.map(x=>this.row(x,x.b?`<em class="mkst">${x.t==='buy'?'판매됨':'입찰 중'}</em>`:`<button class="btn sm gray" data-a="xmcan:${x.id}">내리기</button>`)).join('');
+    const bids=(this.bidDocs||[]).filter(o=>o.x&&this.d().bids[o.id]).map(o=>this.row(o.x,`<em class="mkst">${o.x.b===me?'최고 입찰':'밀림'}</em>`)).join('');
+    const log=this.d().log.slice(0,8).map(l=>`<li>${esc(l.t)}</li>`).join('');
+    return`${mine?`<h4>내 판매</h4>${mine}`:''}${bids?`<h4>내 입찰</h4>${bids}`:''}${log?`<h4>최근 거래</h4><ul class="mkl">${log}</ul>`:''}${!mine&&!bids&&!log?'<p class="mke">아직 거래가 없어요</p>':''}`},
+  show(){const t=[['all','둘러보기'],['sell','팔기'],['me','내 거래']];
+    $('#dyn').innerHTML=`<div class="modal dark"><div class="res mkt"><h2>${ic('mkt')} 거래소</h2><p class="mkh">${ic('gem')}${fmt(Save.d.gem)} · 판매 세금 ${MKT.tax*100}% · 영웅 이상 장비만</p>
+      <div class="two tabs2">${t.map(([k,n])=>`<button class="btn ${this.tab===k?'blue':'gray'}" data-a="xmtab:${k}">${n}</button>`).join('')}</div>
+      <div class="mkb">${this.err?`<p class="er">${this.err}</p>`:this.body()}</div>
+      <div class="two"><button class="btn gray" data-a="xmref">새로고침</button><button class="btn" data-a="shut">닫기</button></div></div></div>`},
+  // 판매 설정 창
+  sellBox(i,g){this.sel={i,g,t:'buy',p:this.floor(g)*3,h:6};this.sellShow()},
+  sellShow(){const s=this.sel,f=this.floor(s.g),c=this.ceil(s.g);s.p=Math.max(f,Math.min(c,s.p));
+    $('#mks')?.remove();$('#dyn .mkt').insertAdjacentHTML('beforeend',`<div id="mks" class="mks"><h3>${this.icon(s)} ${this.nm(s)} 올리기</h3>
+      <div class="two tabs2"><button class="btn ${s.t==='buy'?'blue':'gray'}" data-a="xmst:buy">즉시구매</button><button class="btn ${s.t==='auc'?'blue':'gray'}" data-a="xmst:auc">경매</button></div>
+      <p>${s.t==='buy'?'판매가':'시작가(최소 입찰가)'}</p><div class="mkp"><button class="btn sm gray" data-a="xmpd:-10">-10%</button><b>${ic('gem')}${s.p}</b><button class="btn sm gray" data-a="xmpd:10">+10%</button></div>
+      <input type="range" min="${f}" max="${c}" step="1" value="${s.p}" data-mkp>
+      ${s.t==='auc'?`<div class="mkh2">${MKT.hours.map(h=>`<button class="${s.h===h?'on':''}" data-a="xmsh:${h}">${h}시간</button>`).join('')}</div>`:`<p class="mkn2">${MKT.buyHours}시간 동안 안 팔리면 돌아와요</p>`}
+      <p class="mkn2">팔리면 <b>${ic('gem')}${this.net(s.p)}</b> 받아요 (세금 ${MKT.tax*100}%)</p>
+      <div class="two"><button class="btn gray" data-a="xmsx">취소</button><button class="btn" data-a="xmsok">올리기</button></div></div>`);
+    $('[data-mkp]').oninput=e=>{s.p=+e.target.value;const b=$('#mks .mkp b');if(b)b.innerHTML=ic('gem')+s.p;const n=$('#mks .mkn2 b');if(n)n.innerHTML=ic('gem')+this.net(s.p)}},
+  bidBox(id){const x=this.list.find(o=>o.id===id);if(!x)return;this.sel={id,p:this.next(x),x};
+    $('#mks')?.remove();$('#dyn .mkt').insertAdjacentHTML('beforeend',`<div id="mks" class="mks"><h3>${this.icon(x)} ${this.nm(x)} 입찰</h3>
+      <p>지금 ${x.b?`최고 ${ic('gem')}${x.p}`:`시작가 ${ic('gem')}${x.p0}`} · ${this.left(x)} 남음</p>
+      <div class="mkp"><button class="btn sm gray" data-a="xmbd:-1">-</button><b>${ic('gem')}${this.sel.p}</b><button class="btn sm gray" data-a="xmbd:1">+</button></div>
+      <p class="mkn2">입찰 보석은 맡겨두고, 더 높은 입찰이 오면 돌려받아요</p>
+      <div class="two"><button class="btn gray" data-a="xmsx">취소</button><button class="btn gold" data-a="xmbok">입찰</button></div></div>`)},
+  async run(f,ok){if(this.busy)return;this.busy=true;try{await f();if(ok)this.err='';this.busy=false;await this.refresh();if(ok)this.toast(ok)}catch(e){this.busy=false;this.toast(typeof e==='string'?e:Net.err(e));try{await this.refresh()}catch{}}},
+  toast(t){$('#dyn .mkt .qpop')?.remove();$('#dyn .mkt')?.insertAdjacentHTML('beforeend',`<div class="qpop">${esc(t)}</div>`);setTimeout(()=>$('#dyn .mkt .qpop')?.remove(),1600)},
+};
+Object.assign(App.act,{
+  market(){Snd.play('tap');Mkt.open()},xmref(){Mkt.refresh()},
+  xmtab(k){Mkt.tab=k;Mkt.show()},
+  xmsell(a){const[i,g]=a.split('-').map(Number);Mkt.sellBox(i,g)},
+  xmst(t){Mkt.sel.t=t;Mkt.sellShow()},xmsh(h){Mkt.sel.h=+h;Mkt.sellShow()},
+  xmpd(p){const s=Mkt.sel;s.p=Math.round(s.p*(1+p/100))+(p>0?1:-1);Mkt.sellShow()},
+  xmsx(){$('#mks')?.remove()},
+  xmsok(){const s=Mkt.sel;Mkt.run(()=>Mkt.sell(s.i,s.g,s.t,s.p,s.h),'올렸어요!')},
+  xmcan(id){Mkt.run(()=>Mkt.cancel(id),'내렸어요. 장비를 돌려받았어요')},
+  xmbuy(id){const x=Mkt.list.find(o=>o.id===id);if(!x)return;Mkt.run(()=>Mkt.buy(id),`${Mkt.nm(x)}을(를) 샀어요!`)},
+  xmbid(id){Mkt.bidBox(id)},
+  xmbd(k){const s=Mkt.sel,mn=Mkt.next(s.x);s.p=Math.max(mn,Math.min(Mkt.ceil(s.x.g),s.p+Math.max(1,Math.round(s.p*MKT.step))*k));const b=$('#mks .mkp b');if(b)b.innerHTML=ic('gem')+s.p},
+  xmbok(){const s=Mkt.sel;Mkt.run(()=>Mkt.bid(s.id,s.p),'입찰했어요!')},
+});
+// 상점 탭 맨 위에 거래소 버튼
+{const S=App.page.shop;App.page.shop=function(...a){const h=S.apply(this,a),u=Unl.ok('market');
+  return h.replace('<section class="sheet shop">',`<section class="sheet shop"><button class="mktb${u?'':' lockd'}" data-a="${u?'market':'locked:market'}">${ic('mkt','xl')}<span><b>거래소</b><small>${u?'고급 장비를 다른 직원과 보석으로 사고팔기':`${UNLOCK.market.st}층에서 열려요`}</small></span>${u?'':`<i class="lkk">${ic('lock')}</i>`}</button>`)}}
+// 접속해 있으면 가끔 조용히 정산 (팔린 물건 보석 받기·밀린 입찰 환불)
+setInterval(()=>{if(!Save.d||document.hidden||!Unl.ok('market')||$('#dyn .mkt'))return;const has=Object.keys(Mkt.d().bids).length||Mkt.mine.length||!Mkt.ready;if(has)Mkt.pull().catch(()=>{})},90000);
+
+window.__g={App,Save,Meta,CFG,SKILLS,RELICS,RELIC,HERO,MERCS,GROW,Rank,Tax,Spin,SPIN,TAX,Gate,CLASSES,setHero,Mail,Foes,Fr,Guild,GUILD,Net,Rank,Job,drawKnight,Atlas,Q,Col,Idle,Tut,Bk,Pwa,UI_ICONS,Mkt:typeof Mkt!=="undefined"?Mkt:null,Pet:typeof Pet!=="undefined"?Pet:null,Coll:typeof Coll!=="undefined"?Coll:null,Unl:typeof Unl!=="undefined"?Unl:null,Link:typeof Link!=="undefined"?Link:null,MKT,PET,COLL,UNLOCK,DUN:typeof DUN!=="undefined"?DUN:null};
 }</script></body></html>

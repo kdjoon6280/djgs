@@ -120,7 +120,7 @@ const Tut={el:null,
     const below=y<App.H*.55,bx=Math.max(12,Math.min(App.W-252,x+w/2-120)),by=below?y+h+44:0;
     E.innerHTML=`<i class="tring" style="left:${x-6}px;top:${y-6}px;width:${w+12}px;height:${h+12}px"></i><i class="tfin ${below?'':'up'}" style="left:${x+w/2-18}px;top:${below?y+h-4:y-46}px">${below?'👆':'👇'}</i><div class="tbub" style="left:${bx}px;${below?`top:${by}px`:`bottom:${App.H-y+50}px`}"><p>${s.t}</p><div><small>${Save.d.tut+1}/${TUT.length}</small>${t.disabled?'<button data-t="next">다음</button>':''}<button data-t="skip">건너뛰기</button></div></div>`},
   next(){const d=Save.d;d.tut++;if(d.tut>=TUT.length){d.tut=99;d.gem+=TUT_GEM;Save.notes.push(`<h2>신입 교육 완료!</h2><div class="rw">${ic('gem')}<b>+${TUT_GEM}</b></div><p>이제 혼자서도 잘할 수 있어요</p>`);Save.put();setTimeout(()=>{if(App.mode==='home'&&!$('#dyn').innerHTML){App.draw();App.after()}},50)}Save.put();this.render()},
-  init(){document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.stopPropagation();if(b.dataset.t==='skip'){Save.d.tut=99;Save.put();this.render()}else this.next();return}
+  init(){document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.stopPropagation();if(b.dataset.t==='skip'){if(this.skip)this.skip();else{Save.d.tut=99;Save.put();this.render()}}else this.next();return}
       if(!this.on())return;const t=e.target.closest('[data-a]'),s=this.step();if(!t||t.disabled)return;const a=t.dataset.a;if(a===s.act||a.split(':')[0]===s.act)this.next()},true);
     new MutationObserver(()=>requestAnimationFrame(()=>this.render())).observe($('#ui'),{childList:true,subtree:false});
     for(const id of['#stat','#dyn','#gate'])new MutationObserver(()=>requestAnimationFrame(()=>this.render())).observe($(id),{childList:true});

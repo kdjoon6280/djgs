@@ -107,7 +107,7 @@ const desc=it=>it.map(x=>x.t==='gold'?'골드 '+fmt(x.n):x.t==='gem'?'보석 '+f
 function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.length)return toast('보낼 것을 입력해 주세요');const msg=$('#g_msg').value.trim();
   if(!confirm(`${u?esc(u.name)+'님':'전체 '+S.users.length+'명'}에게 보낼까요?\n${desc(it)}`))return;$('#gsend').disabled=true;
   const us=u?[u]:S.users,doc={k:'gift',items:it,msg,at:Date.now(),by:auth.currentUser.email};let ok=0;
-  for(let i=0;i<us.length;i+=400){const b=db.batch();us.slice(i,i+400).forEach(x=>b.set(db.collection('adm/'+x.uid+'/q').doc(),doc));await b.commit();ok+=Math.min(400,us.length-i)}
+  try{for(let i=0;i<us.length;i+=400){const b=db.batch();us.slice(i,i+400).forEach(x=>b.set(db.collection('adm/'+x.uid+'/q').doc(),doc));await b.commit();ok+=Math.min(400,us.length-i)}}catch(e){alert('보내지 못했어요: '+(e.code||e.message||e));$('#gsend').disabled=false;return}
   await log(u?u:null,'선물',desc(it)+(msg?' · '+msg:''));toast(`${ok}명에게 보냈어요`);if(u){await refreshQ();detail()}else $('#md').classList.remove('show')}}
 function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
 // ── 수정 ──
@@ -126,13 +126,13 @@ async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:a
   if(kind==='edit'){x.set={};document.querySelectorAll('[data-e]').forEach(e=>{const k=e.dataset.e;let v=e.value;if(k==='name'){if(v!==d.name){x.set.name=v;ch.push('이름→'+v)}return}
     if(k==='noAds'){if(!!+v!==!!d.noAds){x.set.noAds=!!+v;ch.push('광고제거→'+(+v?'구매':'없음'))}return}v=num(v);if(!isFinite(v)||v<0)return;if(v!==(d[k]??0)){x.set[k]=v;ch.push(`${F.find(f=>f[0]===k)[1]} ${fmt(d[k])}→${fmt(v)}`)}})}
   else{const inv=[],lv=[];
-    document.querySelectorAll('[data-inv]').forEach(e=>{const[i,g]=e.dataset.inv.split('-').map(Number),v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.inv?.[i]?.[g]||0))inv.push([i,g,v])});
-    document.querySelectorAll('[data-lv]').forEach(e=>{const i=+e.dataset.lv,v=Math.floor(num(e.value));if(isFinite(v)&&v>=1&&v!==(d.lv?.[i]||1))lv.push([i,v])});
-    if(inv.length){x.invSet=inv;ch.push(...inv.map(([i,g,v])=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(([i,v])=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
+    document.querySelectorAll('[data-inv]').forEach(e=>{const[i,g]=e.dataset.inv.split('-').map(Number),v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.inv?.[i]?.[g]||0))inv.push({i,g,v})});
+    document.querySelectorAll('[data-lv]').forEach(e=>{const i=+e.dataset.lv,v=Math.floor(num(e.value));if(isFinite(v)&&v>=1&&v!==(d.lv?.[i]||1))lv.push({i,v})});
+    if(inv.length){x.invSet=inv;ch.push(...inv.map(({i,g,v})=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(({i,v})=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
     x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
     x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
   if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;
-  await db.collection('adm/'+u.uid+'/q').add(x);await log(u,'수정',ch.join(', ')+(x.msg?' · '+x.msg:''));await refreshQ();detail();toast('보냈어요. 유저가 접속하면 반영돼요')}
+  try{await db.collection('adm/'+u.uid+'/q').add(x)}catch(e){alert('보내지 못했어요: '+(e.code||e.message||e));return}await log(u,'수정',ch.join(', ')+(x.msg?' · '+x.msg:''));await refreshQ();detail();toast('보냈어요. 유저가 접속하면 반영돼요')}
 // ── 작업 기록 ──
 async function log(u,k,t){try{await db.collection('admlog').add({at:Date.now(),k,t,uid:u?.uid||'ALL',name:u?.name||'전체',by:auth.currentUser.email})}catch{}}
 async function showLog(){const m=$('#md');m.innerHTML='<div class="card"><p>불러오는 중…</p></div>';m.classList.add('show');let l=[];try{l=(await db.collection('admlog').orderBy('at','desc').limit(80).get()).docs.map(x=>x.data())}catch{}

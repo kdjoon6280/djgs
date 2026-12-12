@@ -302,12 +302,14 @@ nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#2a2238;bor
 .admi{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0}.admi span{display:flex;align-items:center;gap:6px;justify-content:center;background:#2f2845;border-radius:12px;padding:8px;font-size:17px;font-weight:700}
 .verb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);translate:-50% 0;z-index:60;background:#ffcf4a;color:#2a2238;font-weight:700;font-size:14px;padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 4px 14px #0006;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .verb button{background:#2a2238;color:#fff;border:0;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
+.admchip{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 110px);z-index:55;display:flex;align-items:center;gap:4px;background:#ff5a7d;color:#fff;border:0;border-radius:14px;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0007;animation:admb 1.2s ease-in-out infinite}
+@keyframes admb{50%{transform:translateY(-3px)}}
 </style></head><body>
 <div id="app"><canvas id="c-bg"></canvas><canvas id="c-act"></canvas><canvas id="c-fx"></canvas><div id="ui"><div id="stat"></div><div id="dyn"></div><div id="gate"><div class="load"><div class="logo"><small>오늘도 출근!</small><h1>대기업총무팀</h1></div><div class="ldw"><i id="ldb"></i></div></div></div></div></div>
 <script>{
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
 // 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
-const BUILD_VER='v1213e';
+const BUILD_VER='v1213f';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -1958,9 +1960,10 @@ const Net={db:null,auth:null,user:null,p:null,lastJ:'',timer:0,
     if(this.on()&&this.user&&(Gate.slot==='g'||Gate.slot==='dev'))return{db:this.db,uid:this.user.uid,fb:true};return null},
   // ── 클라우드 저장: saves/<uid> 한 문서에 저장 데이터를 통째로 ──
   async pull(){const s=await this.db.doc('saves/'+this.user.uid).get();if(!s.exists)return null;try{const o=JSON.parse(s.data().j);return o&&o.v===1?o:null}catch{return null}},
-  push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;clearTimeout(this.timer);const go=()=>{const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
+  push(now){if(Gate.slot!=='g'||!this.user||!this.db||!Save.d)return;const go=()=>{clearTimeout(this.timer);this.timer=0;const j=JSON.stringify(Save.d);if(j===this.lastJ)return;this.lastJ=j;const d=Save.d;
       this.db.doc('saves/'+this.user.uid).set({j,at:Date.now(),name:String(d.name).slice(0,8),stage:d.max+1,lv:d.plv,v:BUILD_VER,g:this.user.isAnonymous?0:1,em:this.user.isAnonymous?'':String(this.user.email||'').slice(0,80)}).then(()=>{this.okAt=Date.now()}).catch(()=>{this.lastJ=''})};
-    if(now)go();else this.timer=setTimeout(go,15000)},
+    // 저장이 잦아도(전투 중) 최대 15초마다 한 번은 올라가게: 기다리는 중이면 타이머를 다시 걸지 않는다
+    if(now)go();else if(!this.timer)this.timer=setTimeout(go,15000)},
   // 로그인 직후: 이 기기 기록과 서버 기록 중 최근 것을 쓴다
   async sync(key){let cloud=null;try{cloud=await this.pull()}catch{}const local=Save.peek(key);
     if(cloud&&(!local||(cloud.at||0)>(local.at||0)))Save.raw(key,JSON.stringify(cloud));return{cloud:!!cloud,local:!!local,used:cloud&&(!local||(cloud.at||0)>(local.at||0))?'cloud':local?'local':'none'}},
@@ -2773,10 +2776,14 @@ const Adm={uid:null,off:null,q:[],busy:false,
     this.off?.();this.uid=u.uid;this.off=db.collection('adm/'+u.uid+'/q').onSnapshot(s=>{this.q=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(a.at||0)-(b.at||0));this.next()},()=>{})},
   done(){return Save.d.admDone??=[]},
   ref(id){return Net.db.doc('adm/'+this.uid+'/q/'+id)},
-  next(){if(this.busy||!Save.d)return;const x=this.q.find(o=>!this.shown?.has(o.id));if(!x)return;
+  next(){if(this.busy||!Save.d)return;const todo=this.q.filter(o=>!this.shown?.has(o.id)),x=todo.find(o=>o.k==='edit')||todo[0];if(!x){this.chip();return}
     if(this.done().includes(x.id)){this.ref(x.id).delete().catch(()=>{});return}
-    if(App.mode==='battle'||$('#dyn .modal')){clearTimeout(this.t);this.t=setTimeout(()=>this.next(),3000);return}// 전투·다른 창이 끝나면
-    (this.shown??=new Set).add(x.id);x.k==='edit'?this.edit(x):this.giftBox(x)},
+    // 수정은 언제든 바로 반영(전투 중이어도). 선물은 창이 필요해서, 전투 중·다른 창이 떠 있으면 화면 위 '선물 받기' 버튼으로 알린다
+    if(x.k==='edit'){(this.shown??=new Set).add(x.id);this.edit(x);return}
+    if(App.mode==='battle'||$('#dyn .modal')){this.chip();clearTimeout(this.t);this.t=setTimeout(()=>this.next(),3000);return}
+    $('.admchip')?.remove();(this.shown??=new Set).add(x.id);this.giftBox(x)},
+  chip(){const n=this.q.filter(o=>o.k!=='edit'&&!this.done().includes(o.id)).length;const c=$('.admchip');if(!n){c?.remove();return}
+    if(c)c.querySelector('b').textContent=n;else document.body.insertAdjacentHTML('beforeend',`<button class="admchip" data-a="admall">${ic('mail')}운영자 선물 <b>${n}</b> 받기</button>`)},
   // ── 선물 ──
   label(it){const n=v=>fmt(v);return it.t==='gold'?`${ic('gold')}${n(it.n)}`:it.t==='gem'?`${ic('gem')}${n(it.n)}`:it.t==='key'?`${ic('key')}${n(it.n)}`:
     it.t==='gear'?`${ic(slotIc(it.i))}<span style="color:${CFG.grades[it.g]?.c}">${CFG.grades[it.g]?.n} ${CFG.slots[it.i]?.n}</span> ×${it.n}`:it.t==='pet'?`${ic('pet_'+it.id)}${PET.list.find(p=>p.id===it.id)?.n||'펫'}`:''},
@@ -2798,8 +2805,11 @@ const Adm={uid:null,off:null,q:[],busy:false,
     if(x.pet&&typeof Pet!=='undefined'){const p=Pet.d();for(const[id,l]of Object.entries(x.pet))if(Pet.def(id)){const L=Math.floor(num(l,PET.max));if(L<=0){delete p.own[id];p.eq=p.eq.map(e=>e===id?null:e)}else p.own[id]=L}}
     if(d.chap>d.max)d.chap=d.max;if(typeof Job!=='undefined')d.job=Job.of(d.plv);
     this.finish(x);$('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('mail')} 운영자가 기록을 고쳤어요${x.msg?': '+esc(x.msg).slice(0,30):''}</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),2600)},
-  finish(x){this.done().push(x.id);this.done().splice(0,Math.max(0,this.done().length-100));Save.put();Net.push(true);this.ref(x.id).delete().catch(()=>{});App.draw?.();this.busy=false;setTimeout(()=>this.next(),400)},
+  finish(x){this.done().push(x.id);this.done().splice(0,Math.max(0,this.done().length-100));Save.put();Net.push(true);this.ref(x.id).delete().catch(()=>{});if(App.mode!=='battle')App.draw?.();this.busy=false;setTimeout(()=>this.next(),400)},
 };
+// 전투 중에도 버튼을 누르면 쌓인 선물을 한꺼번에 받는다
+App.act.admall=function(){const xs=Adm.q.filter(o=>o.k!=='edit'&&!Adm.done().includes(o.id));if(!xs.length)return;const all=xs.flatMap(x=>x.items||[]);all.forEach(it=>Adm.give(it));xs.forEach(x=>{Adm.done().push(x.id);Adm.ref(x.id).delete().catch(()=>{})});Save.put();Net.push(true);Snd.play('win');$('.admchip')?.remove();if(App.mode!=='battle')App.draw?.();
+  $('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('mail')} 선물 받음: ${all.map(it=>Adm.label(it)).join(' ')}</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),3000)};
 App.act.admget=function(id){const x=Adm.q.find(o=>o.id===id);if(!x)return;(x.items||[]).forEach(it=>Adm.give(it));Snd.play('win');$('#dyn').innerHTML='';Adm.finish(x)};
 setInterval(()=>{if(!document.hidden&&Net.on())Adm.start();if(Adm.busy&&Adm.gifting&&!$('#dyn .admg')){Adm.busy=false;Adm.shown?.delete(Adm.gifting);Adm.gifting=null}if(Adm.q.length&&!Adm.busy)Adm.next()},4000);
 

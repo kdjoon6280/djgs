@@ -8,10 +8,14 @@ const Adm={uid:null,off:null,q:[],busy:false,
     this.off?.();this.uid=u.uid;this.off=db.collection('adm/'+u.uid+'/q').onSnapshot(s=>{this.q=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(a.at||0)-(b.at||0));this.next()},()=>{})},
   done(){return Save.d.admDone??=[]},
   ref(id){return Net.db.doc('adm/'+this.uid+'/q/'+id)},
-  next(){if(this.busy||!Save.d)return;const x=this.q.find(o=>!this.shown?.has(o.id));if(!x)return;
+  next(){if(this.busy||!Save.d)return;const todo=this.q.filter(o=>!this.shown?.has(o.id)),x=todo.find(o=>o.k==='edit')||todo[0];if(!x){this.chip();return}
     if(this.done().includes(x.id)){this.ref(x.id).delete().catch(()=>{});return}
-    if(App.mode==='battle'||$('#dyn .modal')){clearTimeout(this.t);this.t=setTimeout(()=>this.next(),3000);return}// 전투·다른 창이 끝나면
-    (this.shown??=new Set).add(x.id);x.k==='edit'?this.edit(x):this.giftBox(x)},
+    // 수정은 언제든 바로 반영(전투 중이어도). 선물은 창이 필요해서, 전투 중·다른 창이 떠 있으면 화면 위 '선물 받기' 버튼으로 알린다
+    if(x.k==='edit'){(this.shown??=new Set).add(x.id);this.edit(x);return}
+    if(App.mode==='battle'||$('#dyn .modal')){this.chip();clearTimeout(this.t);this.t=setTimeout(()=>this.next(),3000);return}
+    $('.admchip')?.remove();(this.shown??=new Set).add(x.id);this.giftBox(x)},
+  chip(){const n=this.q.filter(o=>o.k!=='edit'&&!this.done().includes(o.id)).length;const c=$('.admchip');if(!n){c?.remove();return}
+    if(c)c.querySelector('b').textContent=n;else document.body.insertAdjacentHTML('beforeend',`<button class="admchip" data-a="admall">${ic('mail')}운영자 선물 <b>${n}</b> 받기</button>`)},
   // ── 선물 ──
   label(it){const n=v=>fmt(v);return it.t==='gold'?`${ic('gold')}${n(it.n)}`:it.t==='gem'?`${ic('gem')}${n(it.n)}`:it.t==='key'?`${ic('key')}${n(it.n)}`:
     it.t==='gear'?`${ic(slotIc(it.i))}<span style="color:${CFG.grades[it.g]?.c}">${CFG.grades[it.g]?.n} ${CFG.slots[it.i]?.n}</span> ×${it.n}`:it.t==='pet'?`${ic('pet_'+it.id)}${PET.list.find(p=>p.id===it.id)?.n||'펫'}`:''},
@@ -33,7 +37,10 @@ const Adm={uid:null,off:null,q:[],busy:false,
     if(x.pet&&typeof Pet!=='undefined'){const p=Pet.d();for(const[id,l]of Object.entries(x.pet))if(Pet.def(id)){const L=Math.floor(num(l,PET.max));if(L<=0){delete p.own[id];p.eq=p.eq.map(e=>e===id?null:e)}else p.own[id]=L}}
     if(d.chap>d.max)d.chap=d.max;if(typeof Job!=='undefined')d.job=Job.of(d.plv);
     this.finish(x);$('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('mail')} 운영자가 기록을 고쳤어요${x.msg?': '+esc(x.msg).slice(0,30):''}</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),2600)},
-  finish(x){this.done().push(x.id);this.done().splice(0,Math.max(0,this.done().length-100));Save.put();Net.push(true);this.ref(x.id).delete().catch(()=>{});App.draw?.();this.busy=false;setTimeout(()=>this.next(),400)},
+  finish(x){this.done().push(x.id);this.done().splice(0,Math.max(0,this.done().length-100));Save.put();Net.push(true);this.ref(x.id).delete().catch(()=>{});if(App.mode!=='battle')App.draw?.();this.busy=false;setTimeout(()=>this.next(),400)},
 };
+// 전투 중에도 버튼을 누르면 쌓인 선물을 한꺼번에 받는다
+App.act.admall=function(){const xs=Adm.q.filter(o=>o.k!=='edit'&&!Adm.done().includes(o.id));if(!xs.length)return;const all=xs.flatMap(x=>x.items||[]);all.forEach(it=>Adm.give(it));xs.forEach(x=>{Adm.done().push(x.id);Adm.ref(x.id).delete().catch(()=>{})});Save.put();Net.push(true);Snd.play('win');$('.admchip')?.remove();if(App.mode!=='battle')App.draw?.();
+  $('#stat')?.insertAdjacentHTML('beforeend',`<div class="qpop">${ic('mail')} 선물 받음: ${all.map(it=>Adm.label(it)).join(' ')}</div>`);setTimeout(()=>$('#stat .qpop')?.remove(),3000)};
 App.act.admget=function(id){const x=Adm.q.find(o=>o.id===id);if(!x)return;(x.items||[]).forEach(it=>Adm.give(it));Snd.play('win');$('#dyn').innerHTML='';Adm.finish(x)};
 setInterval(()=>{if(!document.hidden&&Net.on())Adm.start();if(Adm.busy&&Adm.gifting&&!$('#dyn .admg')){Adm.busy=false;Adm.shown?.delete(Adm.gifting);Adm.gifting=null}if(Adm.q.length&&!Adm.busy)Adm.next()},4000);

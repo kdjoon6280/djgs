@@ -37,7 +37,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;ov
 <script>
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
 // 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
-const BUILD_VER='v1213l';
+const BUILD_VER='v1213m';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -268,8 +268,9 @@ const BAL=[{"c":1,"h":0.02,"plv":3,"train":7,"cdl":0,"lv":[3,2,2,2,2,2],"gr":[1,
 const ADMIN='kdjoon6280@gmail.com';
 firebase.initializeApp({apiKey:'AIzaSyB2jFFnNYxQFuROLSyqTvT33edYiunj3Rg',authDomain:'djgs-202612.firebaseapp.com',projectId:'djgs-202612',storageBucket:'djgs-202612.firebasestorage.app',messagingSenderId:'262178705539',appId:'1:262178705539:web:9df5ac9cc89d0e82d70bb6'});
 const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const U=['','만','억','조','경','해','자','양'];
-const fmt=n=>{n=+n||0;if(n<1e4)return Math.floor(n).toLocaleString();let i=0;while(n>=1e4&&i<U.length-1){n/=1e4;i++}return(n<100?n.toFixed(1):Math.floor(n))+U[i]};
+// 게임과 같은 단위 (src/3_battle.js UNITS)
+const U=['','만','억','조','경','해','자','양','구','간','정','재','극','항','아','나','불','무'];
+const fmt=n=>{n=+n||0;if(!isFinite(n))return'∞';if(n<1e4)return Math.floor(n).toLocaleString();let i=0;while(n>=9999.5&&i<U.length-1){n/=1e4;i++}if(n>=9999.5)return'9999+'+U[i];return(n<10?n.toFixed(2).replace(/\.?0+$/,''):n<100?n.toFixed(1).replace(/\.0$/,''):Math.round(n))+U[i]};
 const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<120?'방금':s<3600?`${s/60|0}분 전`:s<86400?`${s/3600|0}시간 전`:`${s/86400|0}일 전`};
 const job=lv=>{let n=JOBS[0][1];for(const[l,j]of JOBS)if(lv>=l)n=j;return n};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
@@ -311,7 +312,7 @@ function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
   <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>${pend()}<div id="tb">${({info,gift:()=>giftHtml(),edit:editHtml,gear:gearHtml,raw})[S.tab]()}</div></main>`;
   $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
   pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
-  if(S.tab==='gift')bindGift(u);if(S.tab==='edit'){$('#sv').onclick=()=>saveEdit('edit');bindXp();const q=$('#lvq'),L=$('[data-e=plv]'),go=()=>{L.value=Math.max(1,Math.floor(+q.value||1));L.dispatchEvent(new Event('input'))};
+  if(S.tab==='gift')bindGift(u);if(S.tab==='edit'){S.bal=null;$('#sv').onclick=()=>saveEdit('edit');bindXp();const q=$('#lvq'),L=$('[data-e=plv]'),go=()=>{L.value=Math.max(1,Math.floor(+q.value||1));L.dispatchEvent(new Event('input'))};
     q.oninput=go;pn.querySelectorAll('[data-lq]').forEach(e=>e.onclick=()=>{const n=+e.dataset.lq;q.value=n?(+q.value||1)+n:(u.d.plv||1);go()});
     $('[data-e=plv]').addEventListener('input',()=>{if(document.activeElement!==q)q.value=L.value});$('#lvgem').onchange=renderDiff;$('#bex').onchange=renderDiff;
     pn.querySelectorAll('.adv input,.adv select').forEach(e=>e.addEventListener('input',()=>setTimeout(renderDiff)));renderDiff()}if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
@@ -371,7 +372,7 @@ function renderDiff(){const d=S.cur.d,g=k=>$(`[data-e=${k}]`)?.value,b=S.bal,ex=
     ['골드',fmt(d.gold),fmt(g('gold'))],['보석',fmt(d.gem),fmt(+g('gem')+gemAdd)+(gemAdd?` (레벨업 +${gemAdd})`:'')],['유물 열쇠',fmt(d.key),fmt(g('key'))]];
   if(ex){const cg=(d.inv||[]).map(top);rows.push(['장비 강화(평균)',`Lv ${avg(d.lv)}`,`Lv ${avg(b.lv)}`],['장비 등급',grN(cg.length?cg:[0]),grN(b.gr)],['용병 Lv',(d.merc||[]).join('/'),b.merc.join('/')],['스킬 Lv',(d.skl||[]).join('/'),b.skl.join('/')],
     ['유물(레벨 합)',`${Object.keys(curRel).length}종 · ${relSum(curRel)}`,`${Object.keys(b.rel).length}종 · ${relSum(b.rel)}`],['펫',Object.entries(d.pet?.own||{}).map(([k,v])=>(PET.list.find(p=>p.id===k)?.n||k)+' '+v).join(', ')||'-',Object.entries(b.pet).map(([k,v])=>(PET.list.find(p=>p.id===k)?.n||k)+' '+v).join(', ')||'-'],['컬렉션',Object.keys(d.coll||{}).length+'개',(b.down?b.coll.length:Math.max(Object.keys(d.coll||{}).length,b.coll.length))+'개'])}
-  const dp=b?.dp,rc=REC(M);
+  const dp=b?.dp,rc=REC(M);if(!b&&nl===(d.plv||1)){$('#diff').innerHTML='<p class="hint">레벨을 바꾸면 바뀌는 값이 여기 보여요</p>';return}
   $('#diff').innerHTML=`<table class="dt"><tr><th>항목</th><th>지금</th><th>바뀐 후</th></tr>${rows.map(([k,a,c])=>`<tr class="${String(a)!==String(c)?'chg':''}"><td>${k}</td><td>${a}</td><td><b>${c}</b></td></tr>`).join('')}</table>
   ${dp?`<p class="pwr ${dp>=rc?'ok':'no'}">예상 전투력 약 <b>${fmt(dp)}</b> / ${M+1}층 권장 <b>${fmt(rc)}</b> ${dp>=rc?'✅ 깰 수 있어요':'⚠ 빠듯해요 — 레벨을 더 올려 보세요'}</p>`:''}`}
 function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 개수 · 강화 레벨</h3><div style="overflow-x:auto"><table><tr><th></th>${CFG.grades.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>강화Lv</th></tr>

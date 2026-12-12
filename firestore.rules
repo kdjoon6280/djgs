@@ -30,6 +30,42 @@ service cloud.firestore {
     match /gm/{uid}      { allow read: if signed(); allow write: if me(uid); }
     match /ops/{doc}     { allow read: if signed(); allow write: if admin(); }
     match /data/users/{uid}/{key} { allow read, write: if me(uid); }
+    // 거래소: 영웅(3)·전설(4)·신화(5) 장비만, 가격은 최소가~최소가×20. 한 사람만 즉시구매, 입찰은 마감 전·5% 이상 올려야 함
+    function floorP(g) { return g == 3 ? 30 : (g == 4 ? 100 : 300); }
+    function nowMs() { return request.time.toMillis(); }
+    function chg(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function mkNew(d) {
+      return d.s == request.auth.uid && d.sn is string && d.sn.size() <= 8 && d.i is int && d.i >= 0 && d.i <= 5
+        && d.g is int && d.g >= 3 && d.g <= 5 && (d.t == 'buy' || d.t == 'auc')
+        && d.p is int && d.p >= floorP(d.g) && d.p <= floorP(d.g) * 20 && d.p0 == d.p
+        && d.b == null && d.bn == '' && d.cs == false && d.cw == false && d.at is int
+        && d.end is int && d.end > nowMs() && d.end <= nowMs() + 86400000 + 120000;
+    }
+    match /market/{id} {
+      allow read: if signed();
+      allow create: if signed() && mkNew(request.resource.data);
+      allow update: if signed() && (
+        // 즉시구매: 아직 아무도 안 샀고, 마감 전이고, 내 물건이 아닐 때 한 명만
+        (resource.data.t == 'buy' && resource.data.b == null && nowMs() < resource.data.end && resource.data.s != request.auth.uid
+          && request.resource.data.b == request.auth.uid && request.resource.data.bn is string && request.resource.data.bn.size() <= 8
+          && request.resource.data.end <= nowMs() + 60000 && request.resource.data.cw == true && chg(['b', 'bn', 'end', 'cw']))
+        // 입찰: 마감 전, 시작가 이상 또는 지금 최고가보다 5% 이상, 최대가 이하, 마감은 최대 2분만 연장
+        || (resource.data.t == 'auc' && nowMs() < resource.data.end && resource.data.s != request.auth.uid
+          && request.resource.data.b == request.auth.uid && request.resource.data.bn is string && request.resource.data.bn.size() <= 8
+          && request.resource.data.p is int && request.resource.data.p <= floorP(resource.data.g) * 20
+          && (resource.data.b == null ? request.resource.data.p >= resource.data.p0 : request.resource.data.p >= resource.data.p * 1.05)
+          && request.resource.data.end >= resource.data.end && request.resource.data.end <= resource.data.end + 120000
+          && chg(['p', 'b', 'bn', 'end']))
+        // 판매자 정산: 팔렸거나(즉시구매) 경매가 끝났을 때 한 번
+        || (resource.data.s == request.auth.uid && resource.data.b != null && resource.data.cs == false && request.resource.data.cs == true
+          && (resource.data.t == 'buy' || nowMs() >= resource.data.end) && chg(['cs']))
+        // 낙찰자 수령: 경매가 끝난 뒤 한 번
+        || (resource.data.b == request.auth.uid && resource.data.cw == false && request.resource.data.cw == true && nowMs() >= resource.data.end && chg(['cw']))
+      );
+      // 판매자는 아무도 안 샀을 때 내릴 수 있고, 양쪽 다 정산이 끝나면 누구든 지울 수 있다
+      allow delete: if signed() && ((resource.data.s == request.auth.uid && resource.data.b == null)
+        || (resource.data.cs == true && resource.data.cw == true && (resource.data.s == request.auth.uid || resource.data.b == request.auth.uid)));
+    }
     match /saves/{uid}   { allow read: if me(uid); allow write: if me(uid) && request.resource.data.j is string && request.resource.data.j.size() < 900000; }
   }
 }

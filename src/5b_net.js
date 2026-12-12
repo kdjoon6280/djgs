@@ -35,16 +35,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)Net.push(tr
 // ── 접속 화면: 밖에서는 '아이디 로그인' 대신 '구글 로그인' ──
 {const K=Gate.key;Gate.key=function(){return this.slot==='g'?this.GUEST+'@g:'+this.id:K.call(this)}}
 {const L=Gate.login;Gate.login=function(){L.call(this);if(!Net.on())return;const b=$('[data-a=gid]');if(!b)return;
-  const nm=Net.user?(Net.user.displayName||Net.user.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
-  b.insertAdjacentHTML('afterend',`${Net.user?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
-  if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
+  const gu=Net.user&&!Net.user.isAnonymous?Net.user:null,nm=gu?(gu.displayName||gu.email||'구글 계정').slice(0,14):'';b.dataset.a='gg';b.innerHTML=`<span class="gg">G</span>${nm?esc(nm)+'로 계속':'구글 로그인'}`;
+  b.insertAdjacentHTML('afterend',`${gu?'<button class="lnk gsw" data-a="ggsw">다른 구글 계정</button>':''}`);
+  if(!Net.user&&!this._nl&&localStorage.getItem('djgsG')){this._nl=1;Net.load().then(()=>{if(Net.user&&!Net.user.isAnonymous&&$('[data-a=gg]')&&!this.slot)this.login()}).catch(()=>{})}}}
 {const C=Gate.choose;Gate.choose=function(){C.call(this);if(this.slot!=='g')return;const s=$('.gcard small'),who=$('.gcard h2');const t='구글 · 서버에 저장';if(s)s.innerHTML=s.innerHTML.replace(/[^·]*· 이 기기에 저장/,t);if(who&&who.textContent.includes('이 기기에 저장'))who.textContent=t}}
 {const F=Gate.fresh;Gate.fresh=function(){F.call(this);if(this.slot==='g'){Save.d.name=(Net.user?.displayName||'직원').replace(/\s+/g,'').slice(0,8)||'직원';Save.put()}}}
 {const E=Gate.enter;Gate.enter=function(){const r=E.call(this);if(this.slot==='g')Net.push(true);return r}}
 Object.assign(App.act,{
   async gg(){if(Net.inApp()){Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>앱 안 브라우저예요</h2><p>카카오톡·네이버 같은 앱 안에서는 구글이 로그인을 막아요. 크롬이나 삼성 인터넷에서 열어 주세요</p>${/KAKAOTALK/.test(navigator.userAgent)?'<button class="btn wide" data-a="gext">다른 브라우저로 열기</button>':''}<button class="lnk" data-a="gback">뒤로</button></div>`);return}
     Gate.show(`${Gate.logo}<div class="gcard"><h2>구글 연결 중…</h2><p class="gmsg" id="gm">로그인 창이 뜨면 계정을 골라 주세요</p><button class="lnk" data-a="gback">취소</button></div>`);
-    try{const u=Net.user||await Net.google();try{localStorage.setItem('djgsG','1')}catch{}if(!$('.gate'))return;Gate.slot='g';Gate.id=u.uid;$('.gcard h2').textContent='기록 불러오는 중…';await Net.sync(Gate.key());if(!$('.gate'))return;Gate.choose()}
+    try{await Net.load().catch(()=>{});const u=Net.user&&!Net.user.isAnonymous?Net.user:await Net.google();try{localStorage.setItem('djgsG','1')}catch{}if(!$('.gate'))return;Gate.slot='g';Gate.id=u.uid;$('.gcard h2').textContent='기록 불러오는 중…';await Net.sync(Gate.key());if(!$('.gate'))return;Gate.choose()}
     catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>구글 로그인</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gg">다시</button></div></div>`)}},
   async ggsw(){await Net.out();App.act.gg()},
   gext(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)},
@@ -56,7 +56,7 @@ const offMsg=()=>Net.on()&&Gate.slot!=='g'?'구글 로그인하면 다른 유저
 const ADMIN_EMAIL='kdjoon6280@gmail.com';
 {const G=App.act.gdev;App.act.gdev=async function(){if(window.claude?.use)return G.call(this);
   if(Net.inApp())return App.act.gg();Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>운영자 확인 중…</h2><p class="gmsg" id="gm">운영자 구글 계정으로 로그인해 주세요</p><button class="lnk" data-a="gback">취소</button></div>`);
-  try{const u=Net.user||await Net.google();if(!$('.gate'))return;if((u.email||'').toLowerCase()===ADMIN_EMAIL){try{localStorage.setItem('djgsG','1')}catch{}Gate.slot='dev';Gate.choose();return}
+  try{await Net.load().catch(()=>{});const u=Net.user&&!Net.user.isAnonymous?Net.user:await Net.google();if(!$('.gate'))return;if((u.email||'').toLowerCase()===ADMIN_EMAIL){try{localStorage.setItem('djgsG','1')}catch{}Gate.slot='dev';Gate.choose();return}
     Gate.show(`${Gate.logo}<div class="gcard">${ic('lock','hero')}<h2>개발자 모드</h2><p class="gmsg er" id="gm">운영자 계정이 아니에요</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdevsw">다른 계정</button></div></div>`)}
   catch(e){if(!$('#gm'))return;Gate.show(`${Gate.logo}<div class="gcard"><h2>개발자 모드</h2><p class="gmsg er" id="gm">${Net.err(e)}</p><div class="two"><button class="btn gray" data-a="gback">뒤로</button><button class="btn" data-a="gdev">다시</button></div></div>`)}}}
 App.act.gdevsw=async function(){await Net.out();App.act.gdev()};

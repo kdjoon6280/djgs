@@ -1,6 +1,6 @@
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
 // 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
-const BUILD_VER='v1213h';
+const BUILD_VER='v1213i';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -193,7 +193,7 @@ const ACH=deepFreeze([
 const PET=deepFreeze({slot2:25,unlock:12,costUp:1.2,max:100,
   list:[
     {id:'owl',n:'알림 부엉이',k:'편의',t:'연격 스킬을 대신 눌러 줘요',gem:300,gold:3000,st:'atk',v:.02,up:.001,c:'#c98a4a'},
-    {id:'drone',n:'비서 드론',k:'편의',t:'선택지를 대신 고르고 자동으로 다시 출근해요',gem:300,gold:3000,st:'hp',v:.02,up:.001,c:'#8fa3b8'},
+    {id:'drone',n:'비서 드론',k:'편의',t:'선택지를 대신 골라 줘요 (자동 재출근은 켜야 해요)',gem:300,gold:3000,st:'hp',v:.02,up:.001,c:'#8fa3b8'},
     {id:'plane',n:'종이비행기',k:'공격',t:'우리 팀 피해의 일부만큼 종이비행기를 날려요',gem:600,gold:8000,st:'plane',v:.08,up:.0025,c:'#59c8ff'},
     {id:'pig',n:'돼지 저금통',k:'재화',t:'전투 골드가 늘어나요',gem:600,gold:8000,st:'gold',v:.1,up:.006,c:'#ff9db5'},
     {id:'fairy',n:'커피 요정',k:'회복',t:'주기적으로 체력을 회복해요',gem:800,gold:12000,st:'heal',v:.01,up:.0003,c:'#b5794a'},

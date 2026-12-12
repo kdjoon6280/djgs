@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px;text-
 .q{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#241e36;border-radius:8px;padding:6px 8px;margin-top:6px;font-size:13px}
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto;background:#1a1525;padding:8px;border-radius:8px}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#ffcf4a;color:#2a2238;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;display:none}
-.mid{max-width:420px;margin:80px auto;text-align:center}.er{color:#ff8a8a}.hint{font-size:12px;opacity:.7}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mid{max-width:420px;margin:80px auto;text-align:center}.er{color:#ff8a8a}.hint{font-size:12px;opacity:.7}.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0}.chk input{margin-top:4px;flex:none}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
 </style></head><body>
 <header><h1>🏢 대기업총무팀 운영자</h1><span id="me" class="hint"></span><button class="s" id="out" style="display:none">로그아웃</button></header>
@@ -33,6 +33,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;ov
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 /*CONFIG*/
+/*BALANCE*/
 const ADMIN='kdjoon6280@gmail.com';
 firebase.initializeApp({apiKey:'AIzaSyB2jFFnNYxQFuROLSyqTvT33edYiunj3Rg',authDomain:'djgs-202612.firebaseapp.com',projectId:'djgs-202612',storageBucket:'djgs-202612.firebasestorage.app',messagingSenderId:'262178705539',appId:'1:262178705539:web:9df5ac9cc89d0e82d70bb6'});
 const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -112,10 +113,12 @@ function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.le
 function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
 // ── 수정 ──
 const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치(이번 레벨 진행)'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
-function editHtml(){const d=S.cur.d;return`<div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
+function editHtml(){const d=S.cur.d;return`<div class="card"><h3>⚖️ 밸런스 맞춤</h3><label class="chk"><input type="checkbox" id="bon" checked> 레벨이나 최고 층을 바꾸면 나머지를 밸런스 모델 기준으로 자동으로 채우기</label>
+  <label class="chk"><input type="checkbox" id="bex" checked> 장비 강화·등급, 용병, 스킬, 유물, 펫, 컬렉션도 그 층 기준으로 함께 보내기</label><div id="bpv" class="hint">레벨 또는 최고 층 칸을 바꿔 보세요</div></div>
+  <div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
   <label>이번 레벨 진행률<input id="xpp" inputmode="numeric" placeholder="0~99"></label>
   <label>광고 제거<select data-e="noAds"><option value="0" ${d.noAds?'':'selected'}>없음</option><option value="1" ${d.noAds?'selected':''}>구매함</option></select></label></div>
-  <p class="hint" id="xph"></p><label class="row" style="font-size:13px"><input type="checkbox" id="lvgem"> 레벨이 오르면 레벨업 보석 보상도 같이 주기 (레벨당 +5, 게임과 같음)</label>
+  <p class="hint" id="xph"></p><label class="chk"><input type="checkbox" id="lvgem"> 레벨이 오르면 레벨업 보석 보상도 같이 주기 (레벨당 +5, 게임과 같음)</label>
   <p class="hint">바꾼 칸만 반영돼요. 유저가 다음에 접속할 때 적용되고, 그 사이 유저가 번 재화는 덮어써져요 (재화를 더 주려면 '선물'이 안전해요)</p>
   <label class="f" style="display:block">메시지 (선택)<input id="e_msg" maxlength="60"></label><div class="row" style="margin-top:10px"><button class="p" id="sv">수정 보내기</button></div></div>`}
 function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 개수 · 강화 레벨</h3><div style="overflow-x:auto"><table><tr><th></th>${CFG.grades.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>강화Lv</th></tr>
@@ -127,10 +130,22 @@ function gearHtml(){const d=S.cur.d;return`<div class="card"><h3>⚔️ 장비 �
 // 레벨·경험치 연동: 경험치는 '이번 레벨에서 모은 양'(0 ~ 다음 레벨 필요량-1). 레벨을 바꾸면 경험치는 그 레벨 시작(0%)으로 자동 맞춘다
 const need=l=>GROW.xp(Math.max(1,l));
 const totalXp=(l,x)=>{let t=0;for(let i=1;i<l;i++)t+=need(i);return t+x};
+// ── 밸런스 모델 표(BAL): 모의 플레이로 '그 층을 깨는 평범한 유저'의 상태를 층마다 기록한 것 (admin/snap_model.py) ──
+// BAL[i] = i개 층을 깬 직후(최고 층 칸 = i)의 상태. 160층 뒤는 마지막 20층 추세로 늘린다
+const REC=c=>320*2.08**c;// 게임의 권장 전투력 (src/4_app.js REC0·RECG와 같게)
+function balAt(M){M=Math.max(0,Math.floor(M));const n=BAL.length;if(M<n)return BAL[Math.max(0,M)]||BAL[0];const a=BAL[n-21],b=BAL[n-1],k=(M-(n-1))/20,lin=(x,y)=>Math.round(y+(y-x)*k);
+  return{...b,c:M+1,plv:lin(a.plv,b.plv),train:lin(a.train,b.train),lv:b.lv.map((v,i)=>lin(a.lv[i],v)),merc:b.merc.map((v,i)=>lin(a.merc[i],v)),skl:b.skl.map((v,i)=>lin(a.skl[i],v)),pw:b.pw*(b.pw/a.pw)**k,h:null}}
+function maxForLv(l){let i=BAL.findIndex(b=>b.plv>=l);if(i>=0)return i;const a=BAL[BAL.length-21],b=BAL[BAL.length-1];return Math.round(BAL.length-1+(l-b.plv)/((b.plv-a.plv)/20))}
+const balRes=M=>({gold:Math.round(420*CFG.goldChap**M*30),gem:200+10*M,key:10+Math.floor(M/2)});// 재화: 그 층 전투 약 30판어치 골드 + 며칠치 보석·열쇠
+function balFill(M,fromLv){const b=balAt(M),r=balRes(M),set=(k,v)=>{const e=$(`[data-e=${k}]`);if(e)e.value=v};S.bal={M,b};
+  if(!fromLv)set('plv',b.plv);set('max',M);set('chap',M);set('train',b.train);set('cdl',b.cdl);set('gold',r.gold);set('gem',r.gem);set('key',r.key);set('xp',0);
+  const rn=RELICS.map(x=>b.rel[x.id]?`${x.n} ${b.rel[x.id]}`:'').filter(Boolean);
+  $('#bpv').innerHTML=`<b>${M+1}층 기준</b> (최고 층 ${M}) · Lv ${fromLv?$('[data-e=plv]').value:b.plv} · 단련 ${b.train} · 쿨타임 ${b.cdl}<br>장비 강화 Lv ${b.lv.join('/')} · 등급 ${b.gr.map(g=>CFG.grades[g].n).join('/')}<br>용병 Lv ${b.merc.join('/')} · 스킬 Lv ${b.skl.join('/')}<br>유물: ${rn.join(', ')||'-'}<br>펫: ${Object.entries(b.pet).map(([k,v])=>(PET.list.find(p=>p.id===k)?.n||k)+' '+v).join(', ')||'-'} · 컬렉션 ${b.coll.length}개<br>재화: 골드 ${fmt(r.gold)} · 보석 ${fmt(r.gem)} · 열쇠 ${fmt(r.key)}<br>예상 전투력 약 ${fmt(b.pw)} / ${M+1}층 권장 ${fmt(REC(M))} ${b.pw>=REC(M)?'✅ 깰 수 있음':'⚠ 빠듯함'}${b.h?` · 보통 유저는 여기까지 약 ${b.h}시간`:''}`}
 function bindXp(){const d=S.cur.d,L=$('[data-e=plv]'),X=$('[data-e=xp]'),P=$('#xpp'),H=$('#xph');
   const show=()=>{const l=Math.max(1,Math.floor(+L.value||1)),x=Math.max(0,+X.value||0),n=need(l);H.innerHTML=`Lv ${l} (${job(l)}) · 다음 레벨까지 ${fmt(Math.max(0,n-x))} 남음 (필요 ${fmt(n)}) · 누적 경험치 ${fmt(totalXp(l,Math.min(x,n-1)))}`+(l>(d.plv||1)?` · 레벨업 보석 보상이면 +${(l-(d.plv||1))*5}`:'')};
   const fromX=()=>{const n=need(+L.value||1);P.value=Math.floor(Math.min(99,(+X.value||0)/n*100));show()};
-  L.oninput=()=>{const l=Math.max(1,Math.floor(+L.value||1));X.value=l===(d.plv||1)?(d.xp||0):0;fromX()};
+  L.oninput=()=>{const l=Math.max(1,Math.floor(+L.value||1));X.value=l===(d.plv||1)?(d.xp||0):0;if($('#bon').checked)balFill(maxForLv(l),true);fromX()};
+  const MX=$('[data-e=max]');MX.oninput=()=>{if($('#bon').checked&&MX.value!==''){balFill(Math.max(0,Math.floor(+MX.value||0)),false);fromX()}};
   X.oninput=()=>{const n=need(+L.value||1);if(+X.value>=n)X.value=n-1;fromX()};
   P.oninput=()=>{const n=need(+L.value||1),p=Math.max(0,Math.min(99,+P.value||0));X.value=Math.floor(n*p/100);show()};fromX()}
 async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:auth.currentUser.email,msg:$('#e_msg')?.value.trim()||''},ch=[];const num=v=>Number(String(v).replace(/,/g,'').trim());
@@ -142,6 +157,10 @@ async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:a
     if(inv.length){x.invSet=inv;ch.push(...inv.map(({i,g,v})=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(({i,v})=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
     x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
     x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
+  if(kind==='edit'&&S.bal&&$('#bon')?.checked&&$('#bex')?.checked){const b=S.bal.b;
+    x.lvSet=b.lv.map((v,i)=>({i,v}));x.invSet=[];CFG.slots.forEach((_,i)=>{const top=b.gr[i];for(let g=top+1;g<CFG.grades.length;g++)if(d.inv?.[i]?.[g])x.invSet.push({i,g,v:0});x.invSet.push({i,g:top,v:Math.max(1,d.inv?.[i]?.[top]||0)})});
+    x.mercSet=b.merc.slice();x.sklSet=b.skl.slice();x.rel={...b.rel};x.pet={...b.pet};x.collAdd=b.coll.slice();
+    ch.push(`장비 강화 Lv ${b.lv.join('/')} · 등급 ${b.gr.map(g=>CFG.grades[g].n).join('/')}`,`용병 ${b.merc.join('/')} · 스킬 ${b.skl.join('/')}`,`유물 ${Object.keys(b.rel).length}종 · 펫 ${Object.keys(b.pet).length} · 컬렉션 ${b.coll.length}`)}
   if(kind==='edit'&&x.set.plv>(d.plv||1)&&$('#lvgem')?.checked){const g=(x.set.plv-(d.plv||1))*5;x.addGem=g;ch.push(`레벨업 보석 +${g}`)}
   if(kind==='edit'&&x.set.plv!=null&&x.set.xp==null&&(d.xp||0)!==0){x.set.xp=0;ch.push('경험치→0 (새 레벨 시작)')}
   if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;

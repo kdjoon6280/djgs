@@ -35,6 +35,10 @@ const Adm={uid:null,off:null,q:[],busy:false,
     (x.lvSet||[]).map(o=>Array.isArray(o)?o:[o.i,o.v]).forEach(([i,v])=>{if(i>=0&&i<d.lv.length)d.lv[i]=Math.max(1,Math.floor(num(v,99999)))});
     if(x.rel)for(const[id,l]of Object.entries(x.rel))if(RELICS.some(r=>r.id===id)){const L=Math.floor(num(l,RELIC.max));if(L<=0)delete d.rel[id];else d.rel[id]={l:L,c:d.rel[id]?.c||0}}
     if(x.pet&&typeof Pet!=='undefined'){const p=Pet.d();for(const[id,l]of Object.entries(x.pet))if(Pet.def(id)){const L=Math.floor(num(l,PET.max));if(L<=0){delete p.own[id];p.eq=p.eq.map(e=>e===id?null:e)}else p.own[id]=L}}
+    // 밸런스 맞춤에서 오는 것: 용병·스킬 레벨, 컬렉션 추가
+    if(Array.isArray(x.mercSet))x.mercSet.forEach((v,i)=>{if(i<d.merc.length)d.merc[i]=Math.floor(num(v,99999))});
+    if(Array.isArray(x.sklSet))x.sklSet.forEach((v,i)=>{if(i<d.skl.length)d.skl[i]=Math.floor(num(v,99999))});
+    if(Array.isArray(x.collAdd)&&typeof Coll!=='undefined'){const c=Coll.d();x.collAdd.forEach(k=>{if(typeof k==='string'&&k.length<20)c[k]=1})}
     if(x.addGem>0)d.gem+=Math.floor(num(x.addGem,1e6));
     // 경험치는 이번 레벨에서 모은 양: 새 레벨의 필요량을 넘지 않게
     if(d.xp>=GROW.xp(d.plv))d.xp=GROW.xp(d.plv)-1;

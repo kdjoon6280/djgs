@@ -17,7 +17,7 @@ for(const[k,d]of Object.entries(PET_ART))UI_ICONS['pet_'+k]=c=>{c.translate(0,22
 UI_ICONS.pawn=c=>{ob(c,el(0,6,14,12),'#ffb6c8','#e8739a');for(const[x,y]of[[-12,-10],[-4,-17],[4,-17],[12,-10]])ob(c,el(x,y,5.4,6),'#ffb6c8','#e8739a',2.4)};
 
 const Pet={
-  d(){const d=Save.d;d.pet??={own:{},eq:[null,null],opt:{ultBoss:true,auto:true}};return d.pet},
+  d(){const d=Save.d;d.pet??={own:{},eq:[null,null],opt:{ultBoss:true,auto:false}};if(!d.pet.optv){d.pet.optv=1;d.pet.opt.auto=false}return d.pet},
   def:id=>PET.list.find(p=>p.id===id),
   open(){return Save.d.max>=PET.unlock},
   slots(){return Save.d.max>=PET.slot2?2:1},
@@ -47,7 +47,9 @@ setInterval(()=>{const b=App.b;if(App.mode!=='battle'||App.paused||!b||b.state!=
 // 편의 펫 2: 비서 드론 → 선택지 3개 중 하나를 대신 고르고, 이벤트도 고른다
 {const P=App.pick;App.pick=function(){P.call(this);if(Save.d?.pet&&Pet.has('drone'))setTimeout(()=>{const cs=[...document.querySelectorAll('#dyn .cards .card')];if(App.mode==='battle'&&cs.length)cs[Math.random()*cs.length|0].click()},900)}}
 {const E=App.event;App.event=function(){E.call(this);if(Save.d?.pet&&Pet.has('drone'))setTimeout(()=>{const cs=[...document.querySelectorAll('#dyn .evs .ev')];if(App.mode==='battle'&&cs.length)cs[Math.random()*cs.length|0].click()},900)}}
-// 비서 드론 + '자동 반복 출근' 켜짐 → 전투가 끝나면 홈으로 갔다가 다시 출근 (요일 던전·보스전·PvP는 제외)
+// 비서 드론: 기본은 '선택지 자동'만. '자동 반복 출근'을 직접 켰을 때만 전투가 끝나면 다시 출근 (요일 던전·보스전·PvP는 제외)
+// 기다리는 동안 화면을 한 번이라도 누르면 취소된다
+addEventListener('pointerdown',()=>{if(App.autoT){clearTimeout(App.autoT);App.autoT=0}},true);
 {const R=App.result;App.result=function(win){const o=this.b?.o;R.call(this,win);if(!Save.d?.pet||!Pet.has('drone')||!Pet.d().opt.auto||o?.mode!=='run'||o.dun)return;
   clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(!$('#dyn [data-a=quit]'))return;App.act.quit.call(App);let n=0;const go=()=>{if(App.mode!=='home'||++n>20)return;const m=$('#dyn .modal');if(m){m.click();setTimeout(go,400);return}App.act.start.call(App)};setTimeout(go,600)},2500)}}
 
@@ -56,7 +58,7 @@ Pet.page=function(tb){const p=Pet.d(),sl=Pet.slots();
   return`<section class="sheet pets">${tb}<div class="psl">${[0,1].map(i=>{const id=p.eq[i],x=id&&Pet.def(id),lk=i>=sl;return`<div class="ps ${lk?'lk':''}">${lk?`${ic('lock')}<small>${PET.slot2}층 해금</small>`:x?`<span class="pa">${ic('pet_'+id,'xl')}</span><b>${x.n}</b><button class="lnk" data-a="pout:${i}">빼기</button>`:'<small>빈 자리</small>'}</div>`}).join('')}</div>
    <div class="pls">${PET.list.map(x=>{const lv=p.own[x.id]||0,eq=p.eq.slice(0,sl).includes(x.id),c=Pet.cost(x.id),cap=lv>=Math.min(Save.d.plv,PET.max);return`<div class="pc ${eq?'on':''}" style="--c:${x.c}"><span class="pa">${ic('pet_'+x.id,'xl')}</span><span class="pt"><b>${x.n} <em>${x.k}${lv?' · Lv'+lv:''}</em></b><small>${x.t}</small><small class="pv">${Pet.text(x.id,lv||1)}${lv?` → ${Pet.text(x.id,lv+1).replace(/^[^+0-9]*/,'')}`:''}</small></span>
      <span class="pb">${lv?`<button class="btn ${eq?'blue':'gray'}" data-a="pequip:${x.id}">${eq?'함께하는 중':'데려가기'}</button><button class="btn" data-a="pup:${x.id}" ${Save.d.gold>=c&&!cap?'':'disabled'}>${cap?'레벨 한도':`${ic('train')}<span>${ic('gold')}${fmt(c)}</span>`}</button>`:`<button class="btn" data-a="pbuy:${x.id}" ${Save.d.gem>=x.gem?'':'disabled'}>${ic('gem')}${x.gem}</button>`}</span></div>`}).join('')}</div>
-   <div class="popt"><button class="setb ${p.opt.ultBoss?'on':''}" data-a="popt:ultBoss">${ic('pet_owl')}<b>부엉이: 보스 때만 연격</b><em>${p.opt.ultBoss?'켜짐':'꺼짐 (준비되면 바로)'}</em></button><button class="setb ${p.opt.auto?'on':''}" data-a="popt:auto">${ic('pet_drone')}<b>드론: 자동 반복 출근</b><em>${p.opt.auto?'켜짐':'꺼짐'}</em></button></div>
+   <div class="popt"><button class="setb ${p.opt.ultBoss?'on':''}" data-a="popt:ultBoss">${ic('pet_owl')}<b>부엉이: 보스 때만 연격</b><em>${p.opt.ultBoss?'켜짐':'꺼짐 (준비되면 바로)'}</em></button><button class="setb ${p.opt.auto?'on':''}" data-a="popt:auto">${ic('pet_drone')}<b>드론: 끝나면 자동 재출근</b><em>${p.opt.auto?'켜짐':'꺼짐'}</em></button></div>
    <p class="test">편의 펫은 능력이 약해요. 편하게 방치할지, 전투 펫으로 강해질지 골라 보세요</p></section>`};
 Object.assign(App.act,{
   pbuy(id){const x=Pet.def(id),p=Pet.d(),d=Save.d;if(p.own[id]||d.gem<x.gem)return;d.gem-=x.gem;p.own[id]=1;const i=p.eq.slice(0,Pet.slots()).indexOf(null);if(i>=0)p.eq[i]=id;Save.put();Snd.play('win');this.draw();this.after()},

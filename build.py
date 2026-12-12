@@ -28,7 +28,7 @@ import importlib.util as _u
 _s=_u.spec_from_file_location('lint',r+'/lint.py');_m=_u.module_from_spec(_s);_s.loader.exec_module(_m)
 _w=_m.run();print('\n'.join('⚠ '+x for x in _w) or '✓ 검사 통과')
 # 운영자 페이지: 게임 설정값(1_config.js)을 넣어 admin.html 생성
-open(r+'/admin.html','w',encoding='utf8').write(R(r+'/admin/admin.src.html').replace('/*CONFIG*/',R(r+'/src/1_config.js')))
+open(r+'/admin.html','w',encoding='utf8').write(R(r+'/admin/admin.src.html').replace('/*CONFIG*/',R(r+'/src/1_config.js')).replace('/*BALANCE*/','const BAL='+R(r+'/admin/balance.json')+';'))
 # 버전 파일 (게임이 새 버전을 알아채는 데 씀) + 서비스워커 캐시 이름 맞추기
 import re as _re
 _v=_re.search(r"BUILD_VER='([^']+)'",R(r+'/src/1_config.js')).group(1)

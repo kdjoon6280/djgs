@@ -34,7 +34,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;ov
 <script>
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
 // 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
-const BUILD_VER='v1213i';
+const BUILD_VER='v1213j';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},
@@ -332,7 +332,9 @@ function bindGift(u){$('#gsend').onclick=async()=>{const it=readGift();if(!it.le
 function giftForm(){const m=$('#md');m.innerHTML=giftHtml(true);m.classList.add('show');$('#gx').onclick=()=>m.classList.remove('show');bindGift(null)}
 // ── 수정 ──
 const F=[['name','이름','text'],['gold','골드'],['gem','보석'],['key','유물 열쇠'],['plv','레벨'],['xp','경험치(이번 레벨 진행)'],['max','최고 층(0부터: 0=1층)'],['chap','현재 층(0부터)'],['train','단련'],['cdl','쿨타임 Lv']];
-function editHtml(){const d=S.cur.d;return`<div class="card"><h3>⚖️ 밸런스 맞춤</h3><label class="chk"><input type="checkbox" id="bon" checked> 레벨이나 최고 층을 바꾸면 나머지를 밸런스 모델 기준으로 자동으로 채우기</label>
+function editHtml(){const d=S.cur.d;return`<div class="card"><h3>⚖️ 밸런스 맞춤</h3><p class="hint" style="margin-top:0">레벨만 올려도 단련·쿨타임·장비 강화·등급·용병·스킬·유물·펫·컬렉션·재화가 그 레벨로 <b>깰 수 있는 수준</b>까지 자동으로 올라가요. 이미 더 높은 것은 낮추지 않아요.</p>
+  <label class="chk"><input type="checkbox" id="bon" checked> 레벨·최고 층을 바꾸면 나머지 자동 맞춤</label>
+  <label class="chk"><input type="checkbox" id="bfl"> 층도 레벨에 맞게 같이 올리기 (끄면 지금 층 유지 → 유저가 직접 깨며 올라감)</label>
   <label class="chk"><input type="checkbox" id="bex" checked> 장비 강화·등급, 용병, 스킬, 유물, 펫, 컬렉션도 그 층 기준으로 함께 보내기</label><div id="bpv" class="hint">레벨 또는 최고 층 칸을 바꿔 보세요</div></div>
   <div class="card"><h3>✏️ 재화·진행 수정</h3><div class="f">${F.map(([k,n,t])=>`<label>${n}<input data-e="${k}" ${t?'':'inputmode="numeric"'} value="${esc(d[k]??'')}"></label>`).join('')}
   <label>이번 레벨 진행률<input id="xpp" inputmode="numeric" placeholder="0~99"></label>
@@ -356,15 +358,23 @@ function balAt(M){M=Math.max(0,Math.floor(M));const n=BAL.length;if(M<n)return B
   return{...b,c:M+1,plv:lin(a.plv,b.plv),train:lin(a.train,b.train),lv:b.lv.map((v,i)=>lin(a.lv[i],v)),merc:b.merc.map((v,i)=>lin(a.merc[i],v)),skl:b.skl.map((v,i)=>lin(a.skl[i],v)),pw:b.pw*(b.pw/a.pw)**k,h:null}}
 function maxForLv(l){let i=BAL.findIndex(b=>b.plv>=l);if(i>=0)return i;const a=BAL[BAL.length-21],b=BAL[BAL.length-1];return Math.round(BAL.length-1+(l-b.plv)/((b.plv-a.plv)/20))}
 const balRes=M=>({gold:Math.round(420*CFG.goldChap**M*30),gem:200+10*M,key:10+Math.floor(M/2)});// 재화: 그 층 전투 약 30판어치 골드 + 며칠치 보석·열쇠
-function balFill(M,fromLv){const b=balAt(M),r=balRes(M),set=(k,v)=>{const e=$(`[data-e=${k}]`);if(e)e.value=v};S.bal={M,b};
-  if(!fromLv)set('plv',b.plv);set('max',M);set('chap',M);set('train',b.train);set('cdl',b.cdl);set('gold',r.gold);set('gem',r.gem);set('key',r.key);set('xp',0);
-  const rn=RELICS.map(x=>b.rel[x.id]?`${x.n} ${b.rel[x.id]}`:'').filter(Boolean);
-  $('#bpv').innerHTML=`<b>${M+1}층 기준</b> (최고 층 ${M}) · Lv ${fromLv?$('[data-e=plv]').value:b.plv} · 단련 ${b.train} · 쿨타임 ${b.cdl}<br>장비 강화 Lv ${b.lv.join('/')} · 등급 ${b.gr.map(g=>CFG.grades[g].n).join('/')}<br>용병 Lv ${b.merc.join('/')} · 스킬 Lv ${b.skl.join('/')}<br>유물: ${rn.join(', ')||'-'}<br>펫: ${Object.entries(b.pet).map(([k,v])=>(PET.list.find(p=>p.id===k)?.n||k)+' '+v).join(', ')||'-'} · 컬렉션 ${b.coll.length}개<br>재화: 골드 ${fmt(r.gold)} · 보석 ${fmt(r.gem)} · 열쇠 ${fmt(r.key)}<br>예상 전투력 약 ${fmt(b.pw)} / ${M+1}층 권장 ${fmt(REC(M))} ${b.pw>=REC(M)?'✅ 깰 수 있음':'⚠ 빠듯함'}${b.h?` · 보통 유저는 여기까지 약 ${b.h}시간`:''}`}
+// 목표 층 = max(최고 층 칸, 레벨에 맞는 층). 모든 능력치·재화는 '지금 값'과 '그 층 표준값' 중 큰 쪽 (낮추지 않음)
+function balFill(src){const d=S.cur.d,g=k=>$(`[data-e=${k}]`),set=(k,v)=>{const e=g(k);if(e)e.value=v};
+  const lv=Math.max(1,Math.floor(+g('plv').value||1));let M=Math.max(0,Math.floor(+g('max').value||0));const lvM=maxForLv(lv);
+  if(src==='lv'&&$('#bfl').checked&&lvM>M){M=lvM;set('max',M);set('chap',M)}
+  if(src==='max'){set('chap',M);const b0=balAt(M);if(b0.plv>lv)set('plv',b0.plv)}
+  const T=Math.max(M,src==='max'?M:lvM),b=balAt(T),r=balRes(T),hi=(cur,v)=>Math.max(+cur||0,v);
+  set('train',hi(d.train,b.train));set('cdl',hi(d.cdl,b.cdl));set('gold',Math.round(hi(d.gold,r.gold)));set('gem',hi(d.gem,r.gem));set('key',hi(d.key,r.key));
+  const lvs=b.lv.map((v,i)=>hi(d.lv?.[i],v)),gr=b.gr.map((v,i)=>{let t=-1;(d.inv?.[i]||[]).forEach((n,k)=>{if(n)t=k});return Math.max(t,v)}),merc=b.merc.map((v,i)=>hi(d.merc?.[i],v)),skl=b.skl.map((v,i)=>hi(d.skl?.[i],v));
+  const rel={};for(const[k,v]of Object.entries(b.rel))rel[k]=hi(d.rel?.[k]?.l,v);const pet={};for(const[k,v]of Object.entries(b.pet))pet[k]=hi(d.pet?.own?.[k],v);
+  S.bal={uid:S.cur.uid,T,lv:lvs,gr,merc,skl,rel,pet,coll:b.coll};const F2=+g('max').value||0,pw=b.pw;
+  const rn=RELICS.map(x=>rel[x.id]?`${x.n} ${rel[x.id]}`:'').filter(Boolean);
+  $('#bpv').innerHTML=`<b>Lv ${g('plv').value} → ${T+1}층 수준으로 맞춤</b> · 단련 ${g('train').value} · 쿨타임 ${g('cdl').value}<br>장비 강화 Lv ${lvs.join('/')} · 등급 ${gr.map(x=>CFG.grades[Math.max(0,x)].n).join('/')}<br>용병 Lv ${merc.join('/')} · 스킬 Lv ${skl.join('/')}<br>유물: ${rn.join(', ')||'-'}<br>펫: ${Object.entries(pet).map(([k,v])=>(PET.list.find(p=>p.id===k)?.n||k)+' '+v).join(', ')||'-'} · 컬렉션 ${b.coll.length}개<br>재화: 골드 ${fmt(g('gold').value)} · 보석 ${fmt(g('gem').value)} · 열쇠 ${fmt(g('key').value)}<br>예상 전투력 약 ${fmt(pw)} 이상 / 지금 층(${F2+1}층) 권장 ${fmt(REC(F2))} ${pw>=REC(F2)?'✅ 깰 수 있음':'⚠ 빠듯함'}`}
 function bindXp(){const d=S.cur.d,L=$('[data-e=plv]'),X=$('[data-e=xp]'),P=$('#xpp'),H=$('#xph');
   const show=()=>{const l=Math.max(1,Math.floor(+L.value||1)),x=Math.max(0,+X.value||0),n=need(l);H.innerHTML=`Lv ${l} (${job(l)}) · 다음 레벨까지 ${fmt(Math.max(0,n-x))} 남음 (필요 ${fmt(n)}) · 누적 경험치 ${fmt(totalXp(l,Math.min(x,n-1)))}`+(l>(d.plv||1)?` · 레벨업 보석 보상이면 +${(l-(d.plv||1))*5}`:'')};
   const fromX=()=>{const n=need(+L.value||1);P.value=Math.floor(Math.min(99,(+X.value||0)/n*100));show()};
-  L.oninput=()=>{const l=Math.max(1,Math.floor(+L.value||1));X.value=l===(d.plv||1)?(d.xp||0):0;if($('#bon').checked)balFill(maxForLv(l),true);fromX()};
-  const MX=$('[data-e=max]');MX.oninput=()=>{if($('#bon').checked&&MX.value!==''){balFill(Math.max(0,Math.floor(+MX.value||0)),false);fromX()}};
+  L.oninput=()=>{const l=Math.max(1,Math.floor(+L.value||1));X.value=l===(d.plv||1)?(d.xp||0):0;if($('#bon').checked)balFill('lv');fromX()};
+  const MX=$('[data-e=max]');MX.oninput=()=>{if($('#bon').checked&&MX.value!==''){balFill('max');fromX()}};$('#bfl').onchange=()=>{if($('#bon').checked)balFill('lv')};
   X.oninput=()=>{const n=need(+L.value||1);if(+X.value>=n)X.value=n-1;fromX()};
   P.oninput=()=>{const n=need(+L.value||1),p=Math.max(0,Math.min(99,+P.value||0));X.value=Math.floor(n*p/100);show()};fromX()}
 async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:auth.currentUser.email,msg:$('#e_msg')?.value.trim()||''},ch=[];const num=v=>Number(String(v).replace(/,/g,'').trim());
@@ -376,10 +386,10 @@ async function saveEdit(kind){const u=S.cur,d=u.d,x={k:'edit',at:Date.now(),by:a
     if(inv.length){x.invSet=inv;ch.push(...inv.map(({i,g,v})=>`${i?CFG.slots[i].n:'무기'} ${CFG.grades[g].n} ${v}개`))}if(lv.length){x.lvSet=lv;ch.push(...lv.map(({i,v})=>`${i?CFG.slots[i].n:'무기'} 강화 Lv${v}`))}
     x.rel={};document.querySelectorAll('[data-rel]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.rel?.[e.dataset.rel]?.l||0)){x.rel[e.dataset.rel]=v;ch.push(`${RELICS.find(r=>r.id===e.dataset.rel).n} Lv${v}`)}});
     x.pet={};document.querySelectorAll('[data-pet]').forEach(e=>{const v=Math.floor(num(e.value));if(isFinite(v)&&v>=0&&v!==(d.pet?.own?.[e.dataset.pet]||0)){x.pet[e.dataset.pet]=v;ch.push(`${PET.list.find(p=>p.id===e.dataset.pet).n} Lv${v}`)}})}
-  if(kind==='edit'&&S.bal&&$('#bon')?.checked&&$('#bex')?.checked){const b=S.bal.b;
-    x.lvSet=b.lv.map((v,i)=>({i,v}));x.invSet=[];CFG.slots.forEach((_,i)=>{const top=b.gr[i];for(let g=top+1;g<CFG.grades.length;g++)if(d.inv?.[i]?.[g])x.invSet.push({i,g,v:0});x.invSet.push({i,g:top,v:Math.max(1,d.inv?.[i]?.[top]||0)})});
+  if(kind==='edit'&&S.bal&&S.bal.uid===u.uid&&$('#bon')?.checked&&$('#bex')?.checked){const b=S.bal;
+    x.lvSet=b.lv.map((v,i)=>({i,v})).filter(o=>o.v!==(d.lv?.[o.i]||1));x.invSet=[];CFG.slots.forEach((_,i)=>{const top=Math.max(0,b.gr[i]);if(!(d.inv?.[i]?.[top]>0))x.invSet.push({i,g:top,v:1})});
     x.mercSet=b.merc.slice();x.sklSet=b.skl.slice();x.rel={...b.rel};x.pet={...b.pet};x.collAdd=b.coll.slice();
-    ch.push(`장비 강화 Lv ${b.lv.join('/')} · 등급 ${b.gr.map(g=>CFG.grades[g].n).join('/')}`,`용병 ${b.merc.join('/')} · 스킬 ${b.skl.join('/')}`,`유물 ${Object.keys(b.rel).length}종 · 펫 ${Object.keys(b.pet).length} · 컬렉션 ${b.coll.length}`)}
+    ch.push(`장비 강화 Lv ${b.lv.join('/')} · 등급 ${b.gr.map(g=>CFG.grades[Math.max(0,g)].n).join('/')}`,`용병 ${b.merc.join('/')} · 스킬 ${b.skl.join('/')}`,`유물 ${Object.keys(b.rel).length}종 · 펫 ${Object.keys(b.pet).length} · 컬렉션 ${b.coll.length}`)}
   if(kind==='edit'&&x.set.plv>(d.plv||1)&&$('#lvgem')?.checked){const g=(x.set.plv-(d.plv||1))*5;x.addGem=g;ch.push(`레벨업 보석 +${g}`)}
   if(kind==='edit'&&x.set.plv!=null&&x.set.xp==null&&(d.xp||0)!==0){x.set.xp=0;ch.push('경험치→0 (새 레벨 시작)')}
   if(!ch.length)return toast('바뀐 게 없어요');if(!confirm(`${u.name}님 기록을 이렇게 바꿀까요?\n\n${ch.join('\n')}`))return;

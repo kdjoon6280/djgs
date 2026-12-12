@@ -168,7 +168,7 @@ class Battle{
     const{chapter:c,mode,rival}=this.o,E=CFG.enemy,w=this.wave;
     if(mode==='raid'){this.bosses.get().init(this.o.kind,KINDS[this.o.kind],1e250,this.o.base.hp*(this.o.siege?.002:.004),this.o.siege?410:430,this.G,this.o.siege?1.45:1.7);return}
     if(mode==='arena'){this.rivalGrade=rival.grade;const F=this.o.foe;this.fmercs=(F.m||[]).map((m,n)=>new FoeMerc(m,n,rival.atk0||rival.atk));this.bosses.get().init('rival',F.cls?{...KINDS.rival,range:170,shot:['','#ffe27a','#c9a8ff','#7ff5d6'][F.cls]}:KINDS.rival,rival.hp,rival.atk,430,this.G,CFG.knight.scale);return}
-    const ez=c<5?[.7,.8,.86,.92,.96][c]:1,b=BIOMES[c%5],hp=ez*E.hp*E.hpChap**c*(1+E.hpWave*(w-1)),atk=ez*E.atk*E.atkChap**c*(1+E.atkWave*(w-1));
+    const ez=c<5?[.7,.8,.86,.92,.96][c]:1,b=BIOMES[c%5],m=enemyMul(c),hp=ez*E.hp*m[0]*(1+E.hpWave*(w-1)),atk=ez*E.atk*m[1]*(1+E.atkWave*(w-1));
     if(w===this.W())this.bosses.get().init(b.boss,KINDS[b.boss],hp*26,atk*3,450,this.G,b.boss==='warlord'?1:1.05);
     const C=CFG.count,mini=w===5,n=w===this.W()||mini?C.base:Math.min(C.max,Math.round(C.base+C.perWave*(w-1)));
     if(mini){const k=b.mobs[c%3?1:0];this.bosses.get().init(k,KINDS[k],hp*11,atk*2.2,440,this.G,.95)}
@@ -318,5 +318,7 @@ class Battle{
   }
 }
 const UNITS=['','만','억','조','경','해','자','양','구','간','정','재','극','항','아','나','불','무'];
+// 층 c의 적 체력·공격 배율: CFG.enemy.seg 구간마다 곱해 간다
+function enemyMul(c){const S=CFG.enemy.seg;let h=1,a=1;for(let i=0;i<S.length;i++){const n=Math.max(0,Math.min(c,S[i+1]?.[0]??Infinity)-S[i][0]);h*=S[i][1]**n;a*=S[i][2]**n}return[h,a]}
 function fmt(v){v=Math.round(v);if(!Number.isFinite(v))return'∞';if(v<1e4)return String(v);let u=0;while(v>=9999.5&&u<UNITS.length-1){v/=1e4;u++}
   if(v>=9999.5)return'9999+'+UNITS[u];return(v<10?v.toFixed(2).replace(/\.?0+$/,''):v<100?v.toFixed(1).replace(/\.0$/,''):Math.round(v))+UNITS[u]}

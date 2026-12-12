@@ -34,7 +34,7 @@ const Meta={
     const R=this.relic();b.hp*=R.hp;b.atk*=R.atk;b.crit+=R.crit;b.def+=R.def;b.spd=R.spd;b.char=Math.max(0,Save.d.char);b.hp*=CLASSES[b.char].hp;
     const L=GROW.perLv**(Save.d.plv-1);b.hp*=L;b.atk*=L;b.def=Math.min(.4,b.def);b.dodge=Math.min(.4,b.dodge);b.crit=Math.min(.6,b.crit);return b},
   power(){const b=this.base();return Math.round((b.hp*.5+b.atk*8)*(1+b.crit+b.dodge+b.def))},
-  rec:c=>REC0*RECG**c,
+  rec:c=>recOf(c),// 권장 전투력 (1_config.js recOf)
   canMerge:i=>Save.d.inv[i].some((n,g)=>g<CFG.grades.length-1&&n>=3),
   merge(){const m=[];Save.d.inv.forEach((a,i)=>{for(let g=0;g<CFG.grades.length-1;g++){let n=0;while(a[g]>=3){a[g]-=3;a[g+1]++;n++}if(n)m.push({i,g:g+1,n})}});return m},
   noRelic:Object.freeze({atk:1,hp:1,gold:1,xp:1,spd:1,merc:1,hero:1,boss:1,crit:0,def:0,revive:0}),
@@ -124,7 +124,7 @@ const Foes={
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dhms=t=>{const d=Math.floor(t/864e5);return(d?d+'일 ':'')+hms(t%864e5)};
-const REC0=320,RECG=2.08;
+
 const hms=t=>{t=Math.ceil(t/1000);const p=n=>String(n).padStart(2,'0');return`${p(t/3600|0)}:${p((t/60|0)%60)}:${p(t%60)}`};
 // 광고·결제 창구. 지금은 테스트용이고, 앱 출시 때 이 두 객체만 실제 SDK(AdMob·인앱결제)로 바꾼다
 const Ads={live:false,show(done){if(Save.d.noAds){done();return}

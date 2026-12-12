@@ -65,11 +65,13 @@ function list(){const now=Date.now(),us=S.users,day=us.filter(u=>now-u.at<864e5)
   $('#sk').value=S.kind;$('#ss').value=S.sort;$('#sq').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;list();const i=$('#sq');i.focus();i.setSelectionRange(p,p)};
   $('#sk').onchange=e=>{S.kind=e.target.value;list()};$('#ss').onchange=e=>{S.sort=e.target.value;list()};$('#rl').onclick=load;$('#allg').onclick=()=>giftForm(null);$('#logb').onclick=showLog;
   document.querySelectorAll('.u').forEach(e=>e.onclick=()=>openU(e.dataset.u))}
-const old=u=>u.v!==S.ver;
-const vb=u=>old(u)?`<span class="bd old">${u.v?'구버전 '+esc(u.v):'구버전'}</span>`:'';
+const old=u=>!!u.v&&u.v<S.ver;
+const vb=u=>!u.v?'<span class="bd un">버전 기록 없음</span>':old(u)?`<span class="bd old">구버전 ${esc(u.v)}</span>`:'';
 const badge=k=>k==='google'?'<span class="bd gg">구글</span>':k==='guest'?'<span class="bd gu">게스트</span>':'<span class="bd un">?</span>';
 // ── 유저 상세 ──
 async function openU(uid){S.cur=S.users.find(u=>u.uid===uid);S.tab='info';await refreshQ();detail()}
+// 상세를 보고 있으면 15초마다 유저 기록·대기 작업을 다시 읽는다 (입력 중인 탭은 건드리지 않음)
+setInterval(async()=>{const u=S.cur;if(!u||!$('#pn').classList.contains('show')||!['info','raw'].includes(S.tab))return;try{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s))}await refreshQ();if(S.cur===u&&['info','raw'].includes(S.tab))detail()}catch{}},15000);
 async function refreshQ(){const u=S.cur;try{const s=await db.collection('adm/'+u.uid+'/q').get();u.pq=s.docs.map(x=>({...x.data(),id:x.id}))}catch{u.pq=[]}}
 function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
   const tabs=[['info','정보'],['gift','선물'],['edit','재화·진행 수정'],['gear','장비·유물·펫'],['raw','원본']];
@@ -78,7 +80,7 @@ function detail(){const u=S.cur,d=u.d,pn=$('#pn');pn.classList.add('show');
   $('#bk').onclick=()=>{pn.classList.remove('show');list()};$('#rf').onclick=async()=>{const s=await db.doc('saves/'+u.uid).get();if(s.exists){Object.assign(u,parse(s));S.users=S.users.map(x=>x.uid===u.uid?u:x)}await refreshQ();detail();toast('새로고침했어요')};
   pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;detail()});pn.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>cancelQ(b.dataset.cq));
   if(S.tab==='gift')bindGift(u);if(S.tab==='edit')$('#sv').onclick=()=>saveEdit('edit');if(S.tab==='gear')$('#sv2').onclick=()=>saveEdit('gear')}
-function pend(){const q=S.cur.pq||[],ow=old(S.cur)?`<p class="er">⚠ 이 유저는 마지막 접속이 옛 버전(${esc(S.cur.v||'v1213c 이전')})이에요. 선물·수정은 새 버전(${S.ver})에서만 받을 수 있어요 → 유저가 앱/게임을 완전히 껐다 켜면 반영돼요</p>`:'';if(!q.length)return ow?`<div class="card">${ow}</div>`:'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3>${ow}<p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급). 반영되면 이 목록에서 사라져요 → '새로고침'으로 확인</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
+function pend(){const q=S.cur.pq||[],ow=!S.cur.v&&q.length?`<p class="hint">이 유저는 아직 버전 기록이 없어요(v1213c 이하로 접속). v1213c부터는 선물·수정을 받을 수 있어요. 작업이 이 목록에서 사라지면 반영된 거예요</p>`:old(S.cur)?`<p class="hint">마지막 접속 버전 ${esc(S.cur.v)} (최신 ${S.ver})</p>`:'';if(!q.length)return ow?`<div class="card">${ow}</div>`:'';return`<div class="card"><h3>⏳ 유저가 아직 안 받은 작업 ${q.length}개</h3>${ow}<p class="hint">유저가 게임에 접속하면 반영돼요 (선물은 '받기'를 눌러야 지급). 반영되면 이 목록에서 사라져요 → '새로고침'으로 확인</p>${q.map(x=>`<div class="q"><span>${x.k==='edit'?'✏️ 수정':'🎁 선물'} · ${esc(x.msg||'')} · ${ago(x.at)}</span><button class="s r" data-cq="${x.id}">취소</button></div>`).join('')}</div>`}
 async function cancelQ(id){if(!confirm('이 작업을 취소할까요?'))return;await db.doc('adm/'+S.cur.uid+'/q/'+id).delete();await refreshQ();detail();toast('취소했어요')}
 function info(){const u=S.cur,d=u.d,kv=(k,v)=>`<div><small>${k}</small>${v}</div>`;const pets=Object.entries(d.pet?.own||{});const rel=Object.entries(d.rel||{});
   const gr=i=>{const a=d.inv?.[i]||[];for(let g=a.length-1;g>=0;g--)if(a[g])return g;return-1};

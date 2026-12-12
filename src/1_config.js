@@ -1,6 +1,6 @@
 // ───────── 1. 설정값 (읽기 전용, ScriptableObject 역할) ─────────
 // 빌드 버전: 올릴 때마다 바꾼다. build.py가 version.txt·sw.js 캐시 이름을 여기에 맞춘다
-const BUILD_VER='v1213d';
+const BUILD_VER='v1213e';
 const deepFreeze=o=>{Object.values(o).forEach(v=>v&&typeof v==='object'&&deepFreeze(v));return Object.freeze(o)};
 const CFG=deepFreeze({
   knight:{hp:300,atk:10,interval:.78,range:60,scale:.56,cleave:.8,crit:.05,critDmg:1.6,x:96, hitCap:{mob:.08,boss:.13,slam:.19}, march:{free:125,near:42,swing:80}},

@@ -38,6 +38,7 @@ const Adm={uid:null,off:null,q:[],busy:false,
     // 밸런스 맞춤에서 오는 것: 용병·스킬 레벨, 컬렉션 추가
     if(Array.isArray(x.mercSet))x.mercSet.forEach((v,i)=>{if(i<d.merc.length)d.merc[i]=Math.floor(num(v,99999))});
     if(Array.isArray(x.sklSet))x.sklSet.forEach((v,i)=>{if(i<d.skl.length)d.skl[i]=Math.floor(num(v,99999))});
+    if(Array.isArray(x.collSet)&&typeof Coll!=='undefined')Save.d.coll=Object.fromEntries(x.collSet.filter(k=>typeof k==='string'&&k.length<20).map(k=>[k,1]));
     if(Array.isArray(x.collAdd)&&typeof Coll!=='undefined'){const c=Coll.d();x.collAdd.forEach(k=>{if(typeof k==='string'&&k.length<20)c[k]=1})}
     if(x.addGem>0)d.gem+=Math.floor(num(x.addGem,1e6));
     // 경험치는 이번 레벨에서 모은 양: 새 레벨의 필요량을 넘지 않게
